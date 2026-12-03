@@ -1,0 +1,7 @@
+/programs/program-a/
+/programs/program-b/
+/workbench/
+/_state/wslconfig.bak.*
+/_state/bootstrap/pre-task.bundle
+/_state/build-*.patch
+__pycache__/
