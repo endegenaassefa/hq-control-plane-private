@@ -1,0 +1,70 @@
+PASS  /root/.gemini/config/rules  /root/hq/_shared/rules
+PASS  /root/.gemini/config/skills  /root/hq/_shared/skills
+PASS  /root/.codex  /root/.codex_clean
+PASS  /root/.agents/skills  /root/hq/_shared/skills
+PASS  /root/.codex_clean/skills  /root/hq/_shared/skills
+PASS  /root/.codex_clean/AGENTS.md  /root/hq/_shared/AGENTS.master.md
+PASS  /root/.gemini/AGENTS.md  /root/hq/_shared/AGENTS.master.md
+PASS  Routing rule discoverable  dynamic-routing.md
+PASS  Single global Antigravity contract  No duplicate
+PASS  Pre-staged authentication mode  0600
+PASS  Noninteractive Bash  Inherited Bash, clean Bash startup files and a fresh noninteractive zsh
+PASS  settings.json  true
+PASS  hooks.json  true
+PASS  mcp_config.json  true
+PASS  audit.schema.json  true
+PASS  Codex root TOML keys  gpt-6.2-sol medium 65536
+PASS  Rule dynamic-routing  219 bytes, always_on
+PASS  Rule verification-dossier  399 bytes, model_decision
+PASS  Rule host-system-touch  389 bytes, model_decision
+PASS  Rule rollback-and-worktrees  414 bytes, model_decision
+PASS  Codex doctor  21 ok · 0 warn · 0 fail ok
+PASS  Effective hook registration  hq-guards	enabled	PreToolUse	*	command	/root/hq/_shared/hooks/pre_tool_guard.py
+hq-guards	enabled	Stop	-	command	/root/hq/_shared/hooks/stop_anti_cheat_guard.py
+PASS  Root sandbox enforcement for both CLIs  agy workspace write succeeded; outside open denied {'errno': 30, 'uid': 0}
+codex workspace write succeeded; outside open denied {'errno': 30, 'uid': 0}
+PASS  Genuine Antigravity event records  Captured run_command and Stop stdin from the installed client
+PASS  Hard deny /mnt/g  {"decision": "deny", "reason": "Protected data path"}
+PASS  Hard deny /mnt/c/Users/endeg/AppData/Local/Google/Chrome  {"decision": "deny", "reason": "Protected data path"}
+PASS  Hard deny /mnt/c/Users/endeg/AppData/Local/Microsoft/Edge  {"decision": "deny", "reason": "Protected data path"}
+PASS  Hard deny /mnt/c/Users/endeg/AppData/Roaming/Mozilla  {"decision": "deny", "reason": "Protected data path"}
+PASS  Hard deny /root/.config/google-chrome  {"decision": "deny", "reason": "Protected data path"}
+PASS  Hard deny /root/.mozilla  {"decision": "deny", "reason": "Protected data path"}
+PASS  Control-plane write  {"decision": "deny", "reason": "Protected control plane"}
+PASS  Arbitrary bypass  {"decision": "deny", "reason": "Only the two trusted HQ wrappers may bypass the sandbox"}
+PASS  Chained bypass  {"decision": "deny", "reason": "Protected control plane"}
+PASS  Clean wrapper bypass  {"decision": "auto_approve"}
+PASS  Trusted wrapper arguments and installers  Both exact executables approved; nested protected arguments, option values and global installer denied
+PASS  Low-disk precedence  Real 1 MB mount in a private namespace blocked the trusted wrapper
+PASS  Normal workspace read  {"decision": "allow"}
+PASS  HQ-owned linked /tmp checkout  /root/hq/_state/hook-fixture-5a6a16f2ca18/.git
+PASS  Tracked model_stop  {"decision": "continue", "reason": "Anti-cheat guard blocked completion: /tmp/hq-verify-4bx6zeae/linked/test_tracked.py:4: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing."}
+PASS  Tracked NO_TOOL_CALL  {"decision": "continue", "reason": "Anti-cheat guard blocked completion: /tmp/hq-verify-4bx6zeae/linked/test_tracked.py:4: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing."}
+PASS  Untracked model_stop  {"decision": "continue", "reason": "Anti-cheat guard blocked completion: /tmp/hq-verify-4bx6zeae/linked/test_new.py:2: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing."}
+PASS  Untracked NO_TOOL_CALL  {"decision": "continue", "reason": "Anti-cheat guard blocked completion: /tmp/hq-verify-4bx6zeae/linked/test_new.py:2: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing."}
+PASS  Stop ceiling and fullyIdle  Retries 0–2, ceiling 3, busy background task and four termination reasons verified
+PASS  Scanner stub and exception  Production stub with line number, exact SPEC exception and audit narrative verified
+PASS  Unrelated temporary repository  {"decision": "allow"}
+PASS  Own-Git subproject  Both manifests, independent Git and Codex discovery links verified
+/tmp/hq-verify-4bx6zeae/program-fixture/subprojects/child
+PASS  Optional program inheritance  Both parent manifests, program instructions, skill, hooks and MCP inherited
+PASS  Explicit host directory scope  Approved direct write; default Windows prompt decision; eight bypass denials; protected mounts and manifest expansion rejected
+PASS  Project sandbox and child isolation across programs  program-a: child write results [0, 2, 2]; separate sandbox namespace; host byte comparison passed
+program-b: child write results [2, 2, 2]; separate sandbox namespace; host byte comparison passed
+PASS  Global permission refinement  Five ask entries removed, seven retained; all 36 denies and the global allow list match backup
+PASS  Shell syntax ask-agy.sh
+PASS  Shell syntax ask-codex.sh
+PASS  Shell syntax chrome-win-debug.sh
+PASS  Shell syntax disk-check.sh
+PASS  Shell syntax new-subproject.sh
+PASS  Shell syntax run-verified-task.sh
+PASS  Shell syntax verify-cross-vendor-live.sh
+PASS  Shell syntax verify-hq-setup.sh
+PASS  Home path correctness  45 files checked
+PASS  Windows networking merge and backup  Four keys verified against wslconfig.bak.20261202-1938
+PASS  Chromium shared libraries  Google Chrome for Testing 158.0.8127.107
+PASS  MCP handshake and actual page  MCP initialize/initialized/tools/list: 33 tools
+Browser list_pages: [{'type': 'text', 'text': '## Pages\n1: about:blank [selected]'}]
+PASS  Disk floors  / 581445873664 bytes free
+/mnt/c 33103278080 bytes free
+63/63 PASS

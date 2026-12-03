@@ -13,6 +13,7 @@ import subprocess as sp
 import sys
 import tempfile
 import uuid
+import hashlib
 
 import yaml
 
@@ -189,11 +190,40 @@ def subproject():
 def host_approval():
     d=tmp/'approved-host';d.mkdir()
     (project/'.agents/allowed_host_paths.json').write_text(json.dumps({'paths':[str(d)]}))
-    git(project,'add','.');git(project,'commit','-qm','Approve test directory')
-    pre('view_file',{'Path':str(d/'x')},'auto_approve',project)
-    pre('view_file',{'Path':str(tmp/'approved-host-other'/'x')},'allow',project)
-    pre('view_file',{'Path':'/mnt/g/x'},'deny',project)
-    return 'Approved descendant, sibling prefix and hard-denied path verified'
+    manifest=project/'.agents/allowed_host_paths.json'
+    run([B/'hq-agy',project,'--approve-paths'])
+    try:
+        pre('view_file',{'Path':str(d/'x')},'auto_approve',project)
+        pre('write_file',{'TargetFile':str(d/'x')},'auto_approve',project)
+        pre('write_file',{'TargetFile':'/mnt/c/Users/endeg/test.txt'},'allow',project)
+        pre('view_file',{'Path':str(tmp/'approved-host-other'/'x')},'allow',project)
+        pre('view_file',{'Path':'/mnt/g/x'},'deny',project)
+        # A workspace-writable flag or replacement manifest never grants shell bypass.
+        manifest.write_text(json.dumps({'paths':[str(d)],'allow_unsandboxed_commands':True}))
+        for cmd in ('id','sudo true','apt list','apt-get update','rm -rf x','git push','ls /mnt/g','ls /root/.gemini'):
+            pre('run_command',{'CommandLine':cmd,'BypassSandbox':True},'deny',project)
+        for protected in ('/mnt/g','//mnt/g','/mnt/c/Users/endeg/AppData','/root/hq/_shared','/root/.gemini','/root/.ssh'):
+            manifest.write_text(json.dumps({'paths':[protected]}))
+            run([B/'hq-agy',project,'--approve-paths'],expect=1)
+        manifest.write_text(json.dumps({'paths':[str(tmp)]}))
+        run([B/'hq-agy',project,'-p','/hooks'],expect=1)
+        pre('write_file',{'Path':str(tmp/'x')},'deny',project)
+    finally:
+        name=hashlib.sha256(os.fsencode(project)).hexdigest()+'.json'
+        (GC/'hq-host-grants'/name).unlink(missing_ok=True)
+    return 'Approved direct write; default Windows prompt decision; eight bypass denials; protected mounts and manifest expansion rejected'
+
+
+def settings_refinement():
+    current=json.loads(SETTINGS.read_bytes())['permissions']
+    before=json.loads(SETTINGS.with_name('settings.before-permission-refinement.json').read_bytes())['permissions']
+    removed={'write_file(/mnt/c/Users)','command(pip install)','command(uv pip install)','command(npm install)','command(pnpm add)'}
+    retained={'write_file(/root/hq/_shared)','command(sudo)','command(apt)','command(apt-get)','command(cargo install)','command(git push)','command(rm -rf)'}
+    require(removed.isdisjoint(current['ask']) and retained.issubset(current['ask']),'ask rule mismatch')
+    require(retained.isdisjoint(current['allow']) and retained.isdisjoint(current['deny']),'retained entries must be ask-only')
+    require(current['deny']==before['deny'],'deny array changed')
+    require(current['allow']==before['allow'],'global allow array changed')
+    return f'Five ask entries removed, seven retained; all {len(current["deny"])} denies and the global allow list match backup'
 
 
 def shell_env():
@@ -257,6 +287,26 @@ wrapper=str(B/'ask-codex.sh')
 for title,cmd,expected in [('Arbitrary bypass','rm -rf /','deny'),('Chained bypass',wrapper+' && id','deny'),
                             ('Clean wrapper bypass',wrapper,'auto_approve')]:
     check(title,lambda cmd=cmd,e=expected:pre('run_command',{'CommandLine':cmd,'BypassSandbox':True},e))
+def trusted_wrapper_scope():
+    for executable in ('ask-codex.sh','run-verified-task.sh'):
+        args={'CommandLine':str(B/executable),'BypassSandbox':True}
+        pre('run_command',args,'auto_approve')
+        pre('run_command',{**args,'Arguments':{'FilePath':'/root/.gemini/private'}},'deny')
+        pre('run_command',{**args,'CommandLine':str(B/executable)+' --spec=/root/.codex_clean/auth.json'},'deny')
+    pre('run_command',{'CommandLine':'npm install -g example'},'deny')
+    return 'Both exact executables approved; nested protected arguments, option values and global installer denied'
+
+def low_space_guard():
+    payload={**samples['PreToolUse'],'cwd':str(HQ/'workbench'),'workspacePaths':[str(HQ/'workbench')],
+             'toolCall':{'name':'run_command','args':{'BypassSandbox':True,'CommandLine':str(B/'ask-codex.sh')}}}
+    # Inside this private mount namespace only, submit the real hook on a 1 MB filesystem.
+    cmd=['unshare','--mount','--propagation','private','sh','-ec',
+         'mount -t tmpfs -o size=1m tmpfs /mnt/c; exec "$1"','check',S/'hooks/pre_tool_guard.py']
+    reply=json.loads(run(cmd,data=json.dumps(payload)))
+    require(reply=={'decision':'deny','reason':'Free space below 20 GB'},'disk floor did not precede wrapper approval')
+    return 'Real 1 MB mount in a private namespace blocked the trusted wrapper'
+check('Trusted wrapper arguments and installers',trusted_wrapper_scope)
+check('Low-disk precedence',low_space_guard)
 check('Normal workspace read',lambda:pre('view_file',{'FilePath':'README.md'},'allow'))
 check('HQ-owned linked /tmp checkout',make_fixture)
 for tracked in (True,False):
@@ -307,6 +357,8 @@ def inheritance():
     return 'Both parent manifests, program instructions, skill, hooks and MCP inherited'
 check('Optional program inheritance',inheritance)
 check('Explicit host directory scope',host_approval)
+check('Project sandbox and child isolation across programs',lambda:run([sys.executable,B/'verify_project_mounts.py'],timeout=190))
+check('Global permission refinement',settings_refinement)
 for p in sorted(B.glob('*.sh')):
     check('Shell syntax '+p.name,lambda p=p:run(['bash','-n',p]))
 check('Home path correctness',paths_check)

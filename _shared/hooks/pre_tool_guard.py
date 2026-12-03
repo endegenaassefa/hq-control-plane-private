@@ -1,4 +1,5 @@
 #!/usr/bin/python3
+import hashlib
 import fnmatch
 import json
 import os
@@ -29,18 +30,97 @@ def within(path, roots):
     return any(fnmatch.fnmatchcase(p,r.lower()) or fnmatch.fnmatchcase(p,r.lower()+'/*') for r in roots)
 
 
-def canonical(raw,cwd):
+def canonical(raw,cwd, *, fold=True):
     raw=raw.replace('\\','/').replace('$HOME',HOME).replace('\u0024{HOME}',HOME)
     if re.match(r'^[A-Za-z]:/',raw):
         raw='/mnt/'+raw[0].lower()+raw[2:]
     if raw.startswith('file://'):
         raw=raw[7:]
     raw=os.path.expanduser(raw)
-    path=os.path.normpath(os.path.join(cwd,raw))
+    path='/'+os.path.normpath(os.path.join(cwd,raw)).lstrip('/')
     # Reject literal forbidden paths before performing filesystem resolution.
-    if within(path,HARD):
-        return path.lower()
-    return os.path.realpath(path).lower()
+    if not within(path,HARD):
+        path=os.path.realpath(path)
+    return path.lower() if fold else path
+
+
+PROJECTS=tuple(Path('/root/hq')/part for part in ('programs/program-a','programs/program-b','workbench'))
+RECEIPTS=Path('/root/.gemini/config/hq-host-grants')
+
+
+def project_root(raw):
+    p=Path(raw)
+    if not p.is_absolute() or not any(p.is_relative_to(root) for root in PROJECTS):
+        raise ValueError('Select an HQ program, subproject or workbench directory')
+    if '..' in p.parts or any(entry.is_symlink() for entry in (*reversed(p.parents),p)) or not p.is_dir():
+        raise ValueError('Project path must be an existing canonical directory')
+    return p
+
+
+def receipt(project):
+    return RECEIPTS/(hashlib.sha256(os.fsencode(project)).hexdigest()+'.json')
+
+
+def mount_directory(value):
+    # Keep each rule a literal absolute directory. Check each component before probing it.
+    if not isinstance(value,str) or value.startswith('//') or not re.fullmatch(r'/[\w ./+-]+',value) or str(Path(value))!=value or '..' in Path(value).parts:
+        raise ValueError('Expected a canonical absolute folder without permission-rule metacharacters')
+    path=Path(value)
+    lowered=value.lower()
+    forbidden=(*HARD,*CONTROL,'/root/hq','/root/.cache/ai-shared','/proc','/sys','/dev','/etc','/usr','/bin','/sbin','/boot','/run','/mnt/c/windows','/mnt/c/program files','/mnt/c/program files (x86)')
+    # Reject ancestors as well as descendants, including wildcard Windows profile patterns.
+    for rule in forbidden:
+        components=Path(rule.lower()).parts
+        candidate=Path(lowered).parts
+        ancestor=len(candidate)<=len(components) and all(fnmatch.fnmatchcase(a,b) for a,b in zip(candidate,components))
+        if within(lowered,(rule,)) or ancestor:
+            raise ValueError('Requested grant overlaps a protected location')
+    if any(v.casefold() in ('google drive','my drive','googledrive') for v in path.parts):
+        raise ValueError('Google Drive folders are protected')
+    for entry in (*reversed(path.parents),path):
+        if entry.is_symlink():
+            raise ValueError('Symbolic links cannot be approved mount directories')
+    if not path.is_dir():
+        raise ValueError('Approved host folder must already exist')
+    info=path.stat()
+    return {'path':value,'device':info.st_dev,'inode':info.st_ino}
+
+
+def manifest_paths(project):
+    directory=project/'.agents'
+    manifest=directory/'allowed_host_paths.json'
+    if directory.is_symlink() or manifest.is_symlink():
+        raise ValueError('Linked permission manifests are unsupported')
+    if not manifest.exists():
+        return []
+    data=json.loads(manifest.read_bytes())
+    values=data.get('paths') if isinstance(data,dict) else data
+    if not isinstance(values,list):
+        raise ValueError('Expected a paths array')
+    return values
+
+
+def proposed_grant(project):
+    return {'project':str(project),'folders':[mount_directory(v) for v in manifest_paths(project)]}
+
+
+def approved_folders(project):
+    requested=manifest_paths(project)
+    if not requested:
+        return []
+    approval=receipt(project)
+    if approval.is_symlink() or not approval.is_file():
+        raise ValueError('Missing owner approval for this project')
+    record=json.loads(approval.read_bytes())
+    if record['project']!=str(project) or [f['path'] for f in record['folders']]!=requested:
+        raise ValueError('Project grants changed; review and approve them again')
+    if [mount_directory(v) for v in requested]!=record['folders']:
+        raise ValueError('Host directory identity changed; review and approve it again')
+    return requested
+
+
+def enough_space():
+    return min(shutil.disk_usage(d).free for d in (HOME,'/mnt/c'))>=20_000_000_000
 
 
 def walk(obj,key=''):
@@ -69,56 +149,53 @@ def decide(event):
     bypass=any(k=='bypasssandbox' and v not in (False,None,0,'false','False','0','') for k,v in args)
     nested=' '.join(str(v).lower() for k,v in args if k in ('toolname','servername'))
     write=bool(cmds) or bool(re.search(r'write|edit|patch|install|delete|move|copy|create|replace',name+' '+nested))
-    paths=[]
+    words=shlex.split(cmds[0]) if len(cmds)==1 else []
+    wrapper=bool(bypass and name in ('run_command','runcommand') and words and words[0] in WRAPPERS
+                 and not CHAIN.search(cmds[0]) and re.fullmatch(r"""[A-Za-z0-9_./ =:"'-]+""",cmds[0]))
+    paths=[cwd]
     targets=[]
-    explicit=[]
     for k,v in args:
         if not isinstance(v,str):
             continue
+        if k in COMMAND_KEYS:
+            if GLOBAL.search(v):
+                return deny('Global or high-volume installation')
+            # Only the executable of the two specific wrappers is exempt from the control-plane target check.
+            tokens=shlex.split(v)
+            for word in (tokens[1:] if wrapper else tokens):
+                item=word.split('=',1)[-1]
+                if not item.startswith('-'):
+                    paths.append(item)
+                paths.extend(PATH_TOKEN.findall(item))
+            continue
         if k in PATH_KEYS:
-            paths.append(v);targets.append(canonical(v,cwd));explicit.append(v)
+            paths.append(v)
+            targets.append(v)
         if v.startswith(('/','~/','./','../','file://')) or re.match(r'^[A-Za-z]:[\\/]',v):
             paths.append(v)
         paths.extend(PATH_TOKEN.findall(v))
-    for cmd in cmds:
-        if GLOBAL.search(cmd):
-            return deny('Global or high-volume installation')
-        for word in shlex.split(cmd):
-            item=word.split('=',1)[-1]
-            if not item.startswith('-'):
-                paths.append(item)
-    resolved=[canonical(v,cwd) for v in paths]+[canonical(cwd,cwd)]
+    resolved=[canonical(v,cwd) for v in paths]
     if any(within(p,HARD) for p in resolved):
         return deny('Protected data path')
-    if bypass:
-        if name not in ('run_command','runcommand') or len(cmds)!=1 or CHAIN.search(cmds[0]):
-            return deny('Sandbox bypass is limited to a single approved wrapper invocation')
-        words=shlex.split(cmds[0])
-        if not words or words[0] not in WRAPPERS or not re.fullmatch(r'''[A-Za-z0-9_./ =:"'-]+''',cmds[0]):
-            return deny('Unapproved wrapper executable or arguments')
-        if any(within(canonical(w,cwd),CONTROL) for w in words[1:] if not w.startswith('-')):
-            return deny('Protected control-plane argument')
-    elif write and any(within(p,CONTROL) for p in resolved):
+    if write and any(within(p,CONTROL) for p in resolved):
         return deny('Protected control plane')
-    if write and min(shutil.disk_usage(d).free for d in (HOME,'/mnt/c'))<20_000_000_000:
+    if write and not enough_space():
         return deny('Free space below 20 GB')
     if bypass:
-        return {'decision':'auto_approve'}
-    # Only approve simple file operations whose entire set of targets is in approved directories.
-    if targets and not cmds and name in ('read_file','view_file','write_file','write_to_file','edit_file','list_dir','list_directory'):
-        for parent in [Path(cwd),*Path(cwd).parents]:
-            if not parent.is_relative_to('/root/hq'):
-                break
-            manifest=parent/'.agents/allowed_host_paths.json'
-            if manifest.is_file() and not manifest.is_symlink():
-                doc=json.loads(manifest.read_text())
-                entries=doc if isinstance(doc,list) else doc['paths']
-                dirs=[canonical(v,cwd).rstrip('/')+'/' for v in entries if isinstance(v,str) and os.path.isabs(v) and v!='/']
-                if all(any(p.startswith(d) for d in dirs) for p in targets):
+        return {'decision':'auto_approve'} if wrapper else deny('Only the two trusted HQ wrappers may bypass the sandbox')
+    file_tools=('read_file','view_file','write_file','write_to_file','edit_file','list_dir','list_directory')
+    if targets and not cmds and name in file_tools:
+        roots=event.get('workspacePaths') or [cwd]
+        if len(roots)==1 and any(Path(roots[0]).is_relative_to(p) for p in PROJECTS):
+            root=project_root(roots[0])
+            if Path(cwd).resolve().is_relative_to(root):
+                folders=approved_folders(root)
+                # Case-sensitive grant comparisons avoid conflating distinct Linux directories.
+                def approved_target(raw):
+                    target=Path(canonical(raw,cwd,fold=False))
+                    return any(target!=Path(f) and target.is_relative_to(f) for f in folders)
+                if all(approved_target(v) for v in targets):
                     return {'decision':'auto_approve'}
-                break
-            if (parent/'.git').exists():
-                break
     return {'decision':'allow'}
 
 

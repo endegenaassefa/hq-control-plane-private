@@ -1,0 +1,56 @@
+#!/usr/bin/python3 -I
+"""Launch Antigravity with owner-approved, session-only sandbox writes."""
+import argparse
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+
+sys.dont_write_bytecode=True
+sys.path.insert(0,'/root/hq/_shared/hooks')
+from pre_tool_guard import RECEIPTS, approved_folders, enough_space, project_root, proposed_grant, receipt
+
+AGY='/root/research-os/.bin/agy'
+SETTINGS=Path('/root/.gemini/antigravity-cli/settings.json')
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__,allow_abbrev=False)
+    parser.add_argument('project',type=Path)
+    parser.add_argument('--approve-paths',action='store_true',help='Record owner-reviewed paths from a trusted host terminal')
+    parser.add_argument('--model')
+    parser.add_argument('--effort',choices=('low','medium','high','xhigh'))
+    parser.add_argument('--output-format',choices=('text','json','stream-json'))
+    parser.add_argument('--print-timeout')
+    parser.add_argument('--json-schema')
+    parser.add_argument('-p','--print',dest='prompt')
+    opts=parser.parse_args()
+    project=project_root(opts.project.absolute())
+    if not enough_space():
+        raise ValueError('Free space below 20 GB')
+    if opts.approve_paths:
+        grant=proposed_grant(project)
+        RECEIPTS.mkdir(mode=0o700,exist_ok=True)
+        with tempfile.NamedTemporaryFile(mode='w',dir=RECEIPTS,delete=False) as f:
+            json.dump(grant,f)
+        os.replace(f.name,receipt(project))
+        print('Approved for',project,*(d['path'] for d in grant['folders']),sep='\n')
+        return
+    folders=approved_folders(project)
+    permissions=json.loads(SETTINGS.read_bytes())['permissions']
+    permissions['allow'] += [f'write_file({folder})' for folder in folders]
+    cmd=[AGY,'--sandbox','--mode','auto','--add-dir',str(project),'--settings',json.dumps({'permissions':permissions})]
+    for key in ('model','effort','output_format','print_timeout','json_schema','prompt'):
+        val=getattr(opts,key)
+        if val is not None:
+            cmd+=['--print' if key=='prompt' else '--'+key.replace('_','-'),val]
+    os.chdir(project)
+    os.execv(AGY,cmd)
+
+
+if __name__=='__main__':
+    try:
+        main()
+    except (OSError,ValueError,KeyError,TypeError) as err:
+        sys.exit(f'HQ project launch refused: {err}')
