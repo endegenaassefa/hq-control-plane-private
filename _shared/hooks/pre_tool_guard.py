@@ -91,7 +91,7 @@ def decide(event):
     if any(within(p,HARD) for p in resolved):
         return deny('Protected data path')
     if bypass:
-        if len(cmds)!=1 or CHAIN.search(cmds[0]):
+        if name not in ('run_command','runcommand') or len(cmds)!=1 or CHAIN.search(cmds[0]):
             return deny('Sandbox bypass is limited to a single approved wrapper invocation')
         words=shlex.split(cmds[0])
         if not words or words[0] not in WRAPPERS or not re.fullmatch(r'''[A-Za-z0-9_./ =:"'-]+''',cmds[0]):

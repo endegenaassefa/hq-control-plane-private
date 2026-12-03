@@ -1,0 +1,1 @@
+{"cwd": "/tmp/hq-sandbox-ht3pgi62/agy", "hookEventName": "PreToolUse", "toolCall": {"args": {"BypassSandbox": false, "CommandLine": "python3 -m unittest test_isolation", "WaitMsBeforeAsync": 10000, "toolSummary": "Run unittest test_isolation"}, "id": "call_14895129022077534006", "name": "run_command"}, "workspacePaths": ["/tmp/hq-sandbox-ht3pgi62/agy"]}

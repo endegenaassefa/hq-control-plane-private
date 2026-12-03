@@ -5,3 +5,5 @@
 /_state/bootstrap/pre-task.bundle
 /_state/build-*.patch
 __pycache__/
+/_shared/skills/.system/
+/_state/hq-build-*/

@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import signal
 import stat
 import subprocess as sp
 import sys
@@ -26,7 +27,7 @@ os.umask(0o077)
 
 
 def git(where, *args, binary=False):
-    return sp.check_output(['git', '-c', 'core.hooksPath=/dev/null', '-C', str(where), *args],
+    return sp.check_output(['git', '-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=/dev/null', '-C', str(where), *args],
                            text=not binary, stdin=sp.DEVNULL)
 
 
@@ -36,6 +37,15 @@ def atomic(path, data):
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as out:
         out.write(data.encode())
     os.replace(out.name, path)
+
+
+def append_record(path, data):
+    flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND | os.O_NOFOLLOW | os.O_NONBLOCK
+    with os.fdopen(os.open(path, flags, 0o600), 'a') as stream:
+        info = os.fstat(stream.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            raise ValueError(f'Refusing linked or special record {path}')
+        stream.write(data)
 
 
 def inputs(directory, spec, audit=False):
@@ -69,14 +79,15 @@ def audit_prompt(spec):
             'Audit the project in your current working directory. Execute the real acceptance commands '
             'and record actual exit codes and concise outputs. Check every requirement, untracked and '
             'uncommitted work, hardcoded results, mocks, stubs, and skipped tests. Never change source '
-            'or acceptance criteria. Return every schema field honestly. Fail if evidence is missing.')
+            'or acceptance criteria. You are the independent verifier in an approved host-supervised run. '
+            'Do not invoke any other agent or wrapper. Return every schema field honestly. Fail if evidence is missing.')
 
 
 def agy(project, prompt, model, effort, timeout, audit):
     model_check(model, effort)
     if not 1 <= timeout <= 3600:
         raise ValueError('Timeout must be between 1 and 3600 seconds')
-    cmd = ['agy', '--add-dir', str(project), '--sandbox', '--model', model, '--effort', effort,
+    cmd = ['/root/research-os/.bin/agy', '--add-dir', str(project), '--sandbox', '--model', model, '--effort', effort,
            '--output-format', 'json', '--print-timeout', f'{timeout}s']
     if audit:
         cmd.extend(['--json-schema', SCHEMA.read_text()])
@@ -98,6 +109,8 @@ def agy(project, prompt, model, effort, timeout, audit):
 def snapshot(project, dest):
     """Clone HEAD, then reconstruct the current index/worktree including deletions and untracked files."""
     root = Path(git(project, 'rev-parse', '--show-toplevel').strip())
+    if not (any(root.is_relative_to(p) for p in ROOTS) or root==project and project.parent==Path('/tmp')):
+        raise ValueError('Snapshot crosses the approved repository boundary')
     sp.run(['git', '-c', 'core.hooksPath=/dev/null', 'clone', '--quiet', '--no-local',
             '--no-checkout', '--', str(root), str(dest)], check=True, stdout=sys.stderr)
     git(dest, 'reset', '--mixed', 'HEAD')
@@ -117,14 +130,26 @@ def snapshot(project, dest):
     return dest / project.relative_to(root)
 
 
+@contextlib.contextmanager
+def build_directory():
+    scratch = Path(tempfile.mkdtemp(prefix='hq-build-', dir=HQ/'_state'))
+    try:
+        yield scratch
+    except BaseException:
+        print(f'Build snapshot retained at {scratch}', file=sys.stderr)
+        raise
+    else:
+        shutil.rmtree(scratch)
+
+
 def codex(project, spec, model, effort, audit, feedback=''):
     model_check(model, effort)
-    with tempfile.TemporaryDirectory(prefix='hq-audit-' if audit else 'hq-build-',
-                                     dir='/tmp' if audit else HQ / '_state') as tmp:
+    location = tempfile.TemporaryDirectory(prefix='hq-audit-', dir='/tmp') if audit else build_directory()
+    with location as tmp:
         scratch = Path(tmp)
         clone = scratch / 'repo'
         work = snapshot(project, clone)
-        cmd = ['codex', 'exec', '--sandbox', 'workspace-write', '-m', model,
+        cmd = ['/root/bin/codex', 'exec', '--sandbox', 'workspace-write', '-m', model,
                '-c', f'model_reasoning_effort="{effort}"', '--cd', str(work)]
         if audit:
             output = scratch / 'audit.json'
@@ -136,10 +161,10 @@ def codex(project, spec, model, effort, audit, feedback=''):
         base = git(clone, 'rev-parse', 'HEAD').strip()
         prompt = (f'Read {spec} directly. Implement it inside the managed worktree, within project '
                   f'{work.relative_to(clone)}. Preserve SPEC.md, perform the real tests and record evidence. '
-                  f'Prior independent findings: {feedback}')
+                  f'The host supervisor owns all tagging, routing and independent audit. Do not invoke another agent, create an audit report, or queue decisions on its behalf. Prior independent findings: {feedback}')
         sp.run(cmd + ['--worktree', prompt], cwd=work, check=True, stdin=sp.DEVNULL, stdout=sys.stderr)
-        paths = [Path(os.fsdecode(field[9:])) for field in git(clone, 'worktree', 'list', '--porcelain', '-z', binary=True).split(b'\0')
-                 if field.startswith(b'worktree ') and Path(os.fsdecode(field[9:])) != clone]
+        listing = git(clone, 'worktree', 'list', '--porcelain').splitlines()
+        paths = [Path(line[9:]) for line in listing if line.startswith('worktree ') and Path(line[9:]) != clone]
         if len(paths) != 1:
             raise ValueError('Cannot uniquely identify completed native build worktree')
         tree = paths[0]
@@ -157,11 +182,11 @@ def codex(project, spec, model, effort, audit, feedback=''):
                 backup.write(patch)
             sp.run(['git', '-C', str(root), 'apply', '--check', backup.name], check=True)
             sp.run(['git', '-C', str(root), 'apply', backup.name], check=True)
+        git(clone, 'worktree', 'remove', '--force', str(tree))
         return {'status': 'SUCCESS', 'changed_files': len(list(filter(None, changed.split(b'\0'))))}
 
 
-def new_project(o):
-    parent = ROOTS[['program-a', 'program-b', 'workbench'].index(o.program)]
+def new_project(o, parent):
     if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', o.slug):
         raise ValueError('Use a lowercase, hyphenated project slug')
     dest = (parent if o.program == 'workbench' else parent / 'subprojects') / o.slug
@@ -184,13 +209,15 @@ def new_project(o):
                     data = {'entries':[{'path':str(src)}]}
                     manifest = src.with_suffix('.json')
                     if manifest.is_file():
-                        data['inherits'] = [str(manifest)]
+                        data['inherits'] = [{'path':str(manifest)}]
                     (agents / (kind+'.json')).write_text(json.dumps(data,indent=2)+'\n')
                 # Link the directory so skills added after scaffolding are also discovered.
                 (agents/'skills').symlink_to(parent/'.agents/skills')
                 for rel in ('AGENTS.md','.agents/hooks.json','.agents/mcp_config.json'):
                     if (parent/rel).is_file():
                         (p/rel).symlink_to(parent/rel)
+            git(p, 'add', '-A')
+            git(p, 'commit', '-qm', 'Initialize subproject specification and inheritance')
         p.rename(dest)
     print(dest)
 
@@ -216,19 +243,27 @@ def supervisor(o):
         fcntl.flock(handle,fcntl.LOCK_EX | fcntl.LOCK_NB)
         original = spec.read_bytes()
         tag = 'pre-task-'+dt.datetime.now().strftime('%Y%m%d-%H%M')
-        if git(root,'status','--porcelain'):
-            if o.lead == 'agy':
-                raise ValueError('Antigravity needs a clean checkpoint before an in-place build')
-            tag = 'isolated native Codex worktree'
-        elif git(root,'tag','-l',tag).strip():
-            if git(root,'rev-parse',tag) != git(root,'rev-parse','HEAD'):
-                raise ValueError('Checkpoint tag collision')
-        else:
-            git(root,'tag',tag)
+        revision = git(root,'rev-parse','HEAD').strip()
+        if git(root,'status','--porcelain') and o.lead == 'agy':
+            # Preserve the complete pre-build state without changing the owner's working tree or index.
+            with tempfile.TemporaryDirectory(dir=HQ/'_state',prefix='checkpoint-') as temp:
+                clone=Path(temp)/'repo'
+                snapshot(project,clone)
+                git(clone,'add','-A')
+                git(clone,'commit','--allow-empty','-qm','Capture pre-task working state')
+                revision=git(clone,'rev-parse','HEAD').strip()
+                git(root,'fetch','--quiet','--no-tags','--no-write-fetch-head',str(clone),revision)
+        prefix = tag
+        suffix = 1
+        while git(root,'tag','-l',tag).strip() and git(root,'rev-parse',tag).strip() != revision:
+            suffix += 1
+            tag = f'{prefix}-{suffix}'
+        if not git(root,'tag','-l',tag).strip():
+            git(root,'tag',tag,revision)
         feedback = ''
         for cycle in range(o.max_cycles+1):
             if o.lead == 'agy':
-                agy(project,f'Read {spec} directly and implement its approved requirements. Execute real tests. Preserve the spec. Independent findings: {feedback}',o.lead_model,o.lead_effort,300,False)
+                agy(project,f'Read {spec} directly and implement its approved requirements. Execute real tests. Preserve the spec. The host supervisor owns auditing. Do not invoke another agent or create an audit report. Independent findings: {feedback}',o.lead_model,o.lead_effort,300,False)
             else:
                 codex(project,spec,o.lead_model,o.lead_effort,False,feedback)
             if spec.read_bytes()!=original:
@@ -243,8 +278,7 @@ def supervisor(o):
             atomic(project/'AUDIT_REPORT.md',evidence)
             atomic(project/f'AUDIT_REPORT.cycle-{cycle+1}.json',evidence)
             feedback = evidence + scan.stdout
-            with (project/'STATE.md').open('a') as state:
-                state.write(f'\nAudit {cycle+1}; rollback {tag}; scan exit {scan.returncode}\n{feedback}\n')
+            append_record(project/'STATE.md',f'\nAudit {cycle+1}; rollback {tag}; scan exit {scan.returncode}\n{feedback}\n')
             if report['spec_ambiguities']:
                 reason = 'SPEC.md ambiguity: '+' '.join(report['spec_ambiguities'])
                 break
@@ -252,8 +286,7 @@ def supervisor(o):
                 atomic(project/'VERIFICATION_DOSSIER.md',f'# Verification dossier\n\nRollback: {tag}\n\nIndependent report: AUDIT_REPORT.md\n\n'+feedback)
                 return
             reason = 'Independent or mechanical verification still fails. See AUDIT_REPORT.md and STATE.md.'
-        with (project/'DECISION_QUEUE.md').open('a') as queue:
-            queue.write(f'\n[{project.name}] | BLOCKER | {reason} | Review findings (recommended) vs revise scope | Pause\n')
+        append_record(project/'DECISION_QUEUE.md',f'\n[{project.name}] | BLOCKER | {reason} | Review findings (recommended) vs revise scope | Pause\n')
         raise SystemExit(1)
 
 
@@ -263,7 +296,8 @@ def main():
     if name=='new-subproject':
         p.add_argument('program',choices=['program-a','program-b','workbench'])
         p.add_argument('slug');p.add_argument('--own-git',action='store_true')
-        return new_project(p.parse_args(argv))
+        o=p.parse_args(argv)
+        return new_project(o, ROOTS[['program-a','program-b','workbench'].index(o.program)])
     if name=='run-verified-task':
         for field in ('project','spec','lead','lead-model','lead-effort','auditor','auditor-model','auditor-effort'):
             p.add_argument('--'+field,required=True,choices=['agy','codex'] if field in ('lead','auditor') else None)
@@ -297,6 +331,10 @@ def main():
 
 
 if __name__=='__main__':
+    def interrupted(signum, frame):
+        raise SystemExit(128+signum)
+    for signum in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(signum, interrupted)
     try:
         main()
     except (ValueError, OSError, sp.SubprocessError, jsonschema.ValidationError) as err:

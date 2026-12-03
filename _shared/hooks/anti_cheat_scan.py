@@ -43,7 +43,7 @@ def scan(project):
             is_test = any(x in ('tests','test','__tests__','spec') for x in Path(name.lower()).parts) or re.search(r'(^test_|[._-](test|spec)([._-]|$))',path.name.lower())
             for n in numbers:
                 line=lines[n-1]
-                matches=list(SKIP.finditer(line))
+                matches=list(SKIP.finditer(line)) if is_test or path.suffix.lower() in SOURCE else []
                 if path.suffix.lower() in SOURCE and not is_test:
                     matches.extend(STUB.finditer(line))
                 if any(m[0] not in allow for m in matches):
