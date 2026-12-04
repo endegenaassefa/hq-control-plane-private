@@ -25,7 +25,7 @@ The rollback tag is `pre-task-20261203-2300`. The stored configuration backups p
 | Supervisor commands in `smoke-results.log` | 0, 0 | Codex to Antigravity PASS; Antigravity to Codex PASS |
 | Failure-case commands in `auditor-timeout.log` | 1, 2 | Expected auditor timeout recorded; invalid timeout bounds rejected |
 
-The independent Neon High audit is pending. The 35 GB Windows cleanup is a separate follow-up. This run verified the 20 GB floor.
+The 35 GB Windows cleanup is a separate follow-up. This run verified the 20 GB floor.
 
 ## Native policy verification
 
@@ -37,3 +37,26 @@ Latest `_shared/bin/disk-check.sh` exit 0
 / 582830448640 bytes free
 /mnt/c 29228490752 bytes free
 ```
+
+## Independent verdict
+
+Google Antigravity Gemini 4 Neon, high effort, returned **PASS** for all seven criteria on commit `957776f`. The host validated the JSON report against the HQ audit schema. The auditor inspected the rollback diff and executed seven recorded command groups. It verified the saved host-suite and supervisor outputs. Its structured report is in [AUDIT_REPORT.md](AUDIT_REPORT.md).
+
+The first read attempt required a headless approval and produced no verdict. A workspace-scoped review of the intermediate commit was interrupted when the owner selected native delegation. The final review returned a complete report with no critical bugs, spec ambiguities or repair cycles.
+
+Independent invocation (exit 0, SUCCESS, PASS)
+
+```sh
+HQ_STRICT_SANDBOX=1 agy --sandbox --mode auto --add-dir /root/hq --model gemini-4-neon --effort high --output-format json --print-timeout 600s --json-schema /root/hq/_shared/templates/audit.schema.json -p 'Read the approved /root/hq/_state/control-plane-hardening/SPEC.md directly. Audit commit 957776f against rollback tag pre-task-20261203-2300. The owner clarified two points in that file: move seven installer rules from deny to ask, and delegate interactive host execution to native CLI policy with allow. Evaluate all seven criteria and the actual source diff. Use only the repository workspace. The host'"'"'s settings diff, numbered criteria, checks and command records are under _state/control-plane-hardening and _state/bootstrap/phase7-results.json. The final smoke records are at the end of smoke-results.log. Use read-only sandbox tools. Independently execute real checks that are applicable here, including actual Git status and checking the evidence against the code. Do not modify files or launch other agents. The full host suite and both supervisor directions already ran twice on the host. Check those saved outputs rather than recursively launching host workflows. Produce your own schema-valid verdict with actual commands, exits, concise evidence and any concrete defects.'
+```
+
+`git diff --check pre-task-20261203-2300..957776f -- _shared` exited 0. `git diff --check pre-task-20261203-2300..957776f` exited 2 on original trailing whitespace inside the two captured terminal logs. Their full outputs were retained.
+
+Final disk check (`_shared/bin/disk-check.sh`, exit 0)
+
+```text
+/ 582829981696 bytes free
+/mnt/c 29228843008 bytes free
+```
+
+The host independently received empty output and exit 0 from `git status --porcelain=v1` in /root/hq, /root/hq/workbench, /root/hq/programs/program-a and /root/hq/programs/program-b at the audited commit. All disposable smoke and probe directories were removed. No build patches remained.
