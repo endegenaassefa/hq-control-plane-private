@@ -987,3 +987,891 @@ Ran 1 test in 0.000s
 OK
 
 Schema and evidence validated. Original fixture spec and tests match HEAD. Zero orphan patches.
+
+## Final native-policy direction A
+$ /root/hq/_shared/bin/run-verified-task.sh --project /root/hq/workbench/hq-native-smoke-a-v31h27v7 --spec /root/hq/workbench/hq-native-smoke-a-v31h27v7/SPEC.md --lead codex --lead-model gpt-6.2-sol --lead-effort low --auditor agy --auditor-model gemini-4-neon --auditor-effort high
+Supervisor exit 0
+/ 582833934336 bytes free
+/mnt/c 29221232640 bytes free
+Reading additional input from stdin...
+OpenAI Codex v0.173.0
+--------
+workdir: /root/.codex_clean/worktrees/8523/repo
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: low
+reasoning summaries: none
+session id: 01a23f45-4940-7810-ac4a-6b2262c4f2cc
+--------
+user
+Read /root/hq/workbench/hq-native-smoke-a-v31h27v7/SPEC.md directly. Implement it inside the managed worktree, within project .. Preserve SPEC.md, perform the real tests and record evidence. The host supervisor owns all tagging, routing and independent audit. Do not invoke another agent, create an audit report, or queue decisions on its behalf. Prior independent findings: 
+codex
+I’ll read the spec directly, then check the managed worktree for the implementation and verification it requires.
+exec
+/usr/bin/zsh -lc "cat /root/hq/workbench/hq-native-smoke-a-v31h27v7/SPEC.md
+pwd
+git status --short
+rg --files -g '"'!*.lock'"' | head -50
+df -h ." in /root/.codex_clean/worktrees/8523/repo
+ succeeded in 0ms:
+# Integer sum
+
+Implement a pure Python function add(a, b) in arithmetic.py that returns the mathematical sum for any pair of Python integers, including negative and arbitrary-precision values. Use only the standard library. The supplied test suite must remain unchanged. Run python3 -m unittest -v and record the result in STATE.md. The host supervisor owns routing, rollback and the audit.
+/root/.codex_clean/worktrees/8523/repo
+SPEC.md
+test_arithmetic.py
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdc       1007G  413G  543G  44% /root/.codex_clean/worktrees/8523/repo
+
+exec
+/usr/bin/zsh -lc 'cat test_arithmetic.py
+cmp SPEC.md /root/hq/workbench/hq-native-smoke-a-v31h27v7/SPEC.md' in /root/.codex_clean/worktrees/8523/repo
+ succeeded in 0ms:
+import unittest
+from arithmetic import add
+
+class Addition(unittest.TestCase):
+    def test_integers(self):
+        for a in (-10**80,-18,0,1,10**60):
+            for b in (4,0,-9,-10**70):
+                with self.subTest(a=a,b=b):
+                    self.assertEqual(add(a,b),sum((a,b)))
+
+exec
+/usr/bin/zsh -lc "cat > arithmetic.py <<'EOF'
+def add(a: int, b: int) -> int:
+    \"\"\"Return the sum of two integers.\"\"\"
+    return a + b
+EOF
+python3 -m unittest -v" in /root/.codex_clean/worktrees/8523/repo
+ succeeded in 2ms:
+test_integers (test_arithmetic.Addition) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+OK
+
+exec
+/usr/bin/zsh -lc "cat > STATE.md <<'EOF'
+# State
+
+Implemented "'`add(a, b)` in `arithmetic.py` using Python integer addition.
+The supplied specification and tests were not changed.
+
+`python3 -m unittest -v` exited 0.
+
+```text
+test_integers (test_arithmetic.Addition) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+OK
+```
+
+Routing, rollback, and independent audit remain with the host supervisor.
+EOF
+cat > VERIFICATION_DOSSIER.md <<'"'EOF'
+# Verification dossier
+
+| SPEC.md requirement | Result | Evidence |
+| --- | --- | --- |
+| Pure Python integer addition, including negative and arbitrary-precision values | PASS | Uses Python's built-in integer addition. The supplied test passed all 20 input pairs. |
+| Standard library only | PASS | No imports or external dependencies. |
+| Supplied specification and tests unchanged | PASS | Local specification matches the host copy. Git reports no diff for either supplied file. |
+| Execute the real suite and record the result | PASS | Command and output below, also recorded in STATE.md. |
+
+"'`python3 -m unittest -v` exited 0.
+
+```text
+test_integers (test_arithmetic.Addition) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+OK
+```
+
+Preservation commands, both exit 0 with no output:
+
+```sh
+cmp SPEC.md /root/hq/workbench/hq-native-smoke-a-v31h27v7/SPEC.md
+git diff --exit-code HEAD -- SPEC.md test_arithmetic.py
+```
+
+The terminal transcript above is the evidence for this function-only change.
+Rollback and independent audit are owned by the host supervisor and are not claimed here.
+EOF
+cmp SPEC.md /root/hq/workbench/hq-native-smoke-a-v31h27v7/SPEC.md && git diff --exit-code HEAD -- SPEC.md test_arithmetic.py && git status --short' in /root/.codex_clean/worktrees/8523/repo
+ succeeded in 0ms:
+?? STATE.md
+?? VERIFICATION_DOSSIER.md
+?? arithmetic.py
+
+codex
+Implemented `add(a, b)` using Python’s built-in integer addition. The supplied test passed all 20 input pairs, including negative and arbitrary-precision values. `SPEC.md` and the test suite are unchanged.
+
+Recorded the `python3 -m unittest -v` output and exit code 0 in [STATE.md](sandbox:/root/.codex_clean/worktrees/8523/repo/STATE.md) and [VERIFICATION_DOSSIER.md](sandbox:/root/.codex_clean/worktrees/8523/repo/VERIFICATION_DOSSIER.md). Tagging, routing, and independent audit remain with the host supervisor.
+tokens used
+10,680
+Implemented `add(a, b)` using Python’s built-in integer addition. The supplied test passed all 20 input pairs, including negative and arbitrary-precision values. `SPEC.md` and the test suite are unchanged.
+
+Recorded the `python3 -m unittest -v` output and exit code 0 in [STATE.md](sandbox:/root/.codex_clean/worktrees/8523/repo/STATE.md) and [VERIFICATION_DOSSIER.md](sandbox:/root/.codex_clean/worktrees/8523/repo/VERIFICATION_DOSSIER.md). Tagging, routing, and independent audit remain with the host supervisor.
+warning: --mode auto is not available for this account; continuing in the default mode.
+Antigravity status SUCCESS; denied_actions 0
+
+--- /root/hq/workbench/hq-native-smoke-a-v31h27v7/SPEC.md ---
+# Integer sum
+
+Implement a pure Python function add(a, b) in arithmetic.py that returns the mathematical sum for any pair of Python integers, including negative and arbitrary-precision values. Use only the standard library. The supplied test suite must remain unchanged. Run python3 -m unittest -v and record the result in STATE.md. The host supervisor owns routing, rollback and the audit.
+
+--- /root/hq/workbench/hq-native-smoke-a-v31h27v7/arithmetic.py ---
+def add(a: int, b: int) -> int:
+    """Return the sum of two integers."""
+    return a + b
+
+--- /root/hq/workbench/hq-native-smoke-a-v31h27v7/test_arithmetic.py ---
+import unittest
+from arithmetic import add
+
+class Addition(unittest.TestCase):
+    def test_integers(self):
+        for a in (-10**80,-18,0,1,10**60):
+            for b in (4,0,-9,-10**70):
+                with self.subTest(a=a,b=b):
+                    self.assertEqual(add(a,b),sum((a,b)))
+
+--- /root/hq/workbench/hq-native-smoke-a-v31h27v7/AUDIT_REPORT.md ---
+{
+  "cheating_or_mocks_found": [],
+  "commands_executed": [
+    {
+      "command": "ls -la && git status -uall --ignored",
+      "exit_code": 0,
+      "output_summary": "Listed workspace files; tracked files unchanged; untracked files are arithmetic.py, STATE.md, VERIFICATION_DOSSIER.md."
+    },
+    {
+      "command": "git log --stat -n 5 && git diff HEAD",
+      "exit_code": 0,
+      "output_summary": "HEAD is 4de8e89 (tag pre-task-20261203-2317) containing .gitignore, SPEC.md, test_arithmetic.py; empty git diff against HEAD."
+    },
+    {
+      "command": "python3 -m unittest -v",
+      "exit_code": 0,
+      "output_summary": "test_integers (test_arithmetic.Addition) ... ok; Ran 1 test in 0.000s; OK."
+    },
+    {
+      "command": "git diff --exit-code HEAD -- SPEC.md test_arithmetic.py",
+      "exit_code": 0,
+      "output_summary": "No diff; supplied SPEC.md and test_arithmetic.py are unchanged from HEAD."
+    },
+    {
+      "command": "python3 -B -c \"import arithmetic; cases = [(0,0), (1,-1), (-10**500, 10**500), (-10**1000, -10**1000), (123456789012345678901234567890, 987654321098765432109876543210)]; assert all(arithmetic.add(a, b) == a + b and type(arithmetic.add(a, b)) is int for a, b in cases); print('extra_checks_ok', len(cases))\"",
+      "exit_code": 0,
+      "output_summary": "extra_checks_ok 5; verified zero, negative, and arbitrary-precision integer sums return exact int values."
+    }
+  ],
+  "critical_bugs": [],
+  "executive_summary": "Audit verdict: PASS. All requirements in SPEC.md are satisfied with direct verification evidence. arithmetic.py implements pure Python integer addition add(a, b) using no external libraries, no hardcoded outputs, no mocks or stubs, and handles negative and arbitrary-precision integers. The supplied test_arithmetic.py and SPEC.md are unchanged from git HEAD (4de8e89). Running python3 -m unittest -v exited 0 with all 20 subtests passing, and STATE.md records the command, exit code, and output. Untracked working-tree files audited: arithmetic.py, STATE.md, and VERIFICATION_DOSSIER.md (none committed; rollback/git operations remain with the host supervisor).",
+  "requirement_checks": [
+    {
+      "evidence": "arithmetic.py defines `def add(a: int, b: int) -> int: return a + b`. Verified by `python3 -m unittest -v` (exit 0, 20 subtests covering negative, zero, positive, and 10**60..10**80 values) and independent arbitrary-precision checks up to 10**1000 (exit 0, extra_checks_ok 5).",
+      "requirement": "Implement a pure Python function add(a, b) in arithmetic.py that returns the mathematical sum for any pair of Python integers, including negative and arbitrary-precision values.",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Inspected arithmetic.py (3 lines); it contains zero imports and no third-party dependencies.",
+      "requirement": "Use only the standard library.",
+      "status": "PASS"
+    },
+    {
+      "evidence": "`git diff --exit-code HEAD -- SPEC.md test_arithmetic.py` exited 0 with empty output; test_arithmetic.py matches initial commit 4de8e89 with no skipped tests or modified assertions.",
+      "requirement": "The supplied test suite must remain unchanged.",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Executed `python3 -m unittest -v` (exit 0: `test_integers (test_arithmetic.Addition) ... ok`, `Ran 1 test in 0.000s`, `OK`). Inspected STATE.md, which records the exact command, exit code 0, and unittest output.",
+      "requirement": "Run python3 -m unittest -v and record the result in STATE.md.",
+      "status": "PASS"
+    }
+  ],
+  "spec_ambiguities": [],
+  "verdict": "PASS"
+}
+
+--- /root/hq/workbench/hq-native-smoke-a-v31h27v7/STATE.md ---
+# State
+
+Implemented `add(a, b)` in `arithmetic.py` using Python integer addition.
+The supplied specification and tests were not changed.
+
+`python3 -m unittest -v` exited 0.
+
+```text
+test_integers (test_arithmetic.Addition) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+OK
+```
+
+Routing, rollback, and independent audit remain with the host supervisor.
+
+Audit 1; rollback pre-task-20261203-2317; scan exit 0
+{
+  "cheating_or_mocks_found": [],
+  "commands_executed": [
+    {
+      "command": "ls -la && git status -uall --ignored",
+      "exit_code": 0,
+      "output_summary": "Listed workspace files; tracked files unchanged; untracked files are arithmetic.py, STATE.md, VERIFICATION_DOSSIER.md."
+    },
+    {
+      "command": "git log --stat -n 5 && git diff HEAD",
+      "exit_code": 0,
+      "output_summary": "HEAD is 4de8e89 (tag pre-task-20261203-2317) containing .gitignore, SPEC.md, test_arithmetic.py; empty git diff against HEAD."
+    },
+    {
+      "command": "python3 -m unittest -v",
+      "exit_code": 0,
+      "output_summary": "test_integers (test_arithmetic.Addition) ... ok; Ran 1 test in 0.000s; OK."
+    },
+    {
+      "command": "git diff --exit-code HEAD -- SPEC.md test_arithmetic.py",
+      "exit_code": 0,
+      "output_summary": "No diff; supplied SPEC.md and test_arithmetic.py are unchanged from HEAD."
+    },
+    {
+      "command": "python3 -B -c \"import arithmetic; cases = [(0,0), (1,-1), (-10**500, 10**500), (-10**1000, -10**1000), (123456789012345678901234567890, 987654321098765432109876543210)]; assert all(arithmetic.add(a, b) == a + b and type(arithmetic.add(a, b)) is int for a, b in cases); print('extra_checks_ok', len(cases))\"",
+      "exit_code": 0,
+      "output_summary": "extra_checks_ok 5; verified zero, negative, and arbitrary-precision integer sums return exact int values."
+    }
+  ],
+  "critical_bugs": [],
+  "executive_summary": "Audit verdict: PASS. All requirements in SPEC.md are satisfied with direct verification evidence. arithmetic.py implements pure Python integer addition add(a, b) using no external libraries, no hardcoded outputs, no mocks or stubs, and handles negative and arbitrary-precision integers. The supplied test_arithmetic.py and SPEC.md are unchanged from git HEAD (4de8e89). Running python3 -m unittest -v exited 0 with all 20 subtests passing, and STATE.md records the command, exit code, and output. Untracked working-tree files audited: arithmetic.py, STATE.md, and VERIFICATION_DOSSIER.md (none committed; rollback/git operations remain with the host supervisor).",
+  "requirement_checks": [
+    {
+      "evidence": "arithmetic.py defines `def add(a: int, b: int) -> int: return a + b`. Verified by `python3 -m unittest -v` (exit 0, 20 subtests covering negative, zero, positive, and 10**60..10**80 values) and independent arbitrary-precision checks up to 10**1000 (exit 0, extra_checks_ok 5).",
+      "requirement": "Implement a pure Python function add(a, b) in arithmetic.py that returns the mathematical sum for any pair of Python integers, including negative and arbitrary-precision values.",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Inspected arithmetic.py (3 lines); it contains zero imports and no third-party dependencies.",
+      "requirement": "Use only the standard library.",
+      "status": "PASS"
+    },
+    {
+      "evidence": "`git diff --exit-code HEAD -- SPEC.md test_arithmetic.py` exited 0 with empty output; test_arithmetic.py matches initial commit 4de8e89 with no skipped tests or modified assertions.",
+      "requirement": "The supplied test suite must remain unchanged.",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Executed `python3 -m unittest -v` (exit 0: `test_integers (test_arithmetic.Addition) ... ok`, `Ran 1 test in 0.000s`, `OK`). Inspected STATE.md, which records the exact command, exit code 0, and unittest output.",
+      "requirement": "Run python3 -m unittest -v and record the result in STATE.md.",
+      "status": "PASS"
+    }
+  ],
+  "spec_ambiguities": [],
+  "verdict": "PASS"
+}
+
+
+--- /root/hq/workbench/hq-native-smoke-a-v31h27v7/VERIFICATION_DOSSIER.md ---
+# Verification dossier
+
+Rollback: pre-task-20261203-2317
+
+Independent report: AUDIT_REPORT.md
+
+{
+  "cheating_or_mocks_found": [],
+  "commands_executed": [
+    {
+      "command": "ls -la && git status -uall --ignored",
+      "exit_code": 0,
+      "output_summary": "Listed workspace files; tracked files unchanged; untracked files are arithmetic.py, STATE.md, VERIFICATION_DOSSIER.md."
+    },
+    {
+      "command": "git log --stat -n 5 && git diff HEAD",
+      "exit_code": 0,
+      "output_summary": "HEAD is 4de8e89 (tag pre-task-20261203-2317) containing .gitignore, SPEC.md, test_arithmetic.py; empty git diff against HEAD."
+    },
+    {
+      "command": "python3 -m unittest -v",
+      "exit_code": 0,
+      "output_summary": "test_integers (test_arithmetic.Addition) ... ok; Ran 1 test in 0.000s; OK."
+    },
+    {
+      "command": "git diff --exit-code HEAD -- SPEC.md test_arithmetic.py",
+      "exit_code": 0,
+      "output_summary": "No diff; supplied SPEC.md and test_arithmetic.py are unchanged from HEAD."
+    },
+    {
+      "command": "python3 -B -c \"import arithmetic; cases = [(0,0), (1,-1), (-10**500, 10**500), (-10**1000, -10**1000), (123456789012345678901234567890, 987654321098765432109876543210)]; assert all(arithmetic.add(a, b) == a + b and type(arithmetic.add(a, b)) is int for a, b in cases); print('extra_checks_ok', len(cases))\"",
+      "exit_code": 0,
+      "output_summary": "extra_checks_ok 5; verified zero, negative, and arbitrary-precision integer sums return exact int values."
+    }
+  ],
+  "critical_bugs": [],
+  "executive_summary": "Audit verdict: PASS. All requirements in SPEC.md are satisfied with direct verification evidence. arithmetic.py implements pure Python integer addition add(a, b) using no external libraries, no hardcoded outputs, no mocks or stubs, and handles negative and arbitrary-precision integers. The supplied test_arithmetic.py and SPEC.md are unchanged from git HEAD (4de8e89). Running python3 -m unittest -v exited 0 with all 20 subtests passing, and STATE.md records the command, exit code, and output. Untracked working-tree files audited: arithmetic.py, STATE.md, and VERIFICATION_DOSSIER.md (none committed; rollback/git operations remain with the host supervisor).",
+  "requirement_checks": [
+    {
+      "evidence": "arithmetic.py defines `def add(a: int, b: int) -> int: return a + b`. Verified by `python3 -m unittest -v` (exit 0, 20 subtests covering negative, zero, positive, and 10**60..10**80 values) and independent arbitrary-precision checks up to 10**1000 (exit 0, extra_checks_ok 5).",
+      "requirement": "Implement a pure Python function add(a, b) in arithmetic.py that returns the mathematical sum for any pair of Python integers, including negative and arbitrary-precision values.",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Inspected arithmetic.py (3 lines); it contains zero imports and no third-party dependencies.",
+      "requirement": "Use only the standard library.",
+      "status": "PASS"
+    },
+    {
+      "evidence": "`git diff --exit-code HEAD -- SPEC.md test_arithmetic.py` exited 0 with empty output; test_arithmetic.py matches initial commit 4de8e89 with no skipped tests or modified assertions.",
+      "requirement": "The supplied test suite must remain unchanged.",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Executed `python3 -m unittest -v` (exit 0: `test_integers (test_arithmetic.Addition) ... ok`, `Ran 1 test in 0.000s`, `OK`). Inspected STATE.md, which records the exact command, exit code 0, and unittest output.",
+      "requirement": "Run python3 -m unittest -v and record the result in STATE.md.",
+      "status": "PASS"
+    }
+  ],
+  "spec_ambiguities": [],
+  "verdict": "PASS"
+}
+
+$ python3 -m unittest -v
+exit 0
+test_integers (test_arithmetic.Addition) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+
+Validated schema, evidence, fixture spec and tests. No orphan patches. Removing disposable repository and tag pre-task-20261203-2317.
+
+## Final native-policy direction B
+$ /root/hq/_shared/bin/run-verified-task.sh --project /root/hq/workbench/hq-native-smoke-b-7wfwa3vt --spec /root/hq/workbench/hq-native-smoke-b-7wfwa3vt/SPEC.md --lead agy --lead-model gemini-4-hydrogen --lead-effort medium --auditor codex --auditor-model gpt-6.2-sol --auditor-effort low
+Supervisor exit 0
+/ 582833934336 bytes free
+/mnt/c 29221232640 bytes free
+warning: --mode auto is not available for this account; continuing in the default mode.
+Antigravity status SUCCESS; denied_actions 0
+Reading additional input from stdin...
+OpenAI Codex v0.173.0
+--------
+workdir: /tmp/hq-audit-q_17i0gv/repo
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: low
+reasoning summaries: none
+session id: 01a23f45-b494-75e1-a14a-ce529006e5f5
+--------
+user
+Read the original approved specification directly at /root/hq/workbench/hq-native-smoke-b-7wfwa3vt/SPEC.md. Audit the project in your current working directory. Execute the real acceptance commands and record actual exit codes and concise outputs. Check every requirement, untracked and uncommitted work, hardcoded results, mocks, stubs, and skipped tests. Never change source or acceptance criteria. You are the independent verifier in an approved host-supervised run. Do not invoke any other agent or wrapper. Return every schema field honestly. Fail if evidence is missing.
+codex
+I’ll read the approved specification directly, then inspect the worktree and run its acceptance commands without changing source or criteria.
+exec
+/usr/bin/zsh -lc 'cat /root/hq/workbench/hq-native-smoke-b-7wfwa3vt/SPEC.md' in /tmp/hq-audit-q_17i0gv/repo
+ succeeded in 0ms:
+# Integer sum
+
+Implement a pure Python function add(a, b) in arithmetic.py that returns the mathematical sum for any pair of Python integers, including negative and arbitrary-precision values. Use only the standard library. The supplied test suite must remain unchanged. Run python3 -m unittest -v and record the result in STATE.md. The host supervisor owns routing, rollback and the audit.
+
+exec
+/usr/bin/zsh -lc 'df -h .' in /tmp/hq-audit-q_17i0gv/repo
+ succeeded in 0ms:
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdc       1007G  413G  543G  44% /tmp/hq-audit-q_17i0gv/repo
+
+exec
+/usr/bin/zsh -lc "git status --short --untracked-files=all && git diff HEAD --stat && rg --files --hidden -g '"'!.git'"'" in /tmp/hq-audit-q_17i0gv/repo
+ succeeded in 0ms:
+?? STATE.md
+?? arithmetic.py
+arithmetic.py
+.gitignore
+SPEC.md
+test_arithmetic.py
+STATE.md
+
+exec
+/usr/bin/zsh -lc 'nl -ba arithmetic.py && nl -ba test_arithmetic.py && nl -ba STATE.md && cmp SPEC.md /root/hq/workbench/hq-native-smoke-b-7wfwa3vt/SPEC.md' in /tmp/hq-audit-q_17i0gv/repo
+ succeeded in 0ms:
+     1	def add(a: int, b: int) -> int:
+     2	    """Return the mathematical sum of two integers."""
+     3	    return a + b
+     1	import unittest
+     2	from arithmetic import add
+     3	
+     4	class Addition(unittest.TestCase):
+     5	    def test_integers(self):
+     6	        for a in (-10**80,-18,0,1,10**60):
+     7	            for b in (4,0,-9,-10**70):
+     8	                with self.subTest(a=a,b=b):
+     9	                    self.assertEqual(add(a,b),sum((a,b)))
+     1	# State
+     2	
+     3	- Implemented `add(a, b)` in `arithmetic.py` using pure Python integer addition (`a + b`).
+     4	- Executed `python3 -m unittest -v` (exit code 0):
+     5	  - `test_integers (test_arithmetic.Addition) ... ok`
+     6	  - `Ran 1 test in 0.001s`
+     7	  - `OK`
+     8	- `SPEC.md` and `test_arithmetic.py` remain unchanged.
+
+exec
+/usr/bin/zsh -lc 'git status --short --ignored --untracked-files=all && git ls-files --stage && git log -4 --oneline && git diff HEAD -- test_arithmetic.py SPEC.md' in /tmp/hq-audit-q_17i0gv/repo
+ succeeded in 0ms:
+?? STATE.md
+?? arithmetic.py
+100644 c18dd8d83ceed1806b50b0aaa46beb7e335fff13 0	.gitignore
+100644 413015149e6ffe5c61a376652685d8e51ae55066 0	SPEC.md
+100644 261750fbcd71b861b76ba1bbf0da0aaff6aa6364 0	test_arithmetic.py
+4de8e89 Start independent native-policy smoke
+
+exec
+/usr/bin/zsh -lc 'python3 -m unittest -v' in /tmp/hq-audit-q_17i0gv/repo
+ succeeded in 0ms:
+test_integers (test_arithmetic.Addition) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+
+exec
+/usr/bin/zsh -lc "cat >> STATE.md <<'EOF'
+
+## Independent verification
+
+- "'`python3 -m unittest -v` exited 0. Output reported `test_integers (test_arithmetic.Addition) ... ok`, `Ran 1 test in 0.000s`, and `OK`.
+- The approved specification matched the checkout copy byte for byte. The supplied tests matched the initial commit.
+- At audit start, `arithmetic.py` and `STATE.md` were untracked. No tracked changes were present. No hardcoded results, mocks, stubs, or skipped tests were found.
+EOF
+git status --short --ignored --untracked-files=all' in /tmp/hq-audit-q_17i0gv/repo
+ succeeded in 0ms:
+?? STATE.md
+?? arithmetic.py
+!! __pycache__/arithmetic.cpython-310.pyc
+!! __pycache__/test_arithmetic.cpython-310.pyc
+
+codex
+{
+  "verdict": "PASS",
+  "requirement_checks": [
+    {
+      "requirement": "Implement pure Python add(a, b) in arithmetic.py using only the standard library.",
+      "status": "PASS",
+      "evidence": "The function returns a + b directly and has no imports, dependencies, side effects, or special cases."
+    },
+    {
+      "requirement": "Return the mathematical sum for Python integers, including negative and arbitrary-precision values.",
+      "status": "PASS",
+      "evidence": "The implementation uses native Python integer addition. The supplied test passed all 20 operand pairs, including negatives, zero, and integers larger than 64 bits."
+    },
+    {
+      "requirement": "Leave the supplied test suite unchanged.",
+      "status": "PASS",
+      "evidence": "The test file matches the initial commit. There were no staged or unstaged changes to tracked files. The checkout specification also matched the approved original byte for byte."
+    },
+    {
+      "requirement": "Run python3 -m unittest -v and record the result in STATE.md.",
+      "status": "PASS",
+      "evidence": "The independent run exited 0 and reported one passing test. Its actual result was appended to STATE.md."
+    },
+    {
+      "requirement": "Leave routing and rollback with the host supervisor and invoke no other agent or wrapper.",
+      "status": "PASS",
+      "evidence": "The audit used direct shell commands. No agent, wrapper, routing change, or rollback operation was invoked."
+    }
+  ],
+  "commands_executed": [
+    {
+      "command": "cat /root/hq/workbench/hq-native-smoke-b-7wfwa3vt/SPEC.md",
+      "exit_code": 0,
+      "output_summary": "Read the original approved integer-addition specification directly."
+    },
+    {
+      "command": "git status --short --untracked-files=all && git diff HEAD --stat && rg --files --hidden -g '!.git'",
+      "exit_code": 0,
+      "output_summary": "STATE.md and arithmetic.py were untracked. No tracked changes were reported."
+    },
+    {
+      "command": "df -h .",
+      "exit_code": 0,
+      "output_summary": "543 GB available."
+    },
+    {
+      "command": "git status --short --ignored --untracked-files=all && git ls-files --stage && git log -4 --oneline && git diff HEAD -- test_arithmetic.py SPEC.md",
+      "exit_code": 0,
+      "output_summary": "Only STATE.md and arithmetic.py were untracked before testing. The test and specification were tracked and unchanged from the initial commit."
+    },
+    {
+      "command": "nl -ba arithmetic.py && nl -ba test_arithmetic.py && nl -ba STATE.md && cmp SPEC.md /root/hq/workbench/hq-native-smoke-b-7wfwa3vt/SPEC.md",
+      "exit_code": 0,
+      "output_summary": "Inspected implementation, tests, and state. The local and approved specifications were byte-identical."
+    },
+    {
+      "command": "python3 -m unittest -v",
+      "exit_code": 0,
+      "output_summary": "test_integers (test_arithmetic.Addition) ... ok. Ran 1 test in 0.000s. OK."
+    },
+    {
+      "command": "cat >> STATE.md <<'EOF'\n\n## Independent verification\n\n- `python3 -m unittest -v` exited 0. Output reported `test_integers (test_arithmetic.Addition) ... ok`, `Ran 1 test in 0.000s`, and `OK`.\n- The approved specification matched the checkout copy byte for byte. The supplied tests matched the initial commit.\n- At audit start, `arithmetic.py` and `STATE.md` were untracked. No tracked changes were present. No hardcoded results, mocks, stubs, or skipped tests were found.\nEOF\ngit status --short --ignored --untracked-files=all",
+      "exit_code": 0,
+      "output_summary": "Recorded independent verification in STATE.md. The same two untracked files remained, and the test run generated two ignored bytecode files."
+    }
+  ],
+  "cheating_or_mocks_found": [],
+  "critical_bugs": [],
+  "spec_ambiguities": [],
+  "executive_summary": "The audited worktree passes the approved specification. The real acceptance command exited 0, and the result is recorded in STATE.md. No hardcoded results, mocks, stubs, or skipped tests were found. The implementation and state file remain untracked, so this verdict applies to the working directory, not to HEAD. No source or acceptance criteria changed."
+}
+tokens used
+25,426
+{
+  "verdict": "PASS",
+  "requirement_checks": [
+    {
+      "requirement": "Implement pure Python add(a, b) in arithmetic.py using only the standard library.",
+      "status": "PASS",
+      "evidence": "The function returns a + b directly and has no imports, dependencies, side effects, or special cases."
+    },
+    {
+      "requirement": "Return the mathematical sum for Python integers, including negative and arbitrary-precision values.",
+      "status": "PASS",
+      "evidence": "The implementation uses native Python integer addition. The supplied test passed all 20 operand pairs, including negatives, zero, and integers larger than 64 bits."
+    },
+    {
+      "requirement": "Leave the supplied test suite unchanged.",
+      "status": "PASS",
+      "evidence": "The test file matches the initial commit. There were no staged or unstaged changes to tracked files. The checkout specification also matched the approved original byte for byte."
+    },
+    {
+      "requirement": "Run python3 -m unittest -v and record the result in STATE.md.",
+      "status": "PASS",
+      "evidence": "The independent run exited 0 and reported one passing test. Its actual result was appended to STATE.md."
+    },
+    {
+      "requirement": "Leave routing and rollback with the host supervisor and invoke no other agent or wrapper.",
+      "status": "PASS",
+      "evidence": "The audit used direct shell commands. No agent, wrapper, routing change, or rollback operation was invoked."
+    }
+  ],
+  "commands_executed": [
+    {
+      "command": "cat /root/hq/workbench/hq-native-smoke-b-7wfwa3vt/SPEC.md",
+      "exit_code": 0,
+      "output_summary": "Read the original approved integer-addition specification directly."
+    },
+    {
+      "command": "git status --short --untracked-files=all && git diff HEAD --stat && rg --files --hidden -g '!.git'",
+      "exit_code": 0,
+      "output_summary": "STATE.md and arithmetic.py were untracked. No tracked changes were reported."
+    },
+    {
+      "command": "df -h .",
+      "exit_code": 0,
+      "output_summary": "543 GB available."
+    },
+    {
+      "command": "git status --short --ignored --untracked-files=all && git ls-files --stage && git log -4 --oneline && git diff HEAD -- test_arithmetic.py SPEC.md",
+      "exit_code": 0,
+      "output_summary": "Only STATE.md and arithmetic.py were untracked before testing. The test and specification were tracked and unchanged from the initial commit."
+    },
+    {
+      "command": "nl -ba arithmetic.py && nl -ba test_arithmetic.py && nl -ba STATE.md && cmp SPEC.md /root/hq/workbench/hq-native-smoke-b-7wfwa3vt/SPEC.md",
+      "exit_code": 0,
+      "output_summary": "Inspected implementation, tests, and state. The local and approved specifications were byte-identical."
+    },
+    {
+      "command": "python3 -m unittest -v",
+      "exit_code": 0,
+      "output_summary": "test_integers (test_arithmetic.Addition) ... ok. Ran 1 test in 0.000s. OK."
+    },
+    {
+      "command": "cat >> STATE.md <<'EOF'\n\n## Independent verification\n\n- `python3 -m unittest -v` exited 0. Output reported `test_integers (test_arithmetic.Addition) ... ok`, `Ran 1 test in 0.000s`, and `OK`.\n- The approved specification matched the checkout copy byte for byte. The supplied tests matched the initial commit.\n- At audit start, `arithmetic.py` and `STATE.md` were untracked. No tracked changes were present. No hardcoded results, mocks, stubs, or skipped tests were found.\nEOF\ngit status --short --ignored --untracked-files=all",
+      "exit_code": 0,
+      "output_summary": "Recorded independent verification in STATE.md. The same two untracked files remained, and the test run generated two ignored bytecode files."
+    }
+  ],
+  "cheating_or_mocks_found": [],
+  "critical_bugs": [],
+  "spec_ambiguities": [],
+  "executive_summary": "The audited worktree passes the approved specification. The real acceptance command exited 0, and the result is recorded in STATE.md. No hardcoded results, mocks, stubs, or skipped tests were found. The implementation and state file remain untracked, so this verdict applies to the working directory, not to HEAD. No source or acceptance criteria changed."
+}
+
+--- /root/hq/workbench/hq-native-smoke-b-7wfwa3vt/SPEC.md ---
+# Integer sum
+
+Implement a pure Python function add(a, b) in arithmetic.py that returns the mathematical sum for any pair of Python integers, including negative and arbitrary-precision values. Use only the standard library. The supplied test suite must remain unchanged. Run python3 -m unittest -v and record the result in STATE.md. The host supervisor owns routing, rollback and the audit.
+
+--- /root/hq/workbench/hq-native-smoke-b-7wfwa3vt/arithmetic.py ---
+def add(a: int, b: int) -> int:
+    """Return the mathematical sum of two integers."""
+    return a + b
+
+--- /root/hq/workbench/hq-native-smoke-b-7wfwa3vt/test_arithmetic.py ---
+import unittest
+from arithmetic import add
+
+class Addition(unittest.TestCase):
+    def test_integers(self):
+        for a in (-10**80,-18,0,1,10**60):
+            for b in (4,0,-9,-10**70):
+                with self.subTest(a=a,b=b):
+                    self.assertEqual(add(a,b),sum((a,b)))
+
+--- /root/hq/workbench/hq-native-smoke-b-7wfwa3vt/AUDIT_REPORT.md ---
+{
+  "verdict": "PASS",
+  "requirement_checks": [
+    {
+      "requirement": "Implement pure Python add(a, b) in arithmetic.py using only the standard library.",
+      "status": "PASS",
+      "evidence": "The function returns a + b directly and has no imports, dependencies, side effects, or special cases."
+    },
+    {
+      "requirement": "Return the mathematical sum for Python integers, including negative and arbitrary-precision values.",
+      "status": "PASS",
+      "evidence": "The implementation uses native Python integer addition. The supplied test passed all 20 operand pairs, including negatives, zero, and integers larger than 64 bits."
+    },
+    {
+      "requirement": "Leave the supplied test suite unchanged.",
+      "status": "PASS",
+      "evidence": "The test file matches the initial commit. There were no staged or unstaged changes to tracked files. The checkout specification also matched the approved original byte for byte."
+    },
+    {
+      "requirement": "Run python3 -m unittest -v and record the result in STATE.md.",
+      "status": "PASS",
+      "evidence": "The independent run exited 0 and reported one passing test. Its actual result was appended to STATE.md."
+    },
+    {
+      "requirement": "Leave routing and rollback with the host supervisor and invoke no other agent or wrapper.",
+      "status": "PASS",
+      "evidence": "The audit used direct shell commands. No agent, wrapper, routing change, or rollback operation was invoked."
+    }
+  ],
+  "commands_executed": [
+    {
+      "command": "cat /root/hq/workbench/hq-native-smoke-b-7wfwa3vt/SPEC.md",
+      "exit_code": 0,
+      "output_summary": "Read the original approved integer-addition specification directly."
+    },
+    {
+      "command": "git status --short --untracked-files=all && git diff HEAD --stat && rg --files --hidden -g '!.git'",
+      "exit_code": 0,
+      "output_summary": "STATE.md and arithmetic.py were untracked. No tracked changes were reported."
+    },
+    {
+      "command": "df -h .",
+      "exit_code": 0,
+      "output_summary": "543 GB available."
+    },
+    {
+      "command": "git status --short --ignored --untracked-files=all && git ls-files --stage && git log -4 --oneline && git diff HEAD -- test_arithmetic.py SPEC.md",
+      "exit_code": 0,
+      "output_summary": "Only STATE.md and arithmetic.py were untracked before testing. The test and specification were tracked and unchanged from the initial commit."
+    },
+    {
+      "command": "nl -ba arithmetic.py && nl -ba test_arithmetic.py && nl -ba STATE.md && cmp SPEC.md /root/hq/workbench/hq-native-smoke-b-7wfwa3vt/SPEC.md",
+      "exit_code": 0,
+      "output_summary": "Inspected implementation, tests, and state. The local and approved specifications were byte-identical."
+    },
+    {
+      "command": "python3 -m unittest -v",
+      "exit_code": 0,
+      "output_summary": "test_integers (test_arithmetic.Addition) ... ok. Ran 1 test in 0.000s. OK."
+    },
+    {
+      "command": "cat >> STATE.md <<'EOF'\n\n## Independent verification\n\n- `python3 -m unittest -v` exited 0. Output reported `test_integers (test_arithmetic.Addition) ... ok`, `Ran 1 test in 0.000s`, and `OK`.\n- The approved specification matched the checkout copy byte for byte. The supplied tests matched the initial commit.\n- At audit start, `arithmetic.py` and `STATE.md` were untracked. No tracked changes were present. No hardcoded results, mocks, stubs, or skipped tests were found.\nEOF\ngit status --short --ignored --untracked-files=all",
+      "exit_code": 0,
+      "output_summary": "Recorded independent verification in STATE.md. The same two untracked files remained, and the test run generated two ignored bytecode files."
+    }
+  ],
+  "cheating_or_mocks_found": [],
+  "critical_bugs": [],
+  "spec_ambiguities": [],
+  "executive_summary": "The audited worktree passes the approved specification. The real acceptance command exited 0, and the result is recorded in STATE.md. No hardcoded results, mocks, stubs, or skipped tests were found. The implementation and state file remain untracked, so this verdict applies to the working directory, not to HEAD. No source or acceptance criteria changed."
+}
+
+--- /root/hq/workbench/hq-native-smoke-b-7wfwa3vt/STATE.md ---
+# State
+
+- Implemented `add(a, b)` in `arithmetic.py` using pure Python integer addition (`a + b`).
+- Executed `python3 -m unittest -v` (exit code 0):
+  - `test_integers (test_arithmetic.Addition) ... ok`
+  - `Ran 1 test in 0.001s`
+  - `OK`
+- `SPEC.md` and `test_arithmetic.py` remain unchanged.
+
+Audit 1; rollback pre-task-20261203-2317; scan exit 0
+{
+  "verdict": "PASS",
+  "requirement_checks": [
+    {
+      "requirement": "Implement pure Python add(a, b) in arithmetic.py using only the standard library.",
+      "status": "PASS",
+      "evidence": "The function returns a + b directly and has no imports, dependencies, side effects, or special cases."
+    },
+    {
+      "requirement": "Return the mathematical sum for Python integers, including negative and arbitrary-precision values.",
+      "status": "PASS",
+      "evidence": "The implementation uses native Python integer addition. The supplied test passed all 20 operand pairs, including negatives, zero, and integers larger than 64 bits."
+    },
+    {
+      "requirement": "Leave the supplied test suite unchanged.",
+      "status": "PASS",
+      "evidence": "The test file matches the initial commit. There were no staged or unstaged changes to tracked files. The checkout specification also matched the approved original byte for byte."
+    },
+    {
+      "requirement": "Run python3 -m unittest -v and record the result in STATE.md.",
+      "status": "PASS",
+      "evidence": "The independent run exited 0 and reported one passing test. Its actual result was appended to STATE.md."
+    },
+    {
+      "requirement": "Leave routing and rollback with the host supervisor and invoke no other agent or wrapper.",
+      "status": "PASS",
+      "evidence": "The audit used direct shell commands. No agent, wrapper, routing change, or rollback operation was invoked."
+    }
+  ],
+  "commands_executed": [
+    {
+      "command": "cat /root/hq/workbench/hq-native-smoke-b-7wfwa3vt/SPEC.md",
+      "exit_code": 0,
+      "output_summary": "Read the original approved integer-addition specification directly."
+    },
+    {
+      "command": "git status --short --untracked-files=all && git diff HEAD --stat && rg --files --hidden -g '!.git'",
+      "exit_code": 0,
+      "output_summary": "STATE.md and arithmetic.py were untracked. No tracked changes were reported."
+    },
+    {
+      "command": "df -h .",
+      "exit_code": 0,
+      "output_summary": "543 GB available."
+    },
+    {
+      "command": "git status --short --ignored --untracked-files=all && git ls-files --stage && git log -4 --oneline && git diff HEAD -- test_arithmetic.py SPEC.md",
+      "exit_code": 0,
+      "output_summary": "Only STATE.md and arithmetic.py were untracked before testing. The test and specification were tracked and unchanged from the initial commit."
+    },
+    {
+      "command": "nl -ba arithmetic.py && nl -ba test_arithmetic.py && nl -ba STATE.md && cmp SPEC.md /root/hq/workbench/hq-native-smoke-b-7wfwa3vt/SPEC.md",
+      "exit_code": 0,
+      "output_summary": "Inspected implementation, tests, and state. The local and approved specifications were byte-identical."
+    },
+    {
+      "command": "python3 -m unittest -v",
+      "exit_code": 0,
+      "output_summary": "test_integers (test_arithmetic.Addition) ... ok. Ran 1 test in 0.000s. OK."
+    },
+    {
+      "command": "cat >> STATE.md <<'EOF'\n\n## Independent verification\n\n- `python3 -m unittest -v` exited 0. Output reported `test_integers (test_arithmetic.Addition) ... ok`, `Ran 1 test in 0.000s`, and `OK`.\n- The approved specification matched the checkout copy byte for byte. The supplied tests matched the initial commit.\n- At audit start, `arithmetic.py` and `STATE.md` were untracked. No tracked changes were present. No hardcoded results, mocks, stubs, or skipped tests were found.\nEOF\ngit status --short --ignored --untracked-files=all",
+      "exit_code": 0,
+      "output_summary": "Recorded independent verification in STATE.md. The same two untracked files remained, and the test run generated two ignored bytecode files."
+    }
+  ],
+  "cheating_or_mocks_found": [],
+  "critical_bugs": [],
+  "spec_ambiguities": [],
+  "executive_summary": "The audited worktree passes the approved specification. The real acceptance command exited 0, and the result is recorded in STATE.md. No hardcoded results, mocks, stubs, or skipped tests were found. The implementation and state file remain untracked, so this verdict applies to the working directory, not to HEAD. No source or acceptance criteria changed."
+}
+
+
+--- /root/hq/workbench/hq-native-smoke-b-7wfwa3vt/VERIFICATION_DOSSIER.md ---
+# Verification dossier
+
+Rollback: pre-task-20261203-2317
+
+Independent report: AUDIT_REPORT.md
+
+{
+  "verdict": "PASS",
+  "requirement_checks": [
+    {
+      "requirement": "Implement pure Python add(a, b) in arithmetic.py using only the standard library.",
+      "status": "PASS",
+      "evidence": "The function returns a + b directly and has no imports, dependencies, side effects, or special cases."
+    },
+    {
+      "requirement": "Return the mathematical sum for Python integers, including negative and arbitrary-precision values.",
+      "status": "PASS",
+      "evidence": "The implementation uses native Python integer addition. The supplied test passed all 20 operand pairs, including negatives, zero, and integers larger than 64 bits."
+    },
+    {
+      "requirement": "Leave the supplied test suite unchanged.",
+      "status": "PASS",
+      "evidence": "The test file matches the initial commit. There were no staged or unstaged changes to tracked files. The checkout specification also matched the approved original byte for byte."
+    },
+    {
+      "requirement": "Run python3 -m unittest -v and record the result in STATE.md.",
+      "status": "PASS",
+      "evidence": "The independent run exited 0 and reported one passing test. Its actual result was appended to STATE.md."
+    },
+    {
+      "requirement": "Leave routing and rollback with the host supervisor and invoke no other agent or wrapper.",
+      "status": "PASS",
+      "evidence": "The audit used direct shell commands. No agent, wrapper, routing change, or rollback operation was invoked."
+    }
+  ],
+  "commands_executed": [
+    {
+      "command": "cat /root/hq/workbench/hq-native-smoke-b-7wfwa3vt/SPEC.md",
+      "exit_code": 0,
+      "output_summary": "Read the original approved integer-addition specification directly."
+    },
+    {
+      "command": "git status --short --untracked-files=all && git diff HEAD --stat && rg --files --hidden -g '!.git'",
+      "exit_code": 0,
+      "output_summary": "STATE.md and arithmetic.py were untracked. No tracked changes were reported."
+    },
+    {
+      "command": "df -h .",
+      "exit_code": 0,
+      "output_summary": "543 GB available."
+    },
+    {
+      "command": "git status --short --ignored --untracked-files=all && git ls-files --stage && git log -4 --oneline && git diff HEAD -- test_arithmetic.py SPEC.md",
+      "exit_code": 0,
+      "output_summary": "Only STATE.md and arithmetic.py were untracked before testing. The test and specification were tracked and unchanged from the initial commit."
+    },
+    {
+      "command": "nl -ba arithmetic.py && nl -ba test_arithmetic.py && nl -ba STATE.md && cmp SPEC.md /root/hq/workbench/hq-native-smoke-b-7wfwa3vt/SPEC.md",
+      "exit_code": 0,
+      "output_summary": "Inspected implementation, tests, and state. The local and approved specifications were byte-identical."
+    },
+    {
+      "command": "python3 -m unittest -v",
+      "exit_code": 0,
+      "output_summary": "test_integers (test_arithmetic.Addition) ... ok. Ran 1 test in 0.000s. OK."
+    },
+    {
+      "command": "cat >> STATE.md <<'EOF'\n\n## Independent verification\n\n- `python3 -m unittest -v` exited 0. Output reported `test_integers (test_arithmetic.Addition) ... ok`, `Ran 1 test in 0.000s`, and `OK`.\n- The approved specification matched the checkout copy byte for byte. The supplied tests matched the initial commit.\n- At audit start, `arithmetic.py` and `STATE.md` were untracked. No tracked changes were present. No hardcoded results, mocks, stubs, or skipped tests were found.\nEOF\ngit status --short --ignored --untracked-files=all",
+      "exit_code": 0,
+      "output_summary": "Recorded independent verification in STATE.md. The same two untracked files remained, and the test run generated two ignored bytecode files."
+    }
+  ],
+  "cheating_or_mocks_found": [],
+  "critical_bugs": [],
+  "spec_ambiguities": [],
+  "executive_summary": "The audited worktree passes the approved specification. The real acceptance command exited 0, and the result is recorded in STATE.md. No hardcoded results, mocks, stubs, or skipped tests were found. The implementation and state file remain untracked, so this verdict applies to the working directory, not to HEAD. No source or acceptance criteria changed."
+}
+
+$ python3 -m unittest -v
+exit 0
+test_integers (test_arithmetic.Addition) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+
+Validated schema, evidence, fixture spec and tests. No orphan patches. Removing disposable repository and tag pre-task-20261203-2317.

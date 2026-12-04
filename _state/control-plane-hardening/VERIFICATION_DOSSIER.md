@@ -6,8 +6,8 @@ The rollback tag is `pre-task-20261203-2300`. The stored configuration backups p
 
 | Approved criterion | Result observed |
 | --- | --- |
-| 1. Real auto-mode probe | Interactive Auto ran a host `pwd` unattended. Saved ask prompted with either hook decision. The fixture-specific deny prevented the marker. The headless flag emitted a fallback warning. The tested hook events carry no active-mode field. |
-| 2. Interactive and strict policy | Both policy suites passed. The current implementation grants automatic host execution to reviewed read-only commands and the two existing wrappers. Other host commands require approval. Owner confirmation of the clean-command scope is pending. |
+| 1. Real auto-mode probe | On the final native-policy implementation Auto executed host `pwd` unattended (exit 0) and prompted for host `apt --version`. Saved ask prompted with either hook decision. The fixture-specific deny prevented the marker. The headless flag emitted a fallback warning. The tested hook events carry no active-mode field. |
+| 2. Interactive and strict policy | Both policy suites passed. The owner selected native CLI policy. With the explicit protections satisfied, every interactive host request returns allow, including both wrappers. Strict mode alone auto-approves those two wrappers. |
 | 3. Tagged launch and supervisor | A real project hook received the strict environment flag. Both live supervisor directions passed. A real timed-out auditor returned 124 and the supervisor exited 1, with the command and reason in both required records. |
 | 4. Unborn Git repository | A real open input pipe remained open throughout the scan. The scanner returned 1 within five seconds and identified the fixture stub by file and line. |
 | 5. Host verifier | The full suite passed 66/66. Real sandbox child results were `[0, 2, 2]` and `[2, 2, 2]`. Native settings contain 29 deny rules and 14 ask rules after the owner-approved migration. |
@@ -26,3 +26,14 @@ The rollback tag is `pre-task-20261203-2300`. The stored configuration backups p
 | Failure-case commands in `auditor-timeout.log` | 1, 2 | Expected auditor timeout recorded; invalid timeout bounds rejected |
 
 The independent Neon High audit is pending. The 35 GB Windows cleanup is a separate follow-up. This run verified the 20 GB floor.
+
+## Native policy verification
+
+The final host suite passed 66/66. Both supervisor directions ran again after native delegation was installed, each exited 0, each produced a schema-valid PASS and each reported zero denied actions. The native Auto terminal ran host pwd with no input and required approval for apt --version. Both final smoke repositories, their tags and the terminal probe were removed. The full commands and outputs are in smoke-results.log and agy-auto-probe.log.
+
+Latest `_shared/bin/disk-check.sh` exit 0
+
+```text
+/ 582830448640 bytes free
+/mnt/c 29228490752 bytes free
+```

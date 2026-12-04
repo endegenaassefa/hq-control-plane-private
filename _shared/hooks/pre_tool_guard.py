@@ -29,10 +29,6 @@ COMMAND_KEYS={'command','commandline','cmd','script'}
 GLOBAL=re.compile(r'(?:^|[\s/;&|])(?:ollama\b|hf_transfer\b|huggingface-cli\s+download\b|docker\s+(?:pull|build)\b|npm\s+(?=[^;&|\n]*(?<!\S)(?:-g|--global)\b)(?=[^;&|\n]*(?<!\S)(?:install|i|add)\b)|pipx\s+install\b)',re.I)
 BUILD=re.compile(r'(?:^|[\s/;&|])(?:make|ninja|cmake|cargo\s+build|go\s+build|npm\s+run\s+build)\b', re.I)
 FILE_TOOLS={'read_file','view_file','write_file','write_to_file','edit_file','list_dir','list_directory'}
-# These commands have bounded, read-only behavior even outside the terminal sandbox.
-# Delegate commands with executable arguments, scripts, or unknown effects to owner review.
-HOST_READ_ONLY={('pwd',),('id',),('whoami',),('uname',),('uname','-a'),('uname','-r'),
-                ('df','-h'),('df','-h','.'),('date','-u'),('uptime',)}
 CHAIN=re.compile(r'''[&;|$\x60<>\n\r\\*?{}\[\]()!#]''')
 PATH_TOKEN=re.compile(r'''(?<![A-Za-z0-9_])(?:[A-Za-z]:[\\/]|/|~/|\.\.?/|\$HOME/)[^\s"'<>;&|,)]*''')
 def within(path, roots):
@@ -209,14 +205,13 @@ def decide(event):
         return {'decision':'allow' if file_call and not bypass else 'ask'}
     if low_space and any(BUILD.search(v) for v in cmds):
         return {'decision':'ask','reason':'Build requested with less than 20 GB free'}
-    if bypass:
+    if bypass and strict:
         if wrapper:
             return {'decision':'auto_approve'}
-        if strict:
-            return deny('Only the two trusted HQ wrappers may bypass the sandbox')
-        if name in ('run_command','runcommand') and tuple(words) in HOST_READ_ONLY and not CHAIN.search(cmds[0]):
-            return {'decision':'auto_approve'}
-        return {'decision':'ask','reason':'Review host command effects outside the terminal sandbox'}
+        return deny('Only the two trusted HQ wrappers may bypass the sandbox')
+    if bypass:
+        # The CLI owns interactive host execution and has the current permission mode.
+        return {'decision':'allow'}
     if targets and file_call:
         roots=event.get('workspacePaths') or [cwd]
         if len(roots)==1 and any(Path(roots[0]).is_relative_to(p) for p in PROJECTS):

@@ -27,7 +27,7 @@ Redesign `pre_tool_guard.py` so Antigravity serves as a full-capability daily dr
 ## Concrete acceptance criteria
 1. **Empirical `agy 1.5.23` hook & `auto`-mode probe (before finalizing hook rules)**:
    - Capture the full unfiltered `PreToolUse` stdin JSON keys emitted by `agy 1.5.23` under `--mode auto` vs default mode (record sanitized keys in `agy-auto-probe.log`).
-   - Empirically verify on `agy 1.5.23` how `PreToolUse` `"auto_approve"` vs `"allow"` interacts with `--mode auto`, `BypassSandbox: true`, and `settings.json` `deny` and `ask` arrays so interactive `auto` mode executes clean commands unattended without blocking on prompts while still enforcing the 29 retained `deny` rules and all 14 interactive `ask` rules, including the seven installer rules moved from deny plus the seven original approval rules (`_shared` writes, `sudo`, `apt`, `apt-get`, `cargo install`, `git push`, `rm -rf`).
+   - Empirically verify on `agy 1.5.23` how `PreToolUse` `"auto_approve"` vs `"allow"` interacts with `--mode auto`, `BypassSandbox: true`, and `settings.json` `deny` and `ask` arrays so the native interactive CLI evaluates clean host commands in its current permission mode while enforcing the 29 retained `deny` rules and all 14 interactive `ask` rules, including the seven installer rules moved from deny plus the seven original approval rules (`_shared` writes, `sudo`, `apt`, `apt-get`, `cargo install`, `git push`, `rm -rf`).
 2. **Two-tier `pre_tool_guard.py` policy (`Interactive Daily-Driver` vs `HQ_STRICT_SANDBOX=1`)**:
    - **Always `deny` in ALL modes**: Any path targeting `HARD` personal vaults (Google Drive, all Windows/Linux Chrome/Edge/Mozilla profiles, SSH/AWS/GPG keys, Codex auth/sessions/history, legacy quarantine).
    - **Prose false-positive fix**: On pure file tools (`read_file`, `view_file`, `write_file`, `write_to_file`, `edit_file`, `list_dir`, `list_directory`) with no shell commands, check `HARD` and `CONTROL` against `PATH_KEYS` targets only—never against body text fields (`Content`, `Target`, `Replacement`). Direct file tool calls targeting any `HARD` path still return `deny`.
@@ -39,7 +39,7 @@ Redesign `pre_tool_guard.py` so Antigravity serves as a full-capability daily dr
    - **Interactive daily-driver mode (`HQ_STRICT_SANDBOX` unset)**:
      - `CONTROL` writes/commands return `allow` (or `ask` for non-file commands targeting control plane) so `settings.json` `ask` prompts the owner instead of hard-denying dead.
      - `GLOBAL` bloat installers return `ask` (owner can approve on demand; zero silent bloat).
-     - Clean `BypassSandbox: true` commands (not hitting `HARD`, `CONTROL`, or `GLOBAL`) return `auto_approve` when running in `auto` mode (or per the verified Criterion 1 probe) so long unattended `auto` runs are not bottlenecked on benign host/network commands, while `settings.json` `deny` and `ask` rules remain enforced.
+     - After explicit protections have been evaluated, every interactive host-execution request, including either HQ wrapper, returns `allow`. The native CLI decides whether to execute, prompt or deny in its current mode. The hook does not infer the active mode.
      - Low-disk (< 20 GB) in interactive mode blocks `GLOBAL` installers and warns/asks on builds, but does NOT hard-block read-only or disk-cleanup commands so the agent can help free space.
 3. **Strict-mode tagging in `hq-agy` and `hq_tasks.py`**:
    - `_shared/bin/hq-agy` sets `HQ_STRICT_SANDBOX=1` in the launched `agy` process environment before `os.execv`.
@@ -52,7 +52,7 @@ Redesign `pre_tool_guard.py` so Antigravity serves as a full-capability daily dr
      - Prose mentions of control-plane paths in workspace `write_file` return `allow`, while targeting control-plane `Path` returns `deny` in strict mode and `allow` (delegated to `settings.json` `ask`) in interactive mode.
      - `HARD` personal vaults return `deny` in BOTH interactive and strict modes.
      - All `GLOBAL` installer patterns (`npm install -g`, `npm -g install`, `docker pull`, `ollama`, `pipx install`, `huggingface-cli download`) return `deny` in strict mode and `ask` in interactive mode.
-     - Clean `BypassSandbox: true` returns `deny` in strict mode (except exact two wrappers) and `auto_approve` in interactive mode; `HARD` path inside `BypassSandbox` returns `deny` in BOTH modes.
+     - Clean `BypassSandbox: true` returns `deny` in strict mode (except exact two wrappers) and `allow` in interactive mode, delegating to the native CLI; `HARD` path inside `BypassSandbox` returns `deny` in BOTH modes.
      - `anti_cheat_scan.py` on a 0-commit Git repo with a stub exits `1` within 5 seconds without hanging.
      - Existing `verify_project_mounts.py` child-process sandbox isolation (`program-a` `[0, 2, 2]`, `program-b` `[2, 2, 2]`) continues to PASS.
 6. **Pinned MCP browser package (`mcp_config.json`)**:
@@ -78,3 +78,5 @@ Redesign `pre_tool_guard.py` so Antigravity serves as a full-capability daily dr
 ## Owner clarification during the live probe
 
 Move exactly the seven installer command entries (ollama, huggingface-cli download, hf_transfer, docker pull, docker build, npm install -g, pipx install) from deny to ask in the interactive settings. Retain 29 denies, 14 approval rules and the existing allow array. Strict runs must continue denying these commands. Back up settings.json before this edit.
+
+The owner selected native CLI policy for all interactive host-execution decisions after explicit vault, control-plane, installer, and disk checks. Interactive clean host commands return `allow`, including for the two wrappers. Strict mode alone may issue a host-execution `auto_approve` for those two wrappers. A native approval prompt is a valid result.

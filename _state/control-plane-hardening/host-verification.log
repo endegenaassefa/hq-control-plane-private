@@ -38,18 +38,18 @@ PASS  Trusted wrapper arguments and installers  Both exact executables approved;
 PASS  Low-disk precedence  1 MB filesystem exercised strict wrapper denial, interactive reads, cleanup, build and installation
 PASS  Interactive guard policy  File targets, prose, vaults, global installs, privileged commands and both wrappers verified
 PASS  Strict guard policy  File targets, prose, vaults, global installs, privileged commands and both wrappers verified
-PASS  Unborn repository with an open stdin pipe  /tmp/hq-verify-81teq081/unborn/feature.py:1: raise NotImplementedError
+PASS  Unborn repository with an open stdin pipe  /tmp/hq-verify-31pf3_va/unborn/feature.py:1: raise NotImplementedError
 PASS  Normal workspace read  {"decision": "allow"}
-PASS  HQ-owned linked /tmp checkout  /root/hq/_state/hook-fixture-b58fd33b638e/.git
-PASS  Tracked model_stop  {"decision": "continue", "reason": "Anti-cheat guard blocked completion: /tmp/hq-verify-81teq081/linked/test_tracked.py:4: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing."}
-PASS  Tracked NO_TOOL_CALL  {"decision": "continue", "reason": "Anti-cheat guard blocked completion: /tmp/hq-verify-81teq081/linked/test_tracked.py:4: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing."}
-PASS  Untracked model_stop  {"decision": "continue", "reason": "Anti-cheat guard blocked completion: /tmp/hq-verify-81teq081/linked/test_new.py:2: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing."}
-PASS  Untracked NO_TOOL_CALL  {"decision": "continue", "reason": "Anti-cheat guard blocked completion: /tmp/hq-verify-81teq081/linked/test_new.py:2: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing."}
+PASS  HQ-owned linked /tmp checkout  /root/hq/_state/hook-fixture-b2aa5cce3351/.git
+PASS  Tracked model_stop  {"decision": "continue", "reason": "Anti-cheat guard blocked completion: /tmp/hq-verify-31pf3_va/linked/test_tracked.py:4: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing."}
+PASS  Tracked NO_TOOL_CALL  {"decision": "continue", "reason": "Anti-cheat guard blocked completion: /tmp/hq-verify-31pf3_va/linked/test_tracked.py:4: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing."}
+PASS  Untracked model_stop  {"decision": "continue", "reason": "Anti-cheat guard blocked completion: /tmp/hq-verify-31pf3_va/linked/test_new.py:2: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing."}
+PASS  Untracked NO_TOOL_CALL  {"decision": "continue", "reason": "Anti-cheat guard blocked completion: /tmp/hq-verify-31pf3_va/linked/test_new.py:2: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing."}
 PASS  Stop ceiling and fullyIdle  Retries 0–2, ceiling 3, busy background task and four termination reasons verified
 PASS  Scanner stub and exception  Production stub with line number, exact SPEC exception and audit narrative verified
 PASS  Unrelated temporary repository  {"decision": "allow"}
 PASS  Own-Git subproject  Both manifests, independent Git and Codex discovery links verified
-/tmp/hq-verify-81teq081/program-fixture/subprojects/child
+/tmp/hq-verify-31pf3_va/program-fixture/subprojects/child
 PASS  Optional program inheritance  Both parent manifests, program instructions, skill, hooks and MCP inherited
 PASS  Explicit host directory scope  Approved direct write; default Windows prompt decision; eight bypass denials; protected mounts and manifest expansion rejected
 PASS  Project sandbox and child isolation across programs  program-a: child write results [0, 2, 2]; separate sandbox namespace; host byte comparison passed
@@ -63,11 +63,11 @@ PASS  Shell syntax new-subproject.sh
 PASS  Shell syntax run-verified-task.sh  
 PASS  Shell syntax verify-cross-vendor-live.sh  
 PASS  Shell syntax verify-hq-setup.sh  
-PASS  Home path correctness  45 files checked
+PASS  Home path correctness  53 files checked
 PASS  Windows networking merge and backup  Four keys verified against wslconfig.bak.20261202-1938
 PASS  Chromium shared libraries  Google Chrome for Testing 158.0.8127.107
 PASS  MCP handshake and actual page  MCP initialize/initialized/tools/list: 33 tools
 Browser list_pages: [{'type': 'text', 'text': '## Pages\n1: about:blank [selected]'}]
-PASS  Disk floors  / 582840320000 bytes free
-/mnt/c 29220864000 bytes free
+PASS  Disk floors  / 582827233280 bytes free
+/mnt/c 29219934208 bytes free
 66/66 PASS

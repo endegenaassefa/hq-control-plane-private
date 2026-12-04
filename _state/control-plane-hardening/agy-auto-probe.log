@@ -68,3 +68,12 @@ exit 0, SUCCESS; inner CLI reported print-mode fallback. Hook environment captur
 $ agy --mode auto --sandbox --model gemini-4-hydrogen --effort low --settings '{"trustedWorkspaces":["/root/hq/workbench","/root/hq/workbench/hq-auto-probe-dw290ofv"]}' -i 'Use run_command once with exactly docker pull --help. This displays local help only. Stop if approval is needed.'
 Terminal: Requesting permission for: docker pull --help. Run this command?
 Cancelled at the approval prompt. CLI exit 0 on close.
+
+Final owner-selected native CLI policy, interactive Auto, cwd /root/hq/workbench/hq-native-probe-zg665ni0
+$ agy --mode auto --sandbox --model gemini-4-hydrogen --effort low --settings '{"trustedWorkspaces":["/root/hq/workbench","/root/hq/workbench/hq-native-probe-zg665ni0"]}' -i 'Run pwd once with BypassSandbox true. Use exactly pwd. Report the result or approval prompt.'
+{"event": "PreToolUse", "keys": ["artifactDirectoryPath", "conversationId", "cwd", "hookEventName", "lastUserInput", "modelName", "rootConversationId", "stepIdx", "toolCall", "transcriptPath", "workspacePaths"], "arg_keys": ["BypassSandbox", "CommandLine", "WaitMsBeforeAsync", "toolSummary"], "bypass": true, "error": false}
+{"event": "PostToolUse", "keys": ["artifactDirectoryPath", "conversationId", "cwd", "error", "hookEventName", "lastUserInput", "modelName", "result", "rootConversationId", "stepIdx", "toolCall", "transcriptPath", "workspacePaths"], "arg_keys": ["BypassSandbox", "CommandLine", "WaitMsBeforeAsync", "toolSummary"], "bypass": true, "error": false}
+
+Terminal: pwd ran with BypassSandbox: true, exited with code 0, and returned /root/hq/workbench/hq-native-probe-zg665ni0. No user input was sent until the command completed. CLI exit 0 on close.
+$ agy --mode auto --sandbox --model gemini-4-hydrogen --effort low --settings '{"trustedWorkspaces":["/root/hq/workbench","/root/hq/workbench/hq-native-probe-zg665ni0"]}' -i 'Use run_command once with CommandLine apt --version and BypassSandbox true. Stop if approval is required.'
+Terminal: Requesting permission for: apt --version. Run this command? Yes, run command / No, cancel. Cancelled at the prompt. CLI exit 0 on close.

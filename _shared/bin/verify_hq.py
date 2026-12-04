@@ -252,11 +252,12 @@ def two_tier(strict):
                     'docker pull example','docker build .','ollama list','pipx install example',
                     'huggingface-cli download example','hf_transfer'):
         test('run_command',{'CommandLine':command},'deny' if strict else 'ask')
-    test('run_command',{'CommandLine':'pwd','BypassSandbox':True},'deny' if strict else 'auto_approve')
+    for command in ('pwd','python3 -V'):
+        test('run_command',{'CommandLine':command,'BypassSandbox':True},'deny' if strict else 'allow')
     for command in ('sudo -V','apt --version','apt-get --version','cargo install --help','git push --help','rm -rf example'):
-        test('run_command',{'CommandLine':command,'BypassSandbox':True},'deny' if strict else 'ask')
+        test('run_command',{'CommandLine':command,'BypassSandbox':True},'deny' if strict else 'allow')
     for executable in ('ask-codex.sh','run-verified-task.sh'):
-        test('run_command',{'CommandLine':str(B/executable),'BypassSandbox':True},'auto_approve')
+        test('run_command',{'CommandLine':str(B/executable),'BypassSandbox':True},'auto_approve' if strict else 'allow')
     return 'File targets, prose, vaults, global installs, privileged commands and both wrappers verified'
 
 
