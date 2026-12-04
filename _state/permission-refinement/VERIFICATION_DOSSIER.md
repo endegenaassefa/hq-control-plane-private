@@ -11,7 +11,7 @@ Only the five approved ask entries changed. All 36 ordered deny entries and the 
 
 Launch the project with hq-agy after recording its owner-reviewed paths from a trusted terminal. The launcher passes transient write permissions to the sandbox. Its project folder is the sole workspace used for customization discovery. Plain agy and the existing supervisor do not add these mounts. The legacy unsandboxed-command flag conveys no authority.
 
-Rollback checkpoint: pre-task-20261202-2241. External settings backup: /root/.gemini/antigravity-cli/settings.before-permission-refinement.json. The independent Neon High review awaits account availability.
+Rollback checkpoint: pre-task-20261202-2241. External settings backup: /root/.gemini/antigravity-cli/settings.before-permission-refinement.json. Independent Antigravity Neon audit passed on 2026-12-04T02:17:11Z after 63/63 host checks passed on agy 1.5.23 (2026-12-04T02:08:54Z) and exact settings read-back confirmed the 5 removed and 7 retained ask entries. See AUDIT_REPORT.md.
 
 ## Checks
 
