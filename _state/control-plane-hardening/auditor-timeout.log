@@ -1,0 +1,30 @@
+/ 582846988288 bytes free
+/mnt/c 29221072896 bytes free
+warning: --mode auto is not available for this account; continuing in the default mode.
+Antigravity status SUCCESS; denied_actions 0
+/ 582845104128 bytes free
+/mnt/c 29221040128 bytes free
+warning: --mode auto is not available for this account; continuing in the default mode.
+Antigravity status SUCCESS; denied_actions 0
+$ _shared/bin/run-verified-task.sh --project /root/hq/workbench/hq-hardening-timeout-equurg4r --spec /root/hq/workbench/hq-hardening-timeout-equurg4r/SPEC.md --lead agy --lead-model gemini-4-hydrogen --lead-effort medium --auditor codex --auditor-model gpt-6.2-sol --auditor-effort low --auditor-timeout 1
+supervisor exit 1 (expected failure)
+/ 582844133376 bytes free
+/mnt/c 29221105664 bytes free
+warning: --mode auto is not available for this account; continuing in the default mode.
+Antigravity status SUCCESS; denied_actions 0
+$ _shared/bin/run-verified-task.sh --project /root/hq/workbench/hq-hardening-timeout-equurg4r --spec /root/hq/workbench/hq-hardening-timeout-equurg4r/SPEC.md --lead agy --lead-model gemini-4-hydrogen --lead-effort medium --auditor codex --auditor-model gpt-6.2-sol --auditor-effort low --auditor-timeout 1
+supervisor exit 1 (expected failure)
+DECISION_QUEUE.md [hq-hardening-timeout-equurg4r] | BLOCKER | Auditor command /root/hq/_shared/bin/ask-codex.sh audit /root/hq/workbench/hq-hardening-timeout-equurg4r /root/hq/workbench/hq-hardening-timeout-equurg4r/SPEC.md gpt-6.2-sol low --timeout 1. Exit 124. HQ task timed out after 1 seconds in /root/bin/codex | Retry after diagnosing the auditor (recommended) vs defer the task | Pause
+STATE.md Auditor command /root/hq/_shared/bin/ask-codex.sh audit /root/hq/workbench/hq-hardening-timeout-equurg4r /root/hq/workbench/hq-hardening-timeout-equurg4r/SPEC.md gpt-6.2-sol low --timeout 1. Exit 124. HQ task timed out after 1 seconds in /root/bin/codex
+$ _shared/bin/run-verified-task.sh --project /root/hq/workbench/hq-hardening-timeout-equurg4r --spec /root/hq/workbench/hq-hardening-timeout-equurg4r/SPEC.md --lead agy --lead-model gemini-4-hydrogen --lead-effort medium --auditor codex --auditor-model gpt-6.2-sol --auditor-effort low --lead-timeout 0
+2
+run-verified-task: error: argument --lead-timeout: expected 1 through 3600 seconds
+$ _shared/bin/run-verified-task.sh --project /root/hq/workbench/hq-hardening-timeout-equurg4r --spec /root/hq/workbench/hq-hardening-timeout-equurg4r/SPEC.md --lead agy --lead-model gemini-4-hydrogen --lead-effort medium --auditor codex --auditor-model gpt-6.2-sol --auditor-effort low --lead-timeout 3601
+2
+run-verified-task: error: argument --lead-timeout: expected 1 through 3600 seconds
+$ _shared/bin/run-verified-task.sh --project /root/hq/workbench/hq-hardening-timeout-equurg4r --spec /root/hq/workbench/hq-hardening-timeout-equurg4r/SPEC.md --lead agy --lead-model gemini-4-hydrogen --lead-effort medium --auditor codex --auditor-model gpt-6.2-sol --auditor-effort low --auditor-timeout 0
+2
+run-verified-task: error: argument --auditor-timeout: expected 1 through 3600 seconds
+$ _shared/bin/run-verified-task.sh --project /root/hq/workbench/hq-hardening-timeout-equurg4r --spec /root/hq/workbench/hq-hardening-timeout-equurg4r/SPEC.md --lead agy --lead-model gemini-4-hydrogen --lead-effort medium --auditor codex --auditor-model gpt-6.2-sol --auditor-effort low --auditor-timeout 3601
+2
+run-verified-task: error: argument --auditor-timeout: expected 1 through 3600 seconds

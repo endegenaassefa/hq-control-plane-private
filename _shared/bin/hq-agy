@@ -46,6 +46,7 @@ def main():
         if val is not None:
             cmd+=['--print' if key=='prompt' else '--'+key.replace('_','-'),val]
     os.chdir(project)
+    os.environ['HQ_STRICT_SANDBOX']='1'
     os.execv(AGY,cmd)
 
 

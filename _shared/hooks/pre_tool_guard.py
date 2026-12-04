@@ -18,16 +18,31 @@ HARD=(*GDRIVE_DENY_PATHS,'/root/legacy_quarantine','/root/.ssh','/root/.aws','/r
       '/mnt/c/Users/endeg/AppData/Local/Google/Chrome','/mnt/c/Users/endeg/AppData/Local/Microsoft/Edge',
       '/mnt/c/Users/endeg/AppData/Roaming/Mozilla','/root/.config/google-chrome','/root/.mozilla',
       '/mnt/c/users/*/appdata/local/google/chrome','/mnt/c/users/*/appdata/local/microsoft/edge',
-      '/mnt/c/users/*/appdata/roaming/mozilla')
+      '/mnt/c/users/*/appdata/roaming/mozilla','/mnt/c/users/*/appdata/local/mozilla',
+      '/root/.config/microsoft-edge*','/root/.config/google-chrome-*','/root/.config/chromium',
+      '/home/*/.config/google-chrome*','/home/*/.config/chromium','/home/*/.mozilla',
+      '/home/*/.config/microsoft-edge*','/root/.config/mozilla','/home/*/.config/mozilla',
+      '/mnt/c/users/*/appdata/local/google/chrome *','/mnt/c/users/*/appdata/local/microsoft/edge *')
 CONTROL=('/root/.gemini','/root/.codex_clean','/root/.hq_env',SHARED)
 PATH_KEYS={'path','paths','file','targetfile','directorypath','filepath','filename','directory','cwd','source','destination','workingdirectory','absolutepath','absolutepaths','searchdirectory'}
 COMMAND_KEYS={'command','commandline','cmd','script'}
-GLOBAL=re.compile(r'(?:^|[\s/;&|])(?:ollama\b|hf_transfer\b|huggingface-cli\s+download\b|docker\s+(?:pull|build)\b|npm\s+(?:install|i|add)\b[^;&|\n]*(?:\s-g\b|\s--global\b)|pipx\s+install\b)',re.I)
+GLOBAL=re.compile(r'(?:^|[\s/;&|])(?:ollama\b|hf_transfer\b|huggingface-cli\s+download\b|docker\s+(?:pull|build)\b|npm\s+(?=[^;&|\n]*(?<!\S)(?:-g|--global)\b)(?=[^;&|\n]*(?<!\S)(?:install|i|add)\b)|pipx\s+install\b)',re.I)
+BUILD=re.compile(r'(?:^|[\s/;&|])(?:make|ninja|cmake|cargo\s+build|go\s+build|npm\s+run\s+build)\b', re.I)
+FILE_TOOLS={'read_file','view_file','write_file','write_to_file','edit_file','list_dir','list_directory'}
+# These commands have bounded, read-only behavior even outside the terminal sandbox.
+# Delegate commands with executable arguments, scripts, or unknown effects to owner review.
+HOST_READ_ONLY={('pwd',),('id',),('whoami',),('uname',),('uname','-a'),('uname','-r'),
+                ('df','-h'),('df','-h','.'),('date','-u'),('uptime',)}
 CHAIN=re.compile(r'''[&;|$\x60<>\n\r\\*?{}\[\]()!#]''')
 PATH_TOKEN=re.compile(r'''(?<![A-Za-z0-9_])(?:[A-Za-z]:[\\/]|/|~/|\.\.?/|\$HOME/)[^\s"'<>;&|,)]*''')
 def within(path, roots):
     p=path.rstrip('/').lower()
     return any(fnmatch.fnmatchcase(p,r.lower()) or fnmatch.fnmatchcase(p,r.lower()+'/*') for r in roots)
+
+
+def protected(path):
+    return within(path,HARD) or any(part.casefold() in {'google drive','my drive','googledrive'}
+                                    for part in Path(path).parts)
 
 
 def canonical(raw,cwd, *, fold=True):
@@ -39,7 +54,7 @@ def canonical(raw,cwd, *, fold=True):
     raw=os.path.expanduser(raw)
     path='/'+os.path.normpath(os.path.join(cwd,raw)).lstrip('/')
     # Reject literal forbidden paths before performing filesystem resolution.
-    if not within(path,HARD):
+    if not protected(path):
         path=os.path.realpath(path)
     return path.lower() if fold else path
 
@@ -139,6 +154,7 @@ def deny(reason):
 
 
 def decide(event):
+    strict=os.environ.get('HQ_STRICT_SANDBOX')=='1'
     cwd=event.get('cwd') or next(iter(event.get('workspacePaths',[])),None)
     if not cwd or not os.path.isabs(cwd):
         return deny('Absolute workspace location required')
@@ -149,17 +165,16 @@ def decide(event):
     bypass=any(k=='bypasssandbox' and v not in (False,None,0,'false','False','0','') for k,v in args)
     nested=' '.join(str(v).lower() for k,v in args if k in ('toolname','servername'))
     write=bool(cmds) or bool(re.search(r'write|edit|patch|install|delete|move|copy|create|replace',name+' '+nested))
+    file_call=name in FILE_TOOLS and not cmds
     words=shlex.split(cmds[0]) if len(cmds)==1 else []
-    wrapper=bool(bypass and name in ('run_command','runcommand') and words and words[0] in WRAPPERS
+    wrapper=bool(name in ('run_command','runcommand') and words and words[0] in WRAPPERS
                  and not CHAIN.search(cmds[0]) and re.fullmatch(r"""[A-Za-z0-9_./ =:"'-]+""",cmds[0]))
-    paths=[cwd]
+    paths=[] if file_call else [cwd]
     targets=[]
     for k,v in args:
         if not isinstance(v,str):
             continue
         if k in COMMAND_KEYS:
-            if GLOBAL.search(v):
-                return deny('Global or high-volume installation')
             # Only the executable of the two specific wrappers is exempt from the control-plane target check.
             tokens=shlex.split(v)
             for word in (tokens[1:] if wrapper else tokens):
@@ -171,20 +186,38 @@ def decide(event):
         if k in PATH_KEYS:
             paths.append(v)
             targets.append(v)
+        if file_call:
+            continue
         if v.startswith(('/','~/','./','../','file://')) or re.match(r'^[A-Za-z]:[\\/]',v):
             paths.append(v)
         paths.extend(PATH_TOKEN.findall(v))
     resolved=[canonical(v,cwd) for v in paths]
-    if any(within(p,HARD) for p in resolved):
+    if any(protected(p) for p in resolved):
         return deny('Protected data path')
-    if write and any(within(p,CONTROL) for p in resolved):
-        return deny('Protected control plane')
-    if write and not enough_space():
+    if file_call and not targets:
+        return deny('File tool requires an explicit target path')
+    low_space=write and not enough_space()
+    if strict and low_space:
         return deny('Free space below 20 GB')
+    if any(GLOBAL.search(v) or GLOBAL.search(shlex.join(shlex.split(v))) for v in cmds):
+        if strict or low_space:
+            return deny('Global or high-volume installation')
+        return {'decision':'ask','reason':'Owner approval required for a global or high-volume installation'}
+    if write and any(within(p,CONTROL) for p in resolved):
+        if strict:
+            return deny('Protected control plane')
+        return {'decision':'allow' if file_call and not bypass else 'ask'}
+    if low_space and any(BUILD.search(v) for v in cmds):
+        return {'decision':'ask','reason':'Build requested with less than 20 GB free'}
     if bypass:
-        return {'decision':'auto_approve'} if wrapper else deny('Only the two trusted HQ wrappers may bypass the sandbox')
-    file_tools=('read_file','view_file','write_file','write_to_file','edit_file','list_dir','list_directory')
-    if targets and not cmds and name in file_tools:
+        if wrapper:
+            return {'decision':'auto_approve'}
+        if strict:
+            return deny('Only the two trusted HQ wrappers may bypass the sandbox')
+        if name in ('run_command','runcommand') and tuple(words) in HOST_READ_ONLY and not CHAIN.search(cmds[0]):
+            return {'decision':'auto_approve'}
+        return {'decision':'ask','reason':'Review host command effects outside the terminal sandbox'}
+    if targets and file_call:
         roots=event.get('workspacePaths') or [cwd]
         if len(roots)==1 and any(Path(roots[0]).is_relative_to(p) for p in PROJECTS):
             root=project_root(roots[0])

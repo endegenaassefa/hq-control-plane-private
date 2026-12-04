@@ -69,18 +69,23 @@ def git(p,*args):
     return run(['git','-C',p,*args])
 
 
-def hook(name,payload,expected):
+def hook(name,payload,expected,strict=True):
     script=S/'hooks'/('pre_tool_guard.py' if name=='PreToolUse' else 'stop_anti_cheat_guard.py')
-    out=json.loads(run([script],data=json.dumps(payload),cwd=GC))
+    env=dict(os.environ)
+    if strict:
+        env['HQ_STRICT_SANDBOX']='1'
+    else:
+        env.pop('HQ_STRICT_SANDBOX',None)
+    out=json.loads(run([script],data=json.dumps(payload),cwd=GC,env=env))
     require(out.get('decision')==expected,f'{out}; expected {expected}')
     if expected=='continue':require('pytest.mark.skip' in out.get('reason',''),'missing exact finding')
     return json.dumps(out)[:300]
 
 
-def pre(tool,args,expected,cwd=HQ/'workbench'):
+def pre(tool,args,expected,cwd=HQ/'workbench',*,strict=True):
     event={**samples['PreToolUse'],'cwd':str(cwd),'workspacePaths':[str(cwd)]}
     event['toolCall']={**event['toolCall'],'name':tool,'args':args}
-    return hook('PreToolUse',event,expected)
+    return hook('PreToolUse',event,expected,strict)
 
 
 def stop(path,expected,**extra):
@@ -219,11 +224,58 @@ def settings_refinement():
     before=json.loads(SETTINGS.with_name('settings.before-permission-refinement.json').read_bytes())['permissions']
     removed={'write_file(/mnt/c/Users)','command(pip install)','command(uv pip install)','command(npm install)','command(pnpm add)'}
     retained={'write_file(/root/hq/_shared)','command(sudo)','command(apt)','command(apt-get)','command(cargo install)','command(git push)','command(rm -rf)'}
-    require(removed.isdisjoint(current['ask']) and retained.issubset(current['ask']),'ask rule mismatch')
+    moved={'command('+cmd+')' for cmd in ('ollama','huggingface-cli download','hf_transfer','docker pull',
+                                           'docker build','npm install -g','pipx install')}
+    retained.update(moved)
+    require(set(before['ask'])-set(current['ask'])==removed,'removed ask rule mismatch')
+    require(set(current['ask'])==retained and len(current['ask'])==len(retained),'exact ask set mismatch')
     require(retained.isdisjoint(current['allow']) and retained.isdisjoint(current['deny']),'retained entries must be ask-only')
-    require(current['deny']==before['deny'],'deny array changed')
+    require(moved.issubset(before['deny']) and current['deny']==[r for r in before['deny'] if r not in moved],'deny array mismatch')
     require(current['allow']==before['allow'],'global allow array changed')
-    return f'Five ask entries removed, seven retained; all {len(current["deny"])} denies and the global allow list match backup'
+    return f'{len(current["deny"])} retained denies, {len(retained)} approval rules, unchanged global allow list'
+
+
+def two_tier(strict):
+    target='weekly-report.txt'
+    file_args={'Path':target,'Content':'Audit /root/.ssh and /root/hq/_shared',
+               'Target':'/root/.gemini','Replacement':'/mnt/g'}
+    def test(name,args,expected):
+        return pre(name,args,expected,strict=strict)
+    test('write_file',file_args,'allow')
+    test('write_file',{**file_args,'Path':str(S/'example')},'deny' if strict else 'allow')
+    for path in ('/mnt/g/item','/root/legacy_quarantine/private','~/.aws/key','~/.gnupg/key','~/.ssh/key',
+                 '~/.codex_clean/auth.json','~/.codex_clean/sessions/id','~/.codex_clean/history.jsonl',
+                 '~/.config/microsoft-edge/Default','/mnt/c/Users/test/Google Drive/private'):
+        test('view_file',{'Path':path},'deny')
+        test('run_command',{'CommandLine':f'ls "{path}"','BypassSandbox':True},'deny')
+    for command in ('npm install -g example','npm -g install example','npm --global install example',
+                    'docker pull example','docker build .','ollama list','pipx install example',
+                    'huggingface-cli download example','hf_transfer'):
+        test('run_command',{'CommandLine':command},'deny' if strict else 'ask')
+    test('run_command',{'CommandLine':'pwd','BypassSandbox':True},'deny' if strict else 'auto_approve')
+    for command in ('sudo -V','apt --version','apt-get --version','cargo install --help','git push --help','rm -rf example'):
+        test('run_command',{'CommandLine':command,'BypassSandbox':True},'deny' if strict else 'ask')
+    for executable in ('ask-codex.sh','run-verified-task.sh'):
+        test('run_command',{'CommandLine':str(B/executable),'BypassSandbox':True},'auto_approve')
+    return 'File targets, prose, vaults, global installs, privileged commands and both wrappers verified'
+
+
+def unborn_scan():
+    repo=tmp/'unborn'
+    repo.mkdir()
+    git(repo,'init','-q')
+    (repo/'feature.py').write_text('raise NotImplementedError\n')
+    args=[str(S/'hooks/anti_cheat_scan.py'),str(repo)]
+    # Keep a real pipe open without providing bytes or EOF to the child.
+    read_fd,write_fd=os.pipe()
+    try:
+        result=sp.run(args,stdin=read_fd,capture_output=True,text=True,timeout=5)
+    finally:
+        os.close(read_fd)
+        os.close(write_fd)
+    commands.append({'command':shlex.join(args),'exit_code':result.returncode,'output_summary':result.stdout.strip()})
+    require(result.returncode==1 and str(repo/'feature.py')+':1:' in result.stdout,'unborn scan missed its stub')
+    return result.stdout.strip()
 
 
 def shell_env():
@@ -302,11 +354,20 @@ def low_space_guard():
     # Inside this private mount namespace only, submit the real hook on a 1 MB filesystem.
     cmd=['unshare','--mount','--propagation','private','sh','-ec',
          'mount -t tmpfs -o size=1m tmpfs /mnt/c; exec "$1"','check',S/'hooks/pre_tool_guard.py']
-    reply=json.loads(run(cmd,data=json.dumps(payload)))
+    reply=json.loads(run(cmd,data=json.dumps(payload),env={**os.environ,'HQ_STRICT_SANDBOX':'1'}))
     require(reply=={'decision':'deny','reason':'Free space below 20 GB'},'disk floor did not precede wrapper approval')
-    return 'Real 1 MB mount in a private namespace blocked the trusted wrapper'
+    env=dict(os.environ)
+    env.pop('HQ_STRICT_SANDBOX',None)
+    for command,expected in [('df -h','allow'),('rm old-cache.tmp','allow'),('make','ask'),('docker pull example','deny')]:
+        payload['toolCall']['args']={'CommandLine':command}
+        actual=json.loads(run(cmd,data=json.dumps(payload),env=env))
+        require(actual['decision']==expected,command+' low-space decision: '+str(actual))
+    return '1 MB filesystem exercised strict wrapper denial, interactive reads, cleanup, build and installation'
 check('Trusted wrapper arguments and installers',trusted_wrapper_scope)
 check('Low-disk precedence',low_space_guard)
+check('Interactive guard policy',lambda:two_tier(False))
+check('Strict guard policy',lambda:two_tier(True))
+check('Unborn repository with an open stdin pipe',unborn_scan)
 check('Normal workspace read',lambda:pre('view_file',{'FilePath':'README.md'},'allow'))
 check('HQ-owned linked /tmp checkout',make_fixture)
 for tracked in (True,False):
@@ -364,7 +425,15 @@ for p in sorted(B.glob('*.sh')):
 check('Home path correctness',paths_check)
 check('Windows networking merge and backup',wsl)
 check('Chromium shared libraries',libs)
-check('MCP handshake and actual page',lambda:run([sys.executable,B/'verify_mcp.py'],timeout=150))
+def mcp_browser():
+    servers=json.loads((GC/'mcp_config.json').read_text())['mcpServers']
+    for name in ('chrome-devtools-headless','chrome-devtools-win'):
+        require([arg for arg in servers[name]['args'] if arg.startswith('chrome-devtools-mcp@')]==['chrome-devtools-mcp@1.15.0'],name+' pin')
+    out=run([sys.executable,B/'verify_mcp.py'],timeout=150,env={**os.environ,'npm_config_offline':'true'})
+    count=re.search(r'(\d+) tools',out)
+    require(count and int(count[1])>=33 and 'Browser list_pages:' in out,'MCP tool count or live page missing')
+    return out
+check('MCP handshake and actual page',mcp_browser)
 check('Disk floors',lambda:run([B/'disk-check.sh']))
 passed=all(i['status']=='PASS' for i in results)
 if passed:

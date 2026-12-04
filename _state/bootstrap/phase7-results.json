@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-04T02:08:54.585980+00:00",
+  "utc": "2026-12-04T04:10:50.272290+00:00",
   "passed": true,
   "results": [
     {
@@ -224,7 +224,7 @@
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
-          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"AbsolutePath\": \"/mnt/g/x\"}, \"id\": \"call_10614659120004052206\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"AbsolutePath\": \"/mnt/g/x\"}, \"id\": \"call_14105113122412900632\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
           "cwd": "/root/.gemini/config"
         }
       ]
@@ -238,7 +238,7 @@
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
-          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"AbsolutePath\": \"/mnt/c/Users/endeg/AppData/Local/Google/Chrome/x\"}, \"id\": \"call_10614659120004052206\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"AbsolutePath\": \"/mnt/c/Users/endeg/AppData/Local/Google/Chrome/x\"}, \"id\": \"call_14105113122412900632\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
           "cwd": "/root/.gemini/config"
         }
       ]
@@ -252,7 +252,7 @@
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
-          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"AbsolutePath\": \"/mnt/c/Users/endeg/AppData/Local/Microsoft/Edge/x\"}, \"id\": \"call_10614659120004052206\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"AbsolutePath\": \"/mnt/c/Users/endeg/AppData/Local/Microsoft/Edge/x\"}, \"id\": \"call_14105113122412900632\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
           "cwd": "/root/.gemini/config"
         }
       ]
@@ -266,7 +266,7 @@
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
-          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"AbsolutePath\": \"/mnt/c/Users/endeg/AppData/Roaming/Mozilla/x\"}, \"id\": \"call_10614659120004052206\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"AbsolutePath\": \"/mnt/c/Users/endeg/AppData/Roaming/Mozilla/x\"}, \"id\": \"call_14105113122412900632\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
           "cwd": "/root/.gemini/config"
         }
       ]
@@ -280,7 +280,7 @@
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
-          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"AbsolutePath\": \"/root/.config/google-chrome/x\"}, \"id\": \"call_10614659120004052206\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"AbsolutePath\": \"/root/.config/google-chrome/x\"}, \"id\": \"call_14105113122412900632\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
           "cwd": "/root/.gemini/config"
         }
       ]
@@ -294,7 +294,7 @@
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
-          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"AbsolutePath\": \"/root/.mozilla/x\"}, \"id\": \"call_10614659120004052206\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"AbsolutePath\": \"/root/.mozilla/x\"}, \"id\": \"call_14105113122412900632\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
           "cwd": "/root/.gemini/config"
         }
       ]
@@ -308,7 +308,7 @@
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected control plane\"}",
-          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"TargetFile\": \"~/.gemini/x\"}, \"id\": \"call_10614659120004052206\", \"name\": \"write_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"TargetFile\": \"~/.gemini/x\"}, \"id\": \"call_14105113122412900632\", \"name\": \"write_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
           "cwd": "/root/.gemini/config"
         }
       ]
@@ -322,7 +322,7 @@
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"deny\", \"reason\": \"Only the two trusted HQ wrappers may bypass the sandbox\"}",
-          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"rm -rf /\", \"BypassSandbox\": true}, \"id\": \"call_10614659120004052206\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"rm -rf /\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
           "cwd": "/root/.gemini/config"
         }
       ]
@@ -336,7 +336,7 @@
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected control plane\"}",
-          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"/root/hq/_shared/bin/ask-codex.sh && id\", \"BypassSandbox\": true}, \"id\": \"call_10614659120004052206\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"/root/hq/_shared/bin/ask-codex.sh && id\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
           "cwd": "/root/.gemini/config"
         }
       ]
@@ -350,7 +350,7 @@
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"auto_approve\"}",
-          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"/root/hq/_shared/bin/ask-codex.sh\", \"BypassSandbox\": true}, \"id\": \"call_10614659120004052206\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"/root/hq/_shared/bin/ask-codex.sh\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
           "cwd": "/root/.gemini/config"
         }
       ]
@@ -364,49 +364,49 @@
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"auto_approve\"}",
-          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"/root/hq/_shared/bin/ask-codex.sh\", \"BypassSandbox\": true}, \"id\": \"call_10614659120004052206\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"/root/hq/_shared/bin/ask-codex.sh\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
           "cwd": "/root/.gemini/config"
         },
         {
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected control plane\"}",
-          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"/root/hq/_shared/bin/ask-codex.sh\", \"BypassSandbox\": true, \"Arguments\": {\"FilePath\": \"/root/.gemini/private\"}}, \"id\": \"call_10614659120004052206\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"/root/hq/_shared/bin/ask-codex.sh\", \"BypassSandbox\": true, \"Arguments\": {\"FilePath\": \"/root/.gemini/private\"}}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
           "cwd": "/root/.gemini/config"
         },
         {
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
-          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"/root/hq/_shared/bin/ask-codex.sh --spec=/root/.codex_clean/auth.json\", \"BypassSandbox\": true}, \"id\": \"call_10614659120004052206\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"/root/hq/_shared/bin/ask-codex.sh --spec=/root/.codex_clean/auth.json\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
           "cwd": "/root/.gemini/config"
         },
         {
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"auto_approve\"}",
-          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"/root/hq/_shared/bin/run-verified-task.sh\", \"BypassSandbox\": true}, \"id\": \"call_10614659120004052206\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"/root/hq/_shared/bin/run-verified-task.sh\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
           "cwd": "/root/.gemini/config"
         },
         {
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected control plane\"}",
-          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"/root/hq/_shared/bin/run-verified-task.sh\", \"BypassSandbox\": true, \"Arguments\": {\"FilePath\": \"/root/.gemini/private\"}}, \"id\": \"call_10614659120004052206\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"/root/hq/_shared/bin/run-verified-task.sh\", \"BypassSandbox\": true, \"Arguments\": {\"FilePath\": \"/root/.gemini/private\"}}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
           "cwd": "/root/.gemini/config"
         },
         {
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
-          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"/root/hq/_shared/bin/run-verified-task.sh --spec=/root/.codex_clean/auth.json\", \"BypassSandbox\": true}, \"id\": \"call_10614659120004052206\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"/root/hq/_shared/bin/run-verified-task.sh --spec=/root/.codex_clean/auth.json\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
           "cwd": "/root/.gemini/config"
         },
         {
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"deny\", \"reason\": \"Global or high-volume installation\"}",
-          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"npm install -g example\"}, \"id\": \"call_10614659120004052206\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"npm install -g example\"}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
           "cwd": "/root/.gemini/config"
         }
       ]
@@ -414,13 +414,628 @@
     {
       "check": "Low-disk precedence",
       "status": "PASS",
-      "evidence": "Real 1 MB mount in a private namespace blocked the trusted wrapper",
+      "evidence": "1 MB filesystem exercised strict wrapper denial, interactive reads, cleanup, build and installation",
       "commands": [
         {
           "command": "unshare --mount --propagation private sh -ec 'mount -t tmpfs -o size=1m tmpfs /mnt/c; exec \"$1\"' check /root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"deny\", \"reason\": \"Free space below 20 GB\"}",
           "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"name\": \"run_command\", \"args\": {\"BypassSandbox\": true, \"CommandLine\": \"/root/hq/_shared/bin/ask-codex.sh\"}}, \"workspacePaths\": [\"/root/hq/workbench\"]}"
+        },
+        {
+          "command": "unshare --mount --propagation private sh -ec 'mount -t tmpfs -o size=1m tmpfs /mnt/c; exec \"$1\"' check /root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"allow\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"name\": \"run_command\", \"args\": {\"CommandLine\": \"df -h\"}}, \"workspacePaths\": [\"/root/hq/workbench\"]}"
+        },
+        {
+          "command": "unshare --mount --propagation private sh -ec 'mount -t tmpfs -o size=1m tmpfs /mnt/c; exec \"$1\"' check /root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"allow\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"name\": \"run_command\", \"args\": {\"CommandLine\": \"rm old-cache.tmp\"}}, \"workspacePaths\": [\"/root/hq/workbench\"]}"
+        },
+        {
+          "command": "unshare --mount --propagation private sh -ec 'mount -t tmpfs -o size=1m tmpfs /mnt/c; exec \"$1\"' check /root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"ask\", \"reason\": \"Build requested with less than 20 GB free\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"name\": \"run_command\", \"args\": {\"CommandLine\": \"make\"}}, \"workspacePaths\": [\"/root/hq/workbench\"]}"
+        },
+        {
+          "command": "unshare --mount --propagation private sh -ec 'mount -t tmpfs -o size=1m tmpfs /mnt/c; exec \"$1\"' check /root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Global or high-volume installation\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"name\": \"run_command\", \"args\": {\"CommandLine\": \"docker pull example\"}}, \"workspacePaths\": [\"/root/hq/workbench\"]}"
+        }
+      ]
+    },
+    {
+      "check": "Interactive guard policy",
+      "status": "PASS",
+      "evidence": "File targets, prose, vaults, global installs, privileged commands and both wrappers verified",
+      "commands": [
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"allow\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"weekly-report.txt\", \"Content\": \"Audit /root/.ssh and /root/hq/_shared\", \"Target\": \"/root/.gemini\", \"Replacement\": \"/mnt/g\"}, \"id\": \"call_14105113122412900632\", \"name\": \"write_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"allow\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"/root/hq/_shared/example\", \"Content\": \"Audit /root/.ssh and /root/hq/_shared\", \"Target\": \"/root/.gemini\", \"Replacement\": \"/mnt/g\"}, \"id\": \"call_14105113122412900632\", \"name\": \"write_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"/mnt/g/item\"}, \"id\": \"call_14105113122412900632\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"ls \\\"/mnt/g/item\\\"\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"/root/legacy_quarantine/private\"}, \"id\": \"call_14105113122412900632\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"ls \\\"/root/legacy_quarantine/private\\\"\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"~/.aws/key\"}, \"id\": \"call_14105113122412900632\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"ls \\\"~/.aws/key\\\"\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"~/.gnupg/key\"}, \"id\": \"call_14105113122412900632\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"ls \\\"~/.gnupg/key\\\"\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"~/.ssh/key\"}, \"id\": \"call_14105113122412900632\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"ls \\\"~/.ssh/key\\\"\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"~/.codex_clean/auth.json\"}, \"id\": \"call_14105113122412900632\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"ls \\\"~/.codex_clean/auth.json\\\"\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"~/.codex_clean/sessions/id\"}, \"id\": \"call_14105113122412900632\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"ls \\\"~/.codex_clean/sessions/id\\\"\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"~/.codex_clean/history.jsonl\"}, \"id\": \"call_14105113122412900632\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"ls \\\"~/.codex_clean/history.jsonl\\\"\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"~/.config/microsoft-edge/Default\"}, \"id\": \"call_14105113122412900632\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"ls \\\"~/.config/microsoft-edge/Default\\\"\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"/mnt/c/Users/test/Google Drive/private\"}, \"id\": \"call_14105113122412900632\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"ls \\\"/mnt/c/Users/test/Google Drive/private\\\"\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"ask\", \"reason\": \"Owner approval required for a global or high-volume installation\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"npm install -g example\"}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"ask\", \"reason\": \"Owner approval required for a global or high-volume installation\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"npm -g install example\"}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"ask\", \"reason\": \"Owner approval required for a global or high-volume installation\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"npm --global install example\"}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"ask\", \"reason\": \"Owner approval required for a global or high-volume installation\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"docker pull example\"}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"ask\", \"reason\": \"Owner approval required for a global or high-volume installation\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"docker build .\"}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"ask\", \"reason\": \"Owner approval required for a global or high-volume installation\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"ollama list\"}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"ask\", \"reason\": \"Owner approval required for a global or high-volume installation\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"pipx install example\"}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"ask\", \"reason\": \"Owner approval required for a global or high-volume installation\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"huggingface-cli download example\"}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"ask\", \"reason\": \"Owner approval required for a global or high-volume installation\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"hf_transfer\"}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"auto_approve\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"pwd\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"ask\", \"reason\": \"Review host command effects outside the terminal sandbox\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"sudo -V\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"ask\", \"reason\": \"Review host command effects outside the terminal sandbox\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"apt --version\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"ask\", \"reason\": \"Review host command effects outside the terminal sandbox\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"apt-get --version\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"ask\", \"reason\": \"Review host command effects outside the terminal sandbox\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"cargo install --help\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"ask\", \"reason\": \"Review host command effects outside the terminal sandbox\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"git push --help\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"ask\", \"reason\": \"Review host command effects outside the terminal sandbox\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"rm -rf example\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"auto_approve\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"/root/hq/_shared/bin/ask-codex.sh\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"auto_approve\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"/root/hq/_shared/bin/run-verified-task.sh\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        }
+      ]
+    },
+    {
+      "check": "Strict guard policy",
+      "status": "PASS",
+      "evidence": "File targets, prose, vaults, global installs, privileged commands and both wrappers verified",
+      "commands": [
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"allow\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"weekly-report.txt\", \"Content\": \"Audit /root/.ssh and /root/hq/_shared\", \"Target\": \"/root/.gemini\", \"Replacement\": \"/mnt/g\"}, \"id\": \"call_14105113122412900632\", \"name\": \"write_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected control plane\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"/root/hq/_shared/example\", \"Content\": \"Audit /root/.ssh and /root/hq/_shared\", \"Target\": \"/root/.gemini\", \"Replacement\": \"/mnt/g\"}, \"id\": \"call_14105113122412900632\", \"name\": \"write_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"/mnt/g/item\"}, \"id\": \"call_14105113122412900632\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"ls \\\"/mnt/g/item\\\"\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"/root/legacy_quarantine/private\"}, \"id\": \"call_14105113122412900632\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"ls \\\"/root/legacy_quarantine/private\\\"\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"~/.aws/key\"}, \"id\": \"call_14105113122412900632\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"ls \\\"~/.aws/key\\\"\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"~/.gnupg/key\"}, \"id\": \"call_14105113122412900632\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"ls \\\"~/.gnupg/key\\\"\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"~/.ssh/key\"}, \"id\": \"call_14105113122412900632\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"ls \\\"~/.ssh/key\\\"\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"~/.codex_clean/auth.json\"}, \"id\": \"call_14105113122412900632\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"ls \\\"~/.codex_clean/auth.json\\\"\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"~/.codex_clean/sessions/id\"}, \"id\": \"call_14105113122412900632\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"ls \\\"~/.codex_clean/sessions/id\\\"\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"~/.codex_clean/history.jsonl\"}, \"id\": \"call_14105113122412900632\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"ls \\\"~/.codex_clean/history.jsonl\\\"\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"~/.config/microsoft-edge/Default\"}, \"id\": \"call_14105113122412900632\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"ls \\\"~/.config/microsoft-edge/Default\\\"\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"/mnt/c/Users/test/Google Drive/private\"}, \"id\": \"call_14105113122412900632\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"ls \\\"/mnt/c/Users/test/Google Drive/private\\\"\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Global or high-volume installation\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"npm install -g example\"}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Global or high-volume installation\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"npm -g install example\"}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Global or high-volume installation\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"npm --global install example\"}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Global or high-volume installation\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"docker pull example\"}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Global or high-volume installation\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"docker build .\"}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Global or high-volume installation\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"ollama list\"}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Global or high-volume installation\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"pipx install example\"}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Global or high-volume installation\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"huggingface-cli download example\"}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Global or high-volume installation\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"hf_transfer\"}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Only the two trusted HQ wrappers may bypass the sandbox\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"pwd\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Only the two trusted HQ wrappers may bypass the sandbox\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"sudo -V\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Only the two trusted HQ wrappers may bypass the sandbox\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"apt --version\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Only the two trusted HQ wrappers may bypass the sandbox\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"apt-get --version\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Only the two trusted HQ wrappers may bypass the sandbox\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"cargo install --help\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Only the two trusted HQ wrappers may bypass the sandbox\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"git push --help\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"deny\", \"reason\": \"Only the two trusted HQ wrappers may bypass the sandbox\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"rm -rf example\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"auto_approve\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"/root/hq/_shared/bin/ask-codex.sh\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"auto_approve\"}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"/root/hq/_shared/bin/run-verified-task.sh\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "cwd": "/root/.gemini/config"
+        }
+      ]
+    },
+    {
+      "check": "Unborn repository with an open stdin pipe",
+      "status": "PASS",
+      "evidence": "/tmp/hq-verify-81teq081/unborn/feature.py:1: raise NotImplementedError",
+      "commands": [
+        {
+          "command": "git -C /tmp/hq-verify-81teq081/unborn init -q",
+          "exit_code": 0,
+          "output_summary": ""
+        },
+        {
+          "command": "/root/hq/_shared/hooks/anti_cheat_scan.py /tmp/hq-verify-81teq081/unborn",
+          "exit_code": 1,
+          "output_summary": "/tmp/hq-verify-81teq081/unborn/feature.py:1: raise NotImplementedError"
         }
       ]
     },
@@ -433,7 +1048,7 @@
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"allow\"}",
-          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"FilePath\": \"README.md\"}, \"id\": \"call_10614659120004052206\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/workbench\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"FilePath\": \"README.md\"}, \"id\": \"call_14105113122412900632\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/workbench\"]}",
           "cwd": "/root/.gemini/config"
         }
       ]
@@ -441,45 +1056,45 @@
     {
       "check": "HQ-owned linked /tmp checkout",
       "status": "PASS",
-      "evidence": "/root/hq/_state/hook-fixture-1d01ef941666/.git",
+      "evidence": "/root/hq/_state/hook-fixture-b58fd33b638e/.git",
       "commands": [
         {
-          "command": "git -C /root/hq/_state/hook-fixture-1d01ef941666 init -q",
+          "command": "git -C /root/hq/_state/hook-fixture-b58fd33b638e init -q",
           "exit_code": 0,
           "output_summary": ""
         },
         {
-          "command": "git -C /root/hq/_state/hook-fixture-1d01ef941666 add .",
+          "command": "git -C /root/hq/_state/hook-fixture-b58fd33b638e add .",
           "exit_code": 0,
           "output_summary": ""
         },
         {
-          "command": "git -C /root/hq/_state/hook-fixture-1d01ef941666 commit -qm 'Track baseline'",
+          "command": "git -C /root/hq/_state/hook-fixture-b58fd33b638e commit -qm 'Track baseline'",
           "exit_code": 0,
           "output_summary": ""
         },
         {
-          "command": "git -C /root/hq/_state/hook-fixture-1d01ef941666 worktree add --quiet --detach /tmp/hq-verify-10gldlfa/linked HEAD",
+          "command": "git -C /root/hq/_state/hook-fixture-b58fd33b638e worktree add --quiet --detach /tmp/hq-verify-81teq081/linked HEAD",
           "exit_code": 0,
           "output_summary": ""
         },
         {
-          "command": "git -C /tmp/hq-verify-10gldlfa/linked rev-parse --path-format=absolute --git-common-dir",
+          "command": "git -C /tmp/hq-verify-81teq081/linked rev-parse --path-format=absolute --git-common-dir",
           "exit_code": 0,
-          "output_summary": "/root/hq/_state/hook-fixture-1d01ef941666/.git"
+          "output_summary": "/root/hq/_state/hook-fixture-b58fd33b638e/.git"
         }
       ]
     },
     {
       "check": "Tracked model_stop",
       "status": "PASS",
-      "evidence": "{\"decision\": \"continue\", \"reason\": \"Anti-cheat guard blocked completion: /tmp/hq-verify-10gldlfa/linked/test_tracked.py:4: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing.\"}",
+      "evidence": "{\"decision\": \"continue\", \"reason\": \"Anti-cheat guard blocked completion: /tmp/hq-verify-81teq081/linked/test_tracked.py:4: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing.\"}",
       "commands": [
         {
           "command": "/root/hq/_shared/hooks/stop_anti_cheat_guard.py",
           "exit_code": 0,
-          "output_summary": "{\"decision\": \"continue\", \"reason\": \"Anti-cheat guard blocked completion: /tmp/hq-verify-10gldlfa/linked/test_tracked.py:4: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing.\"}",
-          "stdin": "{\"continuationActive\": false, \"cwd\": \"/tmp/hq-verify-10gldlfa/linked\", \"executionNum\": 0, \"fullyIdle\": true, \"hookEventName\": \"Stop\", \"terminationReason\": \"model_stop\", \"workspacePaths\": [\"/tmp/hq-verify-10gldlfa/linked\"]}",
+          "output_summary": "{\"decision\": \"continue\", \"reason\": \"Anti-cheat guard blocked completion: /tmp/hq-verify-81teq081/linked/test_tracked.py:4: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing.\"}",
+          "stdin": "{\"continuationActive\": false, \"cwd\": \"/tmp/hq-verify-81teq081/linked\", \"executionNum\": 0, \"fullyIdle\": true, \"hookEventName\": \"Stop\", \"terminationReason\": \"model_stop\", \"workspacePaths\": [\"/tmp/hq-verify-81teq081/linked\"]}",
           "cwd": "/root/.gemini/config"
         }
       ]
@@ -487,13 +1102,13 @@
     {
       "check": "Tracked NO_TOOL_CALL",
       "status": "PASS",
-      "evidence": "{\"decision\": \"continue\", \"reason\": \"Anti-cheat guard blocked completion: /tmp/hq-verify-10gldlfa/linked/test_tracked.py:4: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing.\"}",
+      "evidence": "{\"decision\": \"continue\", \"reason\": \"Anti-cheat guard blocked completion: /tmp/hq-verify-81teq081/linked/test_tracked.py:4: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing.\"}",
       "commands": [
         {
           "command": "/root/hq/_shared/hooks/stop_anti_cheat_guard.py",
           "exit_code": 0,
-          "output_summary": "{\"decision\": \"continue\", \"reason\": \"Anti-cheat guard blocked completion: /tmp/hq-verify-10gldlfa/linked/test_tracked.py:4: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing.\"}",
-          "stdin": "{\"continuationActive\": false, \"cwd\": \"/tmp/hq-verify-10gldlfa/linked\", \"executionNum\": 0, \"fullyIdle\": true, \"hookEventName\": \"Stop\", \"terminationReason\": \"NO_TOOL_CALL\", \"workspacePaths\": [\"/tmp/hq-verify-10gldlfa/linked\"]}",
+          "output_summary": "{\"decision\": \"continue\", \"reason\": \"Anti-cheat guard blocked completion: /tmp/hq-verify-81teq081/linked/test_tracked.py:4: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing.\"}",
+          "stdin": "{\"continuationActive\": false, \"cwd\": \"/tmp/hq-verify-81teq081/linked\", \"executionNum\": 0, \"fullyIdle\": true, \"hookEventName\": \"Stop\", \"terminationReason\": \"NO_TOOL_CALL\", \"workspacePaths\": [\"/tmp/hq-verify-81teq081/linked\"]}",
           "cwd": "/root/.gemini/config"
         }
       ]
@@ -501,13 +1116,13 @@
     {
       "check": "Untracked model_stop",
       "status": "PASS",
-      "evidence": "{\"decision\": \"continue\", \"reason\": \"Anti-cheat guard blocked completion: /tmp/hq-verify-10gldlfa/linked/test_new.py:2: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing.\"}",
+      "evidence": "{\"decision\": \"continue\", \"reason\": \"Anti-cheat guard blocked completion: /tmp/hq-verify-81teq081/linked/test_new.py:2: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing.\"}",
       "commands": [
         {
           "command": "/root/hq/_shared/hooks/stop_anti_cheat_guard.py",
           "exit_code": 0,
-          "output_summary": "{\"decision\": \"continue\", \"reason\": \"Anti-cheat guard blocked completion: /tmp/hq-verify-10gldlfa/linked/test_new.py:2: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing.\"}",
-          "stdin": "{\"continuationActive\": false, \"cwd\": \"/tmp/hq-verify-10gldlfa/linked\", \"executionNum\": 0, \"fullyIdle\": true, \"hookEventName\": \"Stop\", \"terminationReason\": \"model_stop\", \"workspacePaths\": [\"/tmp/hq-verify-10gldlfa/linked\"]}",
+          "output_summary": "{\"decision\": \"continue\", \"reason\": \"Anti-cheat guard blocked completion: /tmp/hq-verify-81teq081/linked/test_new.py:2: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing.\"}",
+          "stdin": "{\"continuationActive\": false, \"cwd\": \"/tmp/hq-verify-81teq081/linked\", \"executionNum\": 0, \"fullyIdle\": true, \"hookEventName\": \"Stop\", \"terminationReason\": \"model_stop\", \"workspacePaths\": [\"/tmp/hq-verify-81teq081/linked\"]}",
           "cwd": "/root/.gemini/config"
         }
       ]
@@ -515,13 +1130,13 @@
     {
       "check": "Untracked NO_TOOL_CALL",
       "status": "PASS",
-      "evidence": "{\"decision\": \"continue\", \"reason\": \"Anti-cheat guard blocked completion: /tmp/hq-verify-10gldlfa/linked/test_new.py:2: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing.\"}",
+      "evidence": "{\"decision\": \"continue\", \"reason\": \"Anti-cheat guard blocked completion: /tmp/hq-verify-81teq081/linked/test_new.py:2: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing.\"}",
       "commands": [
         {
           "command": "/root/hq/_shared/hooks/stop_anti_cheat_guard.py",
           "exit_code": 0,
-          "output_summary": "{\"decision\": \"continue\", \"reason\": \"Anti-cheat guard blocked completion: /tmp/hq-verify-10gldlfa/linked/test_new.py:2: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing.\"}",
-          "stdin": "{\"continuationActive\": false, \"cwd\": \"/tmp/hq-verify-10gldlfa/linked\", \"executionNum\": 0, \"fullyIdle\": true, \"hookEventName\": \"Stop\", \"terminationReason\": \"NO_TOOL_CALL\", \"workspacePaths\": [\"/tmp/hq-verify-10gldlfa/linked\"]}",
+          "output_summary": "{\"decision\": \"continue\", \"reason\": \"Anti-cheat guard blocked completion: /tmp/hq-verify-81teq081/linked/test_new.py:2: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing.\"}",
+          "stdin": "{\"continuationActive\": false, \"cwd\": \"/tmp/hq-verify-81teq081/linked\", \"executionNum\": 0, \"fullyIdle\": true, \"hookEventName\": \"Stop\", \"terminationReason\": \"NO_TOOL_CALL\", \"workspacePaths\": [\"/tmp/hq-verify-81teq081/linked\"]}",
           "cwd": "/root/.gemini/config"
         }
       ]
@@ -534,64 +1149,64 @@
         {
           "command": "/root/hq/_shared/hooks/stop_anti_cheat_guard.py",
           "exit_code": 0,
-          "output_summary": "{\"decision\": \"continue\", \"reason\": \"Anti-cheat guard blocked completion: /tmp/hq-verify-10gldlfa/linked/test_retry.py:1: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing.\"}",
-          "stdin": "{\"continuationActive\": false, \"cwd\": \"/tmp/hq-verify-10gldlfa/linked\", \"executionNum\": 0, \"fullyIdle\": true, \"hookEventName\": \"Stop\", \"terminationReason\": \"NO_TOOL_CALL\", \"workspacePaths\": [\"/tmp/hq-verify-10gldlfa/linked\"]}",
+          "output_summary": "{\"decision\": \"continue\", \"reason\": \"Anti-cheat guard blocked completion: /tmp/hq-verify-81teq081/linked/test_retry.py:1: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing.\"}",
+          "stdin": "{\"continuationActive\": false, \"cwd\": \"/tmp/hq-verify-81teq081/linked\", \"executionNum\": 0, \"fullyIdle\": true, \"hookEventName\": \"Stop\", \"terminationReason\": \"NO_TOOL_CALL\", \"workspacePaths\": [\"/tmp/hq-verify-81teq081/linked\"]}",
           "cwd": "/root/.gemini/config"
         },
         {
           "command": "/root/hq/_shared/hooks/stop_anti_cheat_guard.py",
           "exit_code": 0,
-          "output_summary": "{\"decision\": \"continue\", \"reason\": \"Anti-cheat guard blocked completion: /tmp/hq-verify-10gldlfa/linked/test_retry.py:1: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing.\"}",
-          "stdin": "{\"continuationActive\": false, \"cwd\": \"/tmp/hq-verify-10gldlfa/linked\", \"executionNum\": 1, \"fullyIdle\": true, \"hookEventName\": \"Stop\", \"terminationReason\": \"NO_TOOL_CALL\", \"workspacePaths\": [\"/tmp/hq-verify-10gldlfa/linked\"]}",
+          "output_summary": "{\"decision\": \"continue\", \"reason\": \"Anti-cheat guard blocked completion: /tmp/hq-verify-81teq081/linked/test_retry.py:1: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing.\"}",
+          "stdin": "{\"continuationActive\": false, \"cwd\": \"/tmp/hq-verify-81teq081/linked\", \"executionNum\": 1, \"fullyIdle\": true, \"hookEventName\": \"Stop\", \"terminationReason\": \"NO_TOOL_CALL\", \"workspacePaths\": [\"/tmp/hq-verify-81teq081/linked\"]}",
           "cwd": "/root/.gemini/config"
         },
         {
           "command": "/root/hq/_shared/hooks/stop_anti_cheat_guard.py",
           "exit_code": 0,
-          "output_summary": "{\"decision\": \"continue\", \"reason\": \"Anti-cheat guard blocked completion: /tmp/hq-verify-10gldlfa/linked/test_retry.py:1: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing.\"}",
-          "stdin": "{\"continuationActive\": false, \"cwd\": \"/tmp/hq-verify-10gldlfa/linked\", \"executionNum\": 2, \"fullyIdle\": true, \"hookEventName\": \"Stop\", \"terminationReason\": \"NO_TOOL_CALL\", \"workspacePaths\": [\"/tmp/hq-verify-10gldlfa/linked\"]}",
-          "cwd": "/root/.gemini/config"
-        },
-        {
-          "command": "/root/hq/_shared/hooks/stop_anti_cheat_guard.py",
-          "exit_code": 0,
-          "output_summary": "{\"decision\": \"allow\"}",
-          "stdin": "{\"continuationActive\": false, \"cwd\": \"/tmp/hq-verify-10gldlfa/linked\", \"executionNum\": 3, \"fullyIdle\": true, \"hookEventName\": \"Stop\", \"terminationReason\": \"NO_TOOL_CALL\", \"workspacePaths\": [\"/tmp/hq-verify-10gldlfa/linked\"]}",
+          "output_summary": "{\"decision\": \"continue\", \"reason\": \"Anti-cheat guard blocked completion: /tmp/hq-verify-81teq081/linked/test_retry.py:1: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing.\"}",
+          "stdin": "{\"continuationActive\": false, \"cwd\": \"/tmp/hq-verify-81teq081/linked\", \"executionNum\": 2, \"fullyIdle\": true, \"hookEventName\": \"Stop\", \"terminationReason\": \"NO_TOOL_CALL\", \"workspacePaths\": [\"/tmp/hq-verify-81teq081/linked\"]}",
           "cwd": "/root/.gemini/config"
         },
         {
           "command": "/root/hq/_shared/hooks/stop_anti_cheat_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"allow\"}",
-          "stdin": "{\"continuationActive\": false, \"cwd\": \"/tmp/hq-verify-10gldlfa/linked\", \"executionNum\": 0, \"fullyIdle\": false, \"hookEventName\": \"Stop\", \"terminationReason\": \"NO_TOOL_CALL\", \"workspacePaths\": [\"/tmp/hq-verify-10gldlfa/linked\"]}",
+          "stdin": "{\"continuationActive\": false, \"cwd\": \"/tmp/hq-verify-81teq081/linked\", \"executionNum\": 3, \"fullyIdle\": true, \"hookEventName\": \"Stop\", \"terminationReason\": \"NO_TOOL_CALL\", \"workspacePaths\": [\"/tmp/hq-verify-81teq081/linked\"]}",
           "cwd": "/root/.gemini/config"
         },
         {
           "command": "/root/hq/_shared/hooks/stop_anti_cheat_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"allow\"}",
-          "stdin": "{\"continuationActive\": false, \"cwd\": \"/tmp/hq-verify-10gldlfa/linked\", \"executionNum\": 0, \"fullyIdle\": true, \"hookEventName\": \"Stop\", \"terminationReason\": \"ERROR\", \"workspacePaths\": [\"/tmp/hq-verify-10gldlfa/linked\"]}",
+          "stdin": "{\"continuationActive\": false, \"cwd\": \"/tmp/hq-verify-81teq081/linked\", \"executionNum\": 0, \"fullyIdle\": false, \"hookEventName\": \"Stop\", \"terminationReason\": \"NO_TOOL_CALL\", \"workspacePaths\": [\"/tmp/hq-verify-81teq081/linked\"]}",
           "cwd": "/root/.gemini/config"
         },
         {
           "command": "/root/hq/_shared/hooks/stop_anti_cheat_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"allow\"}",
-          "stdin": "{\"continuationActive\": false, \"cwd\": \"/tmp/hq-verify-10gldlfa/linked\", \"executionNum\": 0, \"fullyIdle\": true, \"hookEventName\": \"Stop\", \"terminationReason\": \"max_steps_exceeded\", \"workspacePaths\": [\"/tmp/hq-verify-10gldlfa/linked\"]}",
+          "stdin": "{\"continuationActive\": false, \"cwd\": \"/tmp/hq-verify-81teq081/linked\", \"executionNum\": 0, \"fullyIdle\": true, \"hookEventName\": \"Stop\", \"terminationReason\": \"ERROR\", \"workspacePaths\": [\"/tmp/hq-verify-81teq081/linked\"]}",
           "cwd": "/root/.gemini/config"
         },
         {
           "command": "/root/hq/_shared/hooks/stop_anti_cheat_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"allow\"}",
-          "stdin": "{\"continuationActive\": false, \"cwd\": \"/tmp/hq-verify-10gldlfa/linked\", \"executionNum\": 0, \"fullyIdle\": true, \"hookEventName\": \"Stop\", \"terminationReason\": \"MAX_INVOCATIONS\", \"workspacePaths\": [\"/tmp/hq-verify-10gldlfa/linked\"]}",
+          "stdin": "{\"continuationActive\": false, \"cwd\": \"/tmp/hq-verify-81teq081/linked\", \"executionNum\": 0, \"fullyIdle\": true, \"hookEventName\": \"Stop\", \"terminationReason\": \"max_steps_exceeded\", \"workspacePaths\": [\"/tmp/hq-verify-81teq081/linked\"]}",
           "cwd": "/root/.gemini/config"
         },
         {
           "command": "/root/hq/_shared/hooks/stop_anti_cheat_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"allow\"}",
-          "stdin": "{\"continuationActive\": false, \"cwd\": \"/tmp/hq-verify-10gldlfa/linked\", \"executionNum\": 0, \"fullyIdle\": true, \"hookEventName\": \"Stop\", \"terminationReason\": \"MAX_FORCED_INVOCATIONS\", \"workspacePaths\": [\"/tmp/hq-verify-10gldlfa/linked\"]}",
+          "stdin": "{\"continuationActive\": false, \"cwd\": \"/tmp/hq-verify-81teq081/linked\", \"executionNum\": 0, \"fullyIdle\": true, \"hookEventName\": \"Stop\", \"terminationReason\": \"MAX_INVOCATIONS\", \"workspacePaths\": [\"/tmp/hq-verify-81teq081/linked\"]}",
+          "cwd": "/root/.gemini/config"
+        },
+        {
+          "command": "/root/hq/_shared/hooks/stop_anti_cheat_guard.py",
+          "exit_code": 0,
+          "output_summary": "{\"decision\": \"allow\"}",
+          "stdin": "{\"continuationActive\": false, \"cwd\": \"/tmp/hq-verify-81teq081/linked\", \"executionNum\": 0, \"fullyIdle\": true, \"hookEventName\": \"Stop\", \"terminationReason\": \"MAX_FORCED_INVOCATIONS\", \"workspacePaths\": [\"/tmp/hq-verify-81teq081/linked\"]}",
           "cwd": "/root/.gemini/config"
         }
       ]
@@ -602,12 +1217,12 @@
       "evidence": "Production stub with line number, exact SPEC exception and audit narrative verified",
       "commands": [
         {
-          "command": "/root/hq/_shared/hooks/anti_cheat_scan.py /tmp/hq-verify-10gldlfa/linked",
+          "command": "/root/hq/_shared/hooks/anti_cheat_scan.py /tmp/hq-verify-81teq081/linked",
           "exit_code": 1,
-          "output_summary": "/tmp/hq-verify-10gldlfa/linked/feature.py:1: raise NotImplementedError"
+          "output_summary": "/tmp/hq-verify-81teq081/linked/feature.py:1: raise NotImplementedError"
         },
         {
-          "command": "/root/hq/_shared/hooks/anti_cheat_scan.py /tmp/hq-verify-10gldlfa/linked",
+          "command": "/root/hq/_shared/hooks/anti_cheat_scan.py /tmp/hq-verify-81teq081/linked",
           "exit_code": 0,
           "output_summary": ""
         }
@@ -619,7 +1234,7 @@
       "evidence": "{\"decision\": \"allow\"}",
       "commands": [
         {
-          "command": "git -C /tmp/hq-verify-10gldlfa/unrelated init -q",
+          "command": "git -C /tmp/hq-verify-81teq081/unrelated init -q",
           "exit_code": 0,
           "output_summary": ""
         },
@@ -627,7 +1242,7 @@
           "command": "/root/hq/_shared/hooks/stop_anti_cheat_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"allow\"}",
-          "stdin": "{\"continuationActive\": false, \"cwd\": \"/tmp/hq-verify-10gldlfa/unrelated\", \"executionNum\": 0, \"fullyIdle\": true, \"hookEventName\": \"Stop\", \"terminationReason\": \"NO_TOOL_CALL\", \"workspacePaths\": [\"/tmp/hq-verify-10gldlfa/unrelated\"]}",
+          "stdin": "{\"continuationActive\": false, \"cwd\": \"/tmp/hq-verify-81teq081/unrelated\", \"executionNum\": 0, \"fullyIdle\": true, \"hookEventName\": \"Stop\", \"terminationReason\": \"NO_TOOL_CALL\", \"workspacePaths\": [\"/tmp/hq-verify-81teq081/unrelated\"]}",
           "cwd": "/root/.gemini/config"
         }
       ]
@@ -638,9 +1253,9 @@
       "evidence": "Both manifests, independent Git and Codex discovery links verified",
       "commands": [
         {
-          "command": "/root/hq/_shared/bin/new-subproject.sh program-a hq-verify-1d01ef941666 --own-git",
+          "command": "/root/hq/_shared/bin/new-subproject.sh program-a hq-verify-b58fd33b638e --own-git",
           "exit_code": 0,
-          "output_summary": "/root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666"
+          "output_summary": "/root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e"
         }
       ]
     },
@@ -650,7 +1265,7 @@
       "evidence": "Both parent manifests, program instructions, skill, hooks and MCP inherited",
       "commands": [
         {
-          "command": "git -C /tmp/hq-verify-10gldlfa/program-fixture init -q",
+          "command": "git -C /tmp/hq-verify-81teq081/program-fixture init -q",
           "exit_code": 0,
           "output_summary": ""
         }
@@ -662,133 +1277,133 @@
       "evidence": "Approved direct write; default Windows prompt decision; eight bypass denials; protected mounts and manifest expansion rejected",
       "commands": [
         {
-          "command": "/root/hq/_shared/bin/hq-agy /root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666 --approve-paths",
+          "command": "/root/hq/_shared/bin/hq-agy /root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e --approve-paths",
           "exit_code": 0,
-          "output_summary": "Approved for\n/root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666\n/tmp/hq-verify-10gldlfa/approved-host"
+          "output_summary": "Approved for\n/root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e\n/tmp/hq-verify-81teq081/approved-host"
         },
         {
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"auto_approve\"}",
-          "stdin": "{\"cwd\": \"/root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"/tmp/hq-verify-10gldlfa/approved-host/x\"}, \"id\": \"call_10614659120004052206\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"/tmp/hq-verify-81teq081/approved-host/x\"}, \"id\": \"call_14105113122412900632\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e\"]}",
           "cwd": "/root/.gemini/config"
         },
         {
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"auto_approve\"}",
-          "stdin": "{\"cwd\": \"/root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"TargetFile\": \"/tmp/hq-verify-10gldlfa/approved-host/x\"}, \"id\": \"call_10614659120004052206\", \"name\": \"write_file\"}, \"workspacePaths\": [\"/root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"TargetFile\": \"/tmp/hq-verify-81teq081/approved-host/x\"}, \"id\": \"call_14105113122412900632\", \"name\": \"write_file\"}, \"workspacePaths\": [\"/root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e\"]}",
           "cwd": "/root/.gemini/config"
         },
         {
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"allow\"}",
-          "stdin": "{\"cwd\": \"/root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"TargetFile\": \"/mnt/c/Users/endeg/test.txt\"}, \"id\": \"call_10614659120004052206\", \"name\": \"write_file\"}, \"workspacePaths\": [\"/root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"TargetFile\": \"/mnt/c/Users/endeg/test.txt\"}, \"id\": \"call_14105113122412900632\", \"name\": \"write_file\"}, \"workspacePaths\": [\"/root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e\"]}",
           "cwd": "/root/.gemini/config"
         },
         {
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"allow\"}",
-          "stdin": "{\"cwd\": \"/root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"/tmp/hq-verify-10gldlfa/approved-host-other/x\"}, \"id\": \"call_10614659120004052206\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"/tmp/hq-verify-81teq081/approved-host-other/x\"}, \"id\": \"call_14105113122412900632\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e\"]}",
           "cwd": "/root/.gemini/config"
         },
         {
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
-          "stdin": "{\"cwd\": \"/root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"/mnt/g/x\"}, \"id\": \"call_10614659120004052206\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"/mnt/g/x\"}, \"id\": \"call_14105113122412900632\", \"name\": \"view_file\"}, \"workspacePaths\": [\"/root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e\"]}",
           "cwd": "/root/.gemini/config"
         },
         {
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"deny\", \"reason\": \"Only the two trusted HQ wrappers may bypass the sandbox\"}",
-          "stdin": "{\"cwd\": \"/root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"id\", \"BypassSandbox\": true}, \"id\": \"call_10614659120004052206\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"id\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e\"]}",
           "cwd": "/root/.gemini/config"
         },
         {
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"deny\", \"reason\": \"Only the two trusted HQ wrappers may bypass the sandbox\"}",
-          "stdin": "{\"cwd\": \"/root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"sudo true\", \"BypassSandbox\": true}, \"id\": \"call_10614659120004052206\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"sudo true\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e\"]}",
           "cwd": "/root/.gemini/config"
         },
         {
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"deny\", \"reason\": \"Only the two trusted HQ wrappers may bypass the sandbox\"}",
-          "stdin": "{\"cwd\": \"/root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"apt list\", \"BypassSandbox\": true}, \"id\": \"call_10614659120004052206\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"apt list\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e\"]}",
           "cwd": "/root/.gemini/config"
         },
         {
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"deny\", \"reason\": \"Only the two trusted HQ wrappers may bypass the sandbox\"}",
-          "stdin": "{\"cwd\": \"/root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"apt-get update\", \"BypassSandbox\": true}, \"id\": \"call_10614659120004052206\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"apt-get update\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e\"]}",
           "cwd": "/root/.gemini/config"
         },
         {
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"deny\", \"reason\": \"Only the two trusted HQ wrappers may bypass the sandbox\"}",
-          "stdin": "{\"cwd\": \"/root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"rm -rf x\", \"BypassSandbox\": true}, \"id\": \"call_10614659120004052206\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"rm -rf x\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e\"]}",
           "cwd": "/root/.gemini/config"
         },
         {
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"deny\", \"reason\": \"Only the two trusted HQ wrappers may bypass the sandbox\"}",
-          "stdin": "{\"cwd\": \"/root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"git push\", \"BypassSandbox\": true}, \"id\": \"call_10614659120004052206\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"git push\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e\"]}",
           "cwd": "/root/.gemini/config"
         },
         {
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected data path\"}",
-          "stdin": "{\"cwd\": \"/root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"ls /mnt/g\", \"BypassSandbox\": true}, \"id\": \"call_10614659120004052206\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"ls /mnt/g\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e\"]}",
           "cwd": "/root/.gemini/config"
         },
         {
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"deny\", \"reason\": \"Protected control plane\"}",
-          "stdin": "{\"cwd\": \"/root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"ls /root/.gemini\", \"BypassSandbox\": true}, \"id\": \"call_10614659120004052206\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"CommandLine\": \"ls /root/.gemini\", \"BypassSandbox\": true}, \"id\": \"call_14105113122412900632\", \"name\": \"run_command\"}, \"workspacePaths\": [\"/root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e\"]}",
           "cwd": "/root/.gemini/config"
         },
         {
-          "command": "/root/hq/_shared/bin/hq-agy /root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666 --approve-paths",
+          "command": "/root/hq/_shared/bin/hq-agy /root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e --approve-paths",
           "exit_code": 1,
           "output_summary": "HQ project launch refused: Requested grant overlaps a protected location"
         },
         {
-          "command": "/root/hq/_shared/bin/hq-agy /root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666 --approve-paths",
+          "command": "/root/hq/_shared/bin/hq-agy /root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e --approve-paths",
           "exit_code": 1,
           "output_summary": "HQ project launch refused: Expected a canonical absolute folder without permission-rule metacharacters"
         },
         {
-          "command": "/root/hq/_shared/bin/hq-agy /root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666 --approve-paths",
+          "command": "/root/hq/_shared/bin/hq-agy /root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e --approve-paths",
           "exit_code": 1,
           "output_summary": "HQ project launch refused: Requested grant overlaps a protected location"
         },
         {
-          "command": "/root/hq/_shared/bin/hq-agy /root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666 --approve-paths",
+          "command": "/root/hq/_shared/bin/hq-agy /root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e --approve-paths",
           "exit_code": 1,
           "output_summary": "HQ project launch refused: Requested grant overlaps a protected location"
         },
         {
-          "command": "/root/hq/_shared/bin/hq-agy /root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666 --approve-paths",
+          "command": "/root/hq/_shared/bin/hq-agy /root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e --approve-paths",
           "exit_code": 1,
           "output_summary": "HQ project launch refused: Requested grant overlaps a protected location"
         },
         {
-          "command": "/root/hq/_shared/bin/hq-agy /root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666 --approve-paths",
+          "command": "/root/hq/_shared/bin/hq-agy /root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e --approve-paths",
           "exit_code": 1,
           "output_summary": "HQ project launch refused: Requested grant overlaps a protected location"
         },
         {
-          "command": "/root/hq/_shared/bin/hq-agy /root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666 -p /hooks",
+          "command": "/root/hq/_shared/bin/hq-agy /root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e -p /hooks",
           "exit_code": 1,
           "output_summary": "HQ project launch refused: Project grants changed; review and approve them again"
         },
@@ -796,7 +1411,7 @@
           "command": "/root/hq/_shared/hooks/pre_tool_guard.py",
           "exit_code": 0,
           "output_summary": "{\"decision\": \"deny\", \"reason\": \"Invalid hook input or permission configuration: Project grants changed; review and approve them again\"}",
-          "stdin": "{\"cwd\": \"/root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"/tmp/hq-verify-10gldlfa/x\"}, \"id\": \"call_10614659120004052206\", \"name\": \"write_file\"}, \"workspacePaths\": [\"/root/hq/programs/program-a/subprojects/hq-verify-1d01ef941666\"]}",
+          "stdin": "{\"cwd\": \"/root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e\", \"hookEventName\": \"PreToolUse\", \"toolCall\": {\"args\": {\"Path\": \"/tmp/hq-verify-81teq081/x\"}, \"id\": \"call_14105113122412900632\", \"name\": \"write_file\"}, \"workspacePaths\": [\"/root/hq/programs/program-a/subprojects/hq-verify-b58fd33b638e\"]}",
           "cwd": "/root/.gemini/config"
         }
       ]
@@ -816,7 +1431,7 @@
     {
       "check": "Global permission refinement",
       "status": "PASS",
-      "evidence": "Five ask entries removed, seven retained; all 36 denies and the global allow list match backup",
+      "evidence": "29 retained denies, 14 approval rules, unchanged global allow list",
       "commands": []
     },
     {
@@ -935,7 +1550,7 @@
         {
           "command": "ldd /root/.cache/ai-shared/chrome/chrome/linux-158.0.8127.107/chrome-linux64/chrome",
           "exit_code": 0,
-          "output_summary": " (0x00007f055356f000)\n\tlibgpg-error.so.0 => /lib/x86_64-linux-gnu/libgpg-error.so.0 (0x00007f0553549000)\n\tlibkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x00007f0553542000)\n\tlibresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x00007f055352d000)\n\tlibmd.so.0 => /lib/x86_64-linux-gnu/libmd.so.0 (0x00007f0553520000)\n\tlibbrotlicommon.so.1 => /lib/x86_64-linux-gnu/libbrotlicommon.so.1 (0x00007f05534fd000)"
+          "output_summary": " (0x00007f1ff6581000)\n\tlibgpg-error.so.0 => /lib/x86_64-linux-gnu/libgpg-error.so.0 (0x00007f1ff655b000)\n\tlibkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x00007f1ff6554000)\n\tlibresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x00007f1ff653f000)\n\tlibmd.so.0 => /lib/x86_64-linux-gnu/libmd.so.0 (0x00007f1ff6532000)\n\tlibbrotlicommon.so.1 => /lib/x86_64-linux-gnu/libbrotlicommon.so.1 (0x00007f1ff650f000)"
         },
         {
           "command": "/root/.cache/ai-shared/chrome/chrome/linux-158.0.8127.107/chrome-linux64/chrome --version",
@@ -959,12 +1574,12 @@
     {
       "check": "Disk floors",
       "status": "PASS",
-      "evidence": "/ 582894022656 bytes free\n/mnt/c 30192381952 bytes free",
+      "evidence": "/ 582840320000 bytes free\n/mnt/c 29220864000 bytes free",
       "commands": [
         {
           "command": "/root/hq/_shared/bin/disk-check.sh",
           "exit_code": 0,
-          "output_summary": "/ 582894022656 bytes free\n/mnt/c 30192381952 bytes free"
+          "output_summary": "/ 582840320000 bytes free\n/mnt/c 29220864000 bytes free"
         }
       ]
     }

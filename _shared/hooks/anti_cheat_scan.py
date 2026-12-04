@@ -13,7 +13,8 @@ LIMIT = 2_000_000
 
 def scan(project):
     def git(*args):
-        return subprocess.check_output(['git','-c','core.quotepath=false','-C',str(project),*args])
+        return subprocess.check_output(['git','-c','core.quotepath=false','-C',str(project),*args],
+                                       stdin=subprocess.DEVNULL)
     spec = project/'SPEC.md'
     allow = []
     if spec.is_file() and not spec.is_symlink():

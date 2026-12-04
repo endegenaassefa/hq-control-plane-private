@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import shutil
 import signal
 import stat
@@ -87,17 +88,19 @@ def agy(project, prompt, model, effort, timeout, audit):
     model_check(model, effort)
     if not 1 <= timeout <= 3600:
         raise ValueError('Timeout must be between 1 and 3600 seconds')
-    cmd = ['/root/research-os/.bin/agy', '--add-dir', str(project), '--sandbox', '--model', model, '--effort', effort,
+    cmd = ['/root/research-os/.bin/agy', '--add-dir', str(project), '--sandbox', '--mode', 'auto', '--model', model, '--effort', effort,
            '--output-format', 'json', '--print-timeout', f'{timeout}s']
     if audit:
         cmd.extend(['--json-schema', SCHEMA.read_text()])
-    raw = sp.check_output(cmd + ['-p', prompt], cwd=project, stdin=sp.DEVNULL, timeout=timeout + 30)
+    raw = bounded_run(cmd + ['-p', prompt], cwd=project, timeout=timeout,
+                      stdout=sp.PIPE, env={**os.environ, 'HQ_STRICT_SANDBOX':'1'}).stdout
     result = json.loads(raw)
     if result.get('denied_actions'):
         print('Antigravity denied actions:', json.dumps(result['denied_actions']), file=sys.stderr)
         raise SystemExit(2)
     if result.get('status') not in (None, 'SUCCESS'):
         raise ValueError(f"Antigravity status {result['status']}")
+    print(f"Antigravity status {result.get('status')}; denied_actions {len(result.get('denied_actions') or [])}",file=sys.stderr)
     if audit:
         if not result.get('structured_output'):
             print('Antigravity returned no structured_output', file=sys.stderr)
@@ -142,7 +145,22 @@ def build_directory():
         shutil.rmtree(scratch)
 
 
-def codex(project, spec, model, effort, audit, feedback=''):
+def bounded_run(cmd, *, timeout, **kwargs):
+    """Terminate the CLI and its children if their verification budget expires."""
+    with sp.Popen(cmd, stdin=sp.DEVNULL, start_new_session=True, **kwargs) as proc:
+        try:
+            stdout, stderr = proc.communicate(timeout=timeout)
+        except BaseException:
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(proc.pid, signal.SIGKILL)
+            proc.communicate()
+            raise
+        result = sp.CompletedProcess(cmd, proc.returncode, stdout, stderr)
+        result.check_returncode()
+        return result
+
+
+def codex(project, spec, model, effort, audit, feedback='', timeout=600):
     model_check(model, effort)
     location = tempfile.TemporaryDirectory(prefix='hq-audit-', dir='/tmp') if audit else build_directory()
     with location as tmp:
@@ -153,8 +171,8 @@ def codex(project, spec, model, effort, audit, feedback=''):
                '-c', f'model_reasoning_effort="{effort}"', '--cd', str(work)]
         if audit:
             output = scratch / 'audit.json'
-            sp.run(cmd + ['--output-schema', str(SCHEMA), '-o', str(output), audit_prompt(spec)],
-                   cwd=work, check=True, stdin=sp.DEVNULL, stdout=sys.stderr)
+            bounded_run(cmd + ['--output-schema', str(SCHEMA), '-o', str(output), audit_prompt(spec)],
+                        cwd=work, timeout=timeout, stdout=sys.stderr)
             return report_ok(json.loads(output.read_text()))
         git(clone, 'add', '-A')
         git(clone, 'commit', '--allow-empty', '-qm', 'Snapshot approved working state')
@@ -162,7 +180,7 @@ def codex(project, spec, model, effort, audit, feedback=''):
         prompt = (f'Read {spec} directly. Implement it inside the managed worktree, within project '
                   f'{work.relative_to(clone)}. Preserve SPEC.md, perform the real tests and record evidence. '
                   f'The host supervisor owns all tagging, routing and independent audit. Do not invoke another agent, create an audit report, or queue decisions on its behalf. Prior independent findings: {feedback}')
-        sp.run(cmd + ['--worktree', prompt], cwd=work, check=True, stdin=sp.DEVNULL, stdout=sys.stderr)
+        bounded_run(cmd + ['--worktree', prompt], cwd=work, timeout=timeout, stdout=sys.stderr)
         listing = git(clone, 'worktree', 'list', '--porcelain').splitlines()
         paths = [Path(line[9:]) for line in listing if line.startswith('worktree ') and Path(line[9:]) != clone]
         if len(paths) != 1:
@@ -182,6 +200,7 @@ def codex(project, spec, model, effort, audit, feedback=''):
                 backup.write(patch)
             sp.run(['git', '-C', str(root), 'apply', '--check', backup.name], check=True)
             sp.run(['git', '-C', str(root), 'apply', backup.name], check=True)
+            Path(backup.name).unlink()
         git(clone, 'worktree', 'remove', '--force', str(tree))
         return {'status': 'SUCCESS', 'changed_files': len(list(filter(None, changed.split(b'\0'))))}
 
@@ -263,9 +282,9 @@ def supervisor(o):
         feedback = ''
         for cycle in range(o.max_cycles+1):
             if o.lead == 'agy':
-                agy(project,f'Read {spec} directly and implement its approved requirements. Execute real tests. Preserve the spec. The host supervisor owns auditing. Do not invoke another agent or create an audit report. Independent findings: {feedback}',o.lead_model,o.lead_effort,300,False)
+                agy(project,f'Read {spec} directly and implement its approved requirements. Execute real tests. Preserve the spec. The host supervisor owns auditing. Do not invoke another agent or create an audit report. Independent findings: {feedback}',o.lead_model,o.lead_effort,o.lead_timeout,False)
             else:
-                codex(project,spec,o.lead_model,o.lead_effort,False,feedback)
+                codex(project,spec,o.lead_model,o.lead_effort,False,feedback,timeout=o.lead_timeout)
             if spec.read_bytes()!=original:
                 reason = 'Builder changed the approved SPEC.md'
                 break
@@ -273,7 +292,28 @@ def supervisor(o):
             if scan.returncode not in (0,1):
                 raise ValueError('Anti-cheat scan failed to execute: '+scan.stderr)
             args = ([BIN/'ask-agy.sh',project,spec] if o.auditor=='agy' else [BIN/'ask-codex.sh','audit',project,spec])
-            report = report_ok(json.loads(sp.check_output(args+[o.auditor_model,o.auditor_effort],text=True)))
+            args += [o.auditor_model, o.auditor_effort]
+            if o.auditor == 'agy':
+                args.append(str(o.auditor_timeout))
+            else:
+                args += ['--timeout', str(o.auditor_timeout)]
+            result = None
+            try:
+                result = sp.run(args, stdin=sp.DEVNULL, capture_output=True, text=True,
+                                check=True, timeout=o.auditor_timeout + 30)
+                if result.stderr:
+                    print(result.stderr,end='',file=sys.stderr)
+                report = report_ok(json.loads(result.stdout))
+            except (sp.SubprocessError, OSError, ValueError, jsonschema.ValidationError) as err:
+                code = result.returncode if result is not None else getattr(err, 'returncode', None)
+                detail = getattr(err, 'stderr', None) or getattr(err, 'stdout', None) or str(err)
+                if isinstance(detail, bytes):
+                    detail = detail.decode(errors='replace')
+                summary = next((line.strip() for line in reversed(detail.splitlines()) if line.strip()), 'No diagnostic output')
+                message = f'Auditor command {shlex.join(map(str,args))}. Exit {code if code is not None else "unavailable"}. {summary[:500]}'
+                append_record(project/'STATE.md', f'\n{message}\n')
+                append_record(project/'DECISION_QUEUE.md', f'\n[{project.name}] | BLOCKER | {message} | Retry after diagnosing the auditor (recommended) vs defer the task | Pause\n')
+                raise SystemExit(1)
             evidence = json.dumps(report,indent=2)+'\n'
             atomic(project/'AUDIT_REPORT.md',evidence)
             atomic(project/f'AUDIT_REPORT.cycle-{cycle+1}.json',evidence)
@@ -290,6 +330,13 @@ def supervisor(o):
         raise SystemExit(1)
 
 
+def timeout_seconds(value):
+    seconds = int(value)
+    if not 1 <= seconds <= 3600:
+        raise argparse.ArgumentTypeError('expected 1 through 3600 seconds')
+    return seconds
+
+
 def main():
     name, *argv = sys.argv[1:]
     p=argparse.ArgumentParser(prog=name)
@@ -302,6 +349,8 @@ def main():
         for field in ('project','spec','lead','lead-model','lead-effort','auditor','auditor-model','auditor-effort'):
             p.add_argument('--'+field,required=True,choices=['agy','codex'] if field in ('lead','auditor') else None)
         p.add_argument('--max-cycles',type=int,default=2)
+        p.add_argument('--lead-timeout',type=timeout_seconds,default=600)
+        p.add_argument('--auditor-timeout',type=timeout_seconds,default=300)
         p.add_argument('--skip-ledger-check',action='store_true')
         return supervisor(p.parse_args(argv))
     ag = name=='ask-agy'
@@ -314,13 +363,14 @@ def main():
         p.add_argument('timeout',nargs='?',type=int,default=300)
     else:
         p.add_argument('out',nargs='?')
+        p.add_argument('--timeout',type=timeout_seconds,default=600)
     o=p.parse_args(argv)
     audit = ag or o.mode=='audit'
     project,spec=inputs(o.project,o.spec,audit)
     if ag:
         result=agy(project,audit_prompt(spec),o.model,o.effort,o.timeout,True)
     else:
-        result=codex(project,spec,o.model,o.effort,audit)
+        result=codex(project,spec,o.model,o.effort,audit,timeout=o.timeout)
     data=json.dumps(result,indent=2)+'\n'
     if not ag and o.out:
         out=Path(o.out).absolute()
@@ -337,6 +387,9 @@ if __name__=='__main__':
         signal.signal(signum, interrupted)
     try:
         main()
+    except sp.TimeoutExpired as err:
+        print(f'HQ task timed out after {err.timeout:.0f} seconds in {err.cmd[0]}',file=sys.stderr)
+        sys.exit(124)
     except (ValueError, OSError, sp.SubprocessError, jsonschema.ValidationError) as err:
         print(f'HQ task failed: {err}',file=sys.stderr)
         sys.exit(1)

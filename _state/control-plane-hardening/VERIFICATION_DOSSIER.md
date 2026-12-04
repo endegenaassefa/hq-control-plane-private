@@ -1,0 +1,28 @@
+# Control-plane hardening verification
+
+## Verification evidence
+
+The rollback tag is `pre-task-20261203-2300`. The stored configuration backups predate both live edits. The terminal capture in `agy-auto-probe.log` supplies visual evidence for the mode indicator and approval prompts. The complete commands and outputs for the two supervisors, fixture audits and retests are in `smoke-results.log`. The retained bootstrap `phase7-results.json` contains per-check commands, inputs, exit codes and outputs.
+
+| Approved criterion | Result observed |
+| --- | --- |
+| 1. Real auto-mode probe | Interactive Auto ran a host `pwd` unattended. Saved ask prompted with either hook decision. The fixture-specific deny prevented the marker. The headless flag emitted a fallback warning. The tested hook events carry no active-mode field. |
+| 2. Interactive and strict policy | Both policy suites passed. The current implementation grants automatic host execution to reviewed read-only commands and the two existing wrappers. Other host commands require approval. Owner confirmation of the clean-command scope is pending. |
+| 3. Tagged launch and supervisor | A real project hook received the strict environment flag. Both live supervisor directions passed. A real timed-out auditor returned 124 and the supervisor exited 1, with the command and reason in both required records. |
+| 4. Unborn Git repository | A real open input pipe remained open throughout the scan. The scanner returned 1 within five seconds and identified the fixture stub by file and line. |
+| 5. Host verifier | The full suite passed 66/66. Real sandbox child results were `[0, 2, 2]` and `[2, 2, 2]`. Native settings contain 29 deny rules and 14 ask rules after the owner-approved migration. |
+| 6. MCP pin | Both server entries specify 1.15.0. An offline npm run exposed 33 tools and returned the selected about:blank page from Chromium. |
+| 7. Supervisor runs and cleanup | Both directions exited 0 with PASS audits, nonempty machine-validated evidence and zero reported denied actions. The disposable projects and local tags were removed. No orphan build patches were present. |
+
+| Exact command or command record | Exit | Observed output |
+| --- | ---: | --- |
+| `agy --version` | 0 | 1.5.23 |
+| `_shared/bin/disk-check.sh` | 0 | Root 582840934400 bytes free and /mnt/c 29220929536 bytes free at the post-smoke check |
+| `_shared/bin/verify-hq-setup.sh` | 0 | 66/66 PASS |
+| `npm_config_offline=true _shared/bin/verify_mcp.py` | 0 | 33 tools. Browser list_pages returned about:blank [selected] |
+| `git diff --check` | 0 | No output |
+| Interactive and default commands in `agy-auto-probe.log` | Per trial | Terminal excerpts, complete key paths and marker counts |
+| Supervisor commands in `smoke-results.log` | 0, 0 | Codex to Antigravity PASS; Antigravity to Codex PASS |
+| Failure-case commands in `auditor-timeout.log` | 1, 2 | Expected auditor timeout recorded; invalid timeout bounds rejected |
+
+The independent Neon High audit is pending. The 35 GB Windows cleanup is a separate follow-up. This run verified the 20 GB floor.
