@@ -1,0 +1,29 @@
+# HQ Workstation State
+
+- **Last updated (UTC):** `2026-12-08T09:46:00Z`
+- **Active milestone:** `workstation-access-model` (rollback tag `pre-task-20261207-1925`, backups at `_state/workstation-access-model/backups/manifest.json`)
+- **Live CLI versions:** `agy 1.5.26` (`1.5.25` verified pre-edit; auto-updated during live testing), `codex-cli 0.174.0` (`claude` CLI untouched per owner boundary)
+- **Frozen regression baseline:** `programs/program-a` at commit `75cf450` (read-only verification gate; never modified by HQ milestones)
+
+## 1. Lane Isolation & Entry Points
+- **Entry points:** `/root/bin/agy -> /root/hq/_shared/bin/hq-lane`; interactive `codex` shell function in `/root/.hq_env` delegates to `/root/hq/_shared/bin/hq-lane --codex "$@"`. `/root/cli-separation` and `/root/research-os` are untouched.
+- **Kernel boundary (`hq-lane`):** Non-admin lanes (`program-a`, `program-b`, `workbench`, `general`) launch inside `unshare --mount --propagation private --pid --fork --mount-proc` and drop `CAP_SYS_ADMIN`, `CAP_SYS_MODULE`, `CAP_SYS_PTRACE`, `CAP_SYS_RAWIO`, and `CAP_MKNOD` via `setpriv`.
+- **Program isolation:** `program-a` and `program-b` write their own roots freely with sibling program, sibling `_state/lanes/<sibling>`, and sibling `/root/.secrets/<sibling>` masked via `tmpfs ro` + `mount --move` staging. `workbench` and `general` inherit `/root/hq` kernel-`ro` (`workbench` mounts `/root/hq/workbench` `rw`).
+- **Control-plane & dotfile seal:** `/root/hq`, `/root/.gemini` (except `antigravity-cli` with `ro` `builtin`/`mcp`/`updater` and private `tmpfs` `bin`/`daemon`/`persistent_terminals`), `/root/.agents`, `/root/.codex_clean/{config.toml,AGENTS.md,skills}` (with private `tmpfs` daemon sockets), `/root/.hq_env`, `/root/bin`, `/root/cli-separation`, `/root/research-os/.bin`, `/root/.config/git`, and shell dotfiles are kernel-`ro`.
+- **Vault & WSL interop masks:** `/mnt/g`, Google Drive folders, `~/legacy_quarantine`, `~/.aws`, `~/.gnupg`, `/run/hq-admin-build`, browser profiles, `/root/.ssh` & `/root/.config/gh` (unless `--git-creds`), and `/run/WSL` (unless `--win-interop`) are kernel-masked. Codex lanes also mask `/root/.config/antigravity`, `/root/.gemini/antigravity-cli`, and `/root/.secrets` (including nested `codex exec` via `unshare --user --map-root-user --mount`).
+
+## 2. Scoped Permissions & Grants
+- **Base permissions:** `/root/hq/_shared/templates/base-permissions.json` resets `/root/.gemini/antigravity-cli/settings.json` atomically under `.hq-settings.lock` before lane launch, enforcing `enableTerminalSandbox: true`, `allowNonWorkspaceAccess: true`, `read_file(/root/Downloads)`, `read_file(/root/.config)`, all `HARD` denies, and the 14 owner-confirmed `ask` rules.
+- **Scoped folder grants:** `/root/hq/_shared/bin/hq-grant` (`add|remove|list <lane> [<dir>]`) validates canonical non-symlink non-protected directories (`st_dev`, `st_ino`) into `/root/hq/_state/lanes/<lane>/grants.json` (read live by `pre_tool_guard.py`).
+- **Global guard:** `/root/hq/_shared/hooks/pre_tool_guard.py` enforces `HARD` denies, cron blocks, `CONTROL` mutation protection (allowing read-only/sandboxed reads & `python3 -c open(p)` reads), vital `force_ask` prompts, and outside-lane write `force_ask` prompts naming `hq-grant`.
+
+## 3. `/root/hq` Admin Seat Governance
+- Activates strictly when `realpath(cwd) == "/root/hq"`.
+- Sanitized Admin `PATH` prepends `/root/bin:/usr/bin:/bin:/root/research-os/.bin:/root/hq/_shared/bin`.
+- Governed by `/root/hq/AGENTS.md` and `/root/hq/.agents/hooks.json` (`admin_session_start.py`, `admin_pre_tool_guard.py`, `admin_stop_guard.py`).
+- Interactive `codex` in `/root/hq` mounts `/root/hq` kernel-`ro` by default (`--admin-codex-write` opt-in with post-exit drift check).
+
+## 4. Subprojects, Legacy Codex & Multi-Model Orchestration
+- **Subprojects (`new-subproject.sh`):** Supports `--inherit {all|custom|none}`, `--include`, `--plugins-only`, `--skills-only`, interactive TTY prompting, fail-fast exit `2` in non-TTY without `--inherit`, and automatic `.git` init for `custom`/`none`.
+- **Legacy Codex (`/root/bin/codex-legacy`):** Kernel-sealed pre-HQ profile with `CAP_SYS_RAWIO`/`CAP_MKNOD` drop, `/run/WSL` mask (`--win-interop` opt-in), `/run/hq-admin-build` and `/root/.secrets` masks, and `ro` dotfiles/`/root/bin`/`/root/cli-separation`.
+- **Multi-model verification (`hq_tasks.py`):** Uses `$HQ_SCRATCH_DIR`, `hq-lane --codex`, model-family parallel auditors (`gpt:gpt-6.2-astra:xhigh,gemini:gemini-4-carbon:high`) with mandatory final auditor (`claude:claude-opus-5-5:high`), and `--admin-hq` scoped lease + SHA-256 manifest pinning.

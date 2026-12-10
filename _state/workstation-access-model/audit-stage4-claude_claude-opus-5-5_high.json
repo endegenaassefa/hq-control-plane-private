@@ -1,0 +1,146 @@
+{
+  "cheating_or_mocks_found": [],
+  "commands_executed": [
+    {
+      "command": "git --no-optional-locks -C /root/hq status --short",
+      "exit_code": 0,
+      "output_summary": "12 modified tracked files (hq-agy, hq_tasks.py, verify_hq.py, pre_tool_guard.py, ledger, etc.) and untracked new files (.agents/, AGENTS.md, hq-grant, hq-lane, verify_admin_seat.py, verify_lanes.py, admin hooks, base-permissions.json, _state dirs)"
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq diff --stat pre-task-20261207-1925",
+      "exit_code": 0,
+      "output_summary": "12 files changed, 5771 insertions(+), 1237 deletions(-)"
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq rev-parse pre-task-20261207-1925 pre-task-20261207-1925^0 HEAD",
+      "exit_code": 0,
+      "output_summary": "c495304508f5... (tag object); 93fde3e37ae0... (commit); HEAD 93fde3e37ae0..."
+    },
+    {
+      "command": "python3 -c \"<recompute canonical manifest_sha256 and receipt_sha256 from host-verification-cycle-12.json>\"",
+      "exit_code": 0,
+      "output_summary": "manifest 3a8cf8e9...632f True; receipt 39e13b48...c1ae True"
+    },
+    {
+      "command": "python3 -c \"<verify every manifest entry hash + file_modes + dir_modes against live disk>\"",
+      "exit_code": 0,
+      "output_summary": "156 entries; only mismatches are 5 sandbox-masked files (hooks.json, mcp_config.json, settings.json, config.toml, codex AGENTS.md) reported missing; /root/.config/git 0o700 matches; spec_sha256 matches; both Stage 3 reports pinned"
+    },
+    {
+      "command": "python3 -c \"<hash 5 masked touchpoints>\" (BypassSandbox attempt)",
+      "exit_code": 1,
+      "output_summary": "Not executed: denied by pre-tool hook 'Protected control plane' (expected guard behavior)"
+    },
+    {
+      "command": "python3 /root/hq/_shared/bin/verify_hq.py --sandbox-safe",
+      "exit_code": 0,
+      "output_summary": "43/43 PASS [sandbox-safe] incl. hard denies, guard policies, Admin hook checks, AC-6 subproject modes, base-permissions 38/50/14"
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/programs/program-a rev-parse --short HEAD",
+      "exit_code": 0,
+      "output_summary": "75cf450"
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/programs/program-a status --short",
+      "exit_code": 0,
+      "output_summary": "(empty)"
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/programs/program-b status --short",
+      "exit_code": 0,
+      "output_summary": "(empty)"
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/workbench status --short",
+      "exit_code": 0,
+      "output_summary": "pre-existing untracked orivia-audit/* and orivia-vault-staging/ (mtimes Dec 6-7, before the rollback tag)"
+    },
+    {
+      "command": "python3 -c \"<fresh walk of /root/hq vs manifest per compute_hq_manifest rules>\"",
+      "exit_code": 0,
+      "output_summary": "live_not_in_manifest [] ; manifest_not_live [] ; no STAGE4 files yet"
+    },
+    {
+      "command": "python3 -c \"<verify backup manifests SHA-256>\"",
+      "exit_code": 0,
+      "output_summary": "workstation-access-model 6/6 verified; codex-legacy-fixes 5/5 verified; prior_codex_symlinks recorded"
+    },
+    {
+      "command": "readlink /root/bin/agy",
+      "exit_code": 0,
+      "output_summary": "/root/hq/_shared/bin/hq-lane"
+    },
+    {
+      "command": "rg -n \"pytest\\.mark\\.skip|xfail|unittest\\.mock|MagicMock|monkeypatch|...\" <verify scripts, hooks, hq_tasks.py>",
+      "exit_code": 0,
+      "output_summary": "Only intentional anti-cheat test fixtures in verify_hq.py; no mocks or skips in production or verification paths"
+    }
+  ],
+  "critical_bugs": [],
+  "executive_summary": "Stage 4 verdict: PASS, with one condition. AC-10 passes only through the owner's ADR-0014 waiver. Its literal 'both Stage 3 auditors PASS' clause was not met: GPT-6.2 Astra returned FAIL on Cycle 11, and the owner accepted that through the proper escalation path. I recomputed both pinned hashes (manifest 3a8cf8e9...632f, receipt 39e13b48...c1ae) and both match. Every live file my sandbox could see matches its recorded hash and mode, and no files are unpinned or missing.\n\nAll 9 host probes passed. My own sandbox-safe run passed 43/43. program-a is still clean at 75cf450, program-b is clean, and the rollback tag points at HEAD with both backup sets SHA-256-verified. The code matches the spec's kernel lane design, guard order and Admin Seat behaviour. I found no mocks, skipped tests or weakened assertions. All four Astra fixes the builder claimed are present in the code.\n\nLimitation: my sandbox hides 5 external config files and one directory mode. An attempt to hash them outside the sandbox was correctly blocked by the guard. I read settings.json, config.toml and hooks.json directly, and they match the expected contract.\n\nLow-severity items that do not block sign-off:\n(1) hq-lane checks general-lane --add-dir only against protected paths, not against grants.\n(2) hq-lane and codex-legacy reset /root/.config/git to 0700 on every launch, although the spec says to set it only if the folder is absent. The original mode cannot be recovered.\n(3) Zsh completion caches (.zcompdump*) are not in the receipt manifest.\n(4) An unprompted bare 'pip install' outside a venv can write to system site-packages. The spec allows this.\n(5) The SPEC.md status line cites ADR-0013 but not ADR-0014. STAGE4_SIGNOFF.md should name ADR-0014 as the basis for the AC-10 waiver.\n\nI modified no files and invoked no other agent.",
+  "requirement_checks": [
+    {
+      "evidence": "Pinned receipt probe verify-lanes exit 0, 6/6 PASS: own-lane rw, sibling program/state/secrets hidden including mid-session creations, HQ/control/dotfiles EROFS, 5 caps dropped, PID ns, WSL .exe blocked with /mnt/c readable, workbench/general/--win-interop/cross-lane checks. Code review of hq-lane confirms unshare --mount --propagation private --pid --fork --mount-proc, setpriv bounding-set drop of sys_admin/sys_module/sys_ptrace/sys_rawio/mknod, staging under /run/hq-lane before the tmpfs overlay on _state/lanes plus mount --move, sibling tmpfs mask, kernel-authenticated --_inner-mount (pid==1, ppid==0, libc CLONE_NEWNS), and an authenticated ro-tmpfs lane marker. resolve_lane activates admin only when realpath equals /root/hq. /root/bin/agy resolves to /root/hq/_shared/bin/hq-lane.",
+      "requirement": "AC-1 Program and workbench kernel isolation (verify_lanes.py)",
+      "status": "PASS"
+    },
+    {
+      "evidence": "verify-lanes reports: 13 host dirs tmpfs-masked with 0 entries under hq-lane --codex; ordinary agy lane kernel-masks Codex auth.json/history.jsonl/sessions; nested codex (--lane-exec, sandbox, and real codex exec in program-a) shows 5 tmpfs masks, dropped caps and blocked umount on codex-cli 0.174.0. Code review: hq-lane lines 868-875 (mask_codex_vault for standalone agy), nested_agy_userns_exec and nested_codex_userns_exec (unshare --user --map-root-user --mount, then setpriv), Codex branch masks antigravity-cli, ~/.config/antigravity and .secrets. Admin-Seat Antigravity does not kernel-mask Codex credentials; it relies on the global pre_tool_guard HARD deny, which also runs in Admin. \u00a73.2 scopes kernel masks to non-admin lanes, and owner ADR-0014 accepts this.",
+      "requirement": "AC-2 Cross-vendor vault isolation",
+      "status": "PASS"
+    },
+    {
+      "evidence": "tui-approval-probe.log (manifest-pinned) shows a live Auto-mode prompt 'Outside-lane write ... hq-grant add program-a /var/tmp/...' with 1. Yes / 2. No, a one-time approval, and an already-open TUI mid-session grant write with prompted=False. verify_lanes asserts the post-grant write has 0 denied_actions. Code: hq-grant validates via mount_directory (canonical, no symlink component, st_dev/st_ino, rejects HARD/CONTROL//root/hq and shell-startup dirs incl. /root/.fzf), writes atomically under flock, and refuses to run from inside a lane. pre_tool_guard.live_lane_grants reads grants live per lane. reset_host_settings_and_build_lane_settings flocks .hq-settings.lock, keeps the safe UI keys, and forces enableTerminalSandbox true. Live settings.json (read via read_file) has 38 allow, 50 deny and 14 ask, identical to base-permissions.json.",
+      "requirement": "AC-3 Scoped writes and hq-grant",
+      "status": "PASS"
+    },
+    {
+      "evidence": "verify_lanes AC-3/AC-4 probe ran sandboxed unittest, a local pip install --target ./pkg_site, a local offline npm install, Downloads and .config/git reads, and an in-lane rm -rf dist with zero prompts. The TUI log shows git add/commit/unittest auto-approved, a brain artifact, and a sudo -V force_ask. AC-4/AC-7 probe: sensitive .config dirs are []. pre_tool_guard GLOBAL_VITAL_RE, is_git_push, rm_rf_outside_lane and WIN_INTEROP_RE return force_ask in interactive mode and deny in strict mode. My verify_hq.py --sandbox-safe run confirmed interactive and strict guard policy.",
+      "requirement": "AC-4 Zero-prompt auto smoothness and selective unmasking",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Receipt probe verify-admin-seat exit 0, 5/5 PASS: strict /root/hq activation, sanitized PATH, SessionStart injection with 82 governed files hashed, PreToolUse allowlist with force_ask and SPEC-pinned lease, Stop guard retry cap and DRIFT_ALERTS (isolated mount ns), and admin Codex ro seals. Code: admin_pre_tool_guard requires core.fsmonitor=false, core.hooksPath=/dev/null, --no-optional-locks on status/diff, ext-diff disable, and the real --no-textconv flag on diff/show/log. It refuses interpreters, shell operators, rg --pre and find -exec/-delete. Builder leases fail closed on unscoped segments. admin_session_start uses a 48 KB budget and len(kept). hq-lane passes admin_codex_ro unless --admin-codex-write, which runs a drift check. DRIFT_ALERTS.log has no unresolved entries.",
+      "requirement": "AC-5 Admin Seat governance (verify_admin_seat.py)",
+      "status": "PASS"
+    },
+    {
+      "evidence": "My own python3 /root/hq/_shared/bin/verify_hq.py --sandbox-safe run (exit 0, 43/43) passed 'Subproject inheritance modes (AC-6)': all (with plugins), custom --plugins-only p1 without symlink bypass, none clean room, workbench, and non-TTY exit 2. Host full suite in receipt: 75/75 including the Own-Git subproject check.",
+      "requirement": "AC-6 Subproject customization",
+      "status": "PASS"
+    },
+    {
+      "evidence": "verify-lanes AC-4/AC-7: a real live agy stdio JSON-RPC MCP server in program-a read its /root/.secrets/program-a token (sib_b=False, 0 denied_actions). sibling/codex views empty. agy --sandbox shows sec=[] and pids=2. The cleanliness gate verified 0700 modes on /root/.secrets{,/program-a,/program-b} and /run/hq-admin-build. Code: own-secret mount --move only for program-a/b agy lanes, empty ro tmpfs otherwise, and a HARD hook deny on /root/.secrets and /proc/*/environ. Interactive BypassSandbox runners fall under the \u00a72/ADR-0013 boundary.",
+      "requirement": "AC-7 Secrets and MCP",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Receipt probe test-codex-legacy exit 0, 'RESULT: 45 passed, 0 failed'. Covers the original seals, /run/WSL default block with --win-interop opt-in, the CAP_SYS_RAWIO/CAP_MKNOD drop, dotfile and .zcompdump ro seals, startup deps including /usr/local/bin/oh-my-posh and /root/.fzf, the /root/bin, cli-separation and .agents seals, and auth.json single-inode ro. Code: /root/bin/codex-legacy line 252 includes oh-my-posh, line 286 has the bounding-set drop, and lines 238-243 seal /root/hq, .gemini, hq-admin-build, .secrets and /run/WSL.",
+      "requirement": "AC-8 Legacy Codex hardening (test_codex_legacy.sh)",
+      "status": "PASS"
+    },
+    {
+      "evidence": "All 9 receipt probes exit 0 (all_passed=true): disk-check (576 GB / 27 GB free), verify-hq-setup full 75/75 and --sandbox-safe, verify_lanes 6/6, verify_admin_seat 5/5, test_codex_legacy 45/45, both run-verified-task.sh directions inside the workbench --dual-vendor-supervisor lane (verdict=PASS each, scratch cleaned), program-a in-lane pytest verify/ plus run_pov_benchmark --synthetic-smoke (POV BENCHMARK PASSED, rev=75cf450, fs_unchanged), and the repos cleanliness gate. I independently confirmed program-a at 75cf450 with empty status, program-b status empty, and workbench untracked items (orivia-audit, orivia-vault-staging) dated Dec 6-7, before the tag. CAPABILITY_LEDGER last_verified 2026-12-09T18:41Z (~10h, under the 96h ceiling) records agy 1.5.27 and codex-cli 0.174.0. The final /root/hq commit runs after this sign-off, as instructed.",
+      "requirement": "AC-9 End-to-end verification and zero regression",
+      "status": "PASS"
+    },
+    {
+      "evidence": "WORKSTATION_STATE.md, DECISIONS.md (ADR-0001..ADR-0014, incl. ADR-0009) and ITERATION_LOG.md are seeded and current. Stage 3 Cycle 11 reports are pinned in the receipt manifest: Gemini 4 Carbon High PASS 10/10. GPT-6.2 Astra XHigh returned FAIL. The literal 'BOTH PASS' clause is met only through owner waiver ADR-0014 (recorded in DECISIONS.md and DECISION_QUEUE.md after the circuit breaker escalated correctly). I checked Astra's findings in the code: 4 are fixed (oh-my-posh seal in both launchers, startup dirs in mount_directory, --no-textconv, 48 KB ADR budget plus one-row-per-AC gate and sign-off template). The 3 waived items carry little risk (an unrecoverable original dir mode; Admin and outer-agy credential masking still backed by the HARD hook deny and agy --sandbox masks). This Stage 4 Claude Opus 5.5 High audit is the sign-off. STAGE4_SIGNOFF.md is pending by design.",
+      "requirement": "AC-10 Multi-model independent audit and ledger seeding",
+      "status": "PASS"
+    },
+    {
+      "evidence": "I recomputed manifest_sha256=3a8cf8e93322e466c3c484a94acc9f39f312fb982b5c41dfad87f15c60f9632f and receipt_sha256=39e13b48e7fd6e2e9c05a150f9432e24cd20a0625158b9f4faf0a8d4ad13c1ae over canonical JSON. Both match the expected values. 151/156 entries matched by live hash and POSIX mode, plus /root/.config/git 0o700, with zero mismatches. Both pinned Stage 3 reports are inside the manifest. spec_sha256 matches the live SPEC.md. A fresh walk of /root/hq found zero unpinned or missing files. Five sandbox-masked external files and the /root/.codex_clean/skills dir mode were not visible to my shell. A read-only hashing attempt outside the sandbox was correctly denied by pre_tool_guard ('Protected control plane'). I read settings.json, config.toml and hooks.json via read_file; they match the expected contract.",
+      "requirement": "Receipt and manifest cryptographic integrity",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Tag pre-task-20261207-1925 (object c4953045) resolves to commit 93fde3e, which equals HEAD, so all milestone changes are uncommitted on top of the checkpoint. Both backup manifests are verified by SHA-256 (6/6 and 5/5). prior_codex_symlinks records restore commands for /root/.codex_clean/AGENTS.md and skills.",
+      "requirement": "Rollback safety",
+      "status": "PASS"
+    }
+  ],
+  "spec_ambiguities": [],
+  "verdict": "PASS"
+}

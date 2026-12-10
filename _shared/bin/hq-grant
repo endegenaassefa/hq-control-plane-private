@@ -1,0 +1,158 @@
+#!/usr/bin/python3 -I
+"""Manage lane-scoped persistent host folder write grants (/root/hq/_state/lanes/<lane>/grants.json)."""
+import argparse
+import datetime as dt
+import fcntl
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, '/root/hq/_shared/hooks')
+from pre_tool_guard import mount_directory
+
+LANES_ROOT = Path('/root/hq/_state/lanes')
+VALID_LANES = ('program-a', 'program-b', 'workbench', 'general')
+ACTIVE_MARKER = Path('/run/hq-lane/active')
+
+
+def grants_path(lane: str) -> Path:
+    return LANES_ROOT / lane / 'grants.json'
+
+
+def lock_path(lane: str) -> Path:
+    return LANES_ROOT / lane / '.grants.lock'
+
+
+def load_grants(lane: str) -> list[dict]:
+    p = grants_path(lane)
+    if not p.exists():
+        return []
+    if p.is_symlink() or not p.is_file():
+        raise ValueError(f'Invalid grants file: {p}')
+    data = json.loads(p.read_text(encoding='utf-8'))
+    items = data.get('grants', []) if isinstance(data, dict) else []
+    if not isinstance(items, list):
+        raise ValueError(f'Corrupt grants file: {p}')
+    return items
+
+
+def save_grants(lane: str, entries: list[dict]) -> None:
+    lane_dir = LANES_ROOT / lane
+    lane_dir.mkdir(parents=True, exist_ok=True)
+    os.chmod(lane_dir, 0o755)
+    tmp_dir = lane_dir / 'tmp'
+    tmp_dir.mkdir(mode=0o700, exist_ok=True)
+    p = grants_path(lane)
+    if p.is_symlink():
+        raise ValueError(f'Refusing to overwrite symlink grants file: {p}')
+    payload = json.dumps({'lane': lane, 'grants': entries}, indent=2) + '\n'
+    with tempfile.NamedTemporaryFile(mode='w', dir=lane_dir, prefix='.grants-', suffix='.tmp', delete=False, encoding='utf-8') as f:
+        f.write(payload)
+        tmp_name = f.name
+    os.chmod(tmp_name, 0o644)
+    os.replace(tmp_name, p)
+
+
+def validate_host_context() -> None:
+    if os.getuid() != 0:
+        raise ValueError('Run hq-grant from your host root WSL terminal')
+    if ACTIVE_MARKER.exists():
+        raise ValueError('Refusing to mutate grants from inside an isolated HQ lane; run hq-grant from your host terminal')
+
+
+def cmd_add(lane: str, raw_dir: str) -> int:
+    validate_host_context()
+    # Expand ~ only when explicitly provided; preserve canonical absolute rejection of symlinks/protected paths.
+    expanded = os.path.expanduser(raw_dir)
+    if not expanded.startswith('/'):
+        expanded = os.path.abspath(expanded)
+    info = mount_directory(expanded)
+    lane_dir = LANES_ROOT / lane
+    lane_dir.mkdir(parents=True, exist_ok=True)
+    with lock_path(lane).open('a') as lf:
+        fcntl.flock(lf, fcntl.LOCK_EX)
+        entries = load_grants(lane)
+        updated = [e for e in entries if e.get('path') != info['path']]
+        updated.append({
+            'path': info['path'],
+            'device': info['device'],
+            'inode': info['inode'],
+            'added_utc': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+        })
+        updated.sort(key=lambda e: e['path'])
+        save_grants(lane, updated)
+    print(f"Granted {lane}: {info['path']} (dev={info['device']}, ino={info['inode']})")
+    return 0
+
+
+def cmd_remove(lane: str, raw_dir: str) -> int:
+    validate_host_context()
+    expanded = os.path.expanduser(raw_dir)
+    if not expanded.startswith('/'):
+        expanded = os.path.abspath(expanded)
+    target = str(Path(expanded))
+    lane_dir = LANES_ROOT / lane
+    if not lane_dir.is_dir():
+        print(f'No grants for {lane}')
+        return 0
+    with lock_path(lane).open('a') as lf:
+        fcntl.flock(lf, fcntl.LOCK_EX)
+        entries = load_grants(lane)
+        kept = [e for e in entries if e.get('path') != target]
+        removed = len(entries) - len(kept)
+        save_grants(lane, kept)
+    print(f'Removed {removed} grant(s) for {lane}: {target}')
+    return 0
+
+
+def cmd_list(lane: str | None) -> int:
+    lanes = (lane,) if lane else VALID_LANES
+    for ln in lanes:
+        entries = load_grants(ln)
+        if not entries:
+            print(f'{ln}: (none)')
+            continue
+        print(f'{ln}:')
+        for e in entries:
+            path = e.get('path', '')
+            try:
+                cur = mount_directory(path)
+                status = 'VALID' if (cur['device'] == e.get('device') and cur['inode'] == e.get('inode')) else 'STALE_IDENTITY'
+            except (OSError, ValueError) as exc:
+                status = f'INVALID({exc})'
+            print(f'  - {path} [{status}]')
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog='hq-grant', description=__doc__)
+    sub = p.add_subparsers(dest='action', required=True)
+
+    p_add = sub.add_parser('add', help='Grant a canonical host folder to one lane')
+    p_add.add_argument('lane', choices=VALID_LANES)
+    p_add.add_argument('directory')
+
+    p_rm = sub.add_parser('remove', help='Revoke a folder grant from one lane')
+    p_rm.add_argument('lane', choices=VALID_LANES)
+    p_rm.add_argument('directory')
+
+    p_ls = sub.add_parser('list', help='List grants for one lane or all lanes')
+    p_ls.add_argument('lane', nargs='?', choices=VALID_LANES)
+
+    args = p.parse_args(argv)
+    if args.action == 'add':
+        return cmd_add(args.lane, args.directory)
+    if args.action == 'remove':
+        return cmd_remove(args.lane, args.directory)
+    return cmd_list(args.lane)
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError) as err:
+        print(f'hq-grant error: {err}', file=sys.stderr)
+        sys.exit(1)

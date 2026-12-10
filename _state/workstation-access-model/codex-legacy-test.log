@@ -1,0 +1,25 @@
+PASS  shell syntax
+PASS  --where uses override
+PASS  HQ is sealed (empty)
+PASS  HQ write blocked
+PASS  ~/.gemini sealed
+PASS  ~/.hq_env emptied
+PASS  ~/.codex is the old profile
+PASS  CODEX_HOME is the old profile
+PASS  cannot unmount the seal
+PASS  cannot remount seal writable
+PASS  host processes invisible
+PASS  HQ tools removed from PATH
+PASS  rest of computer writable
+PASS  start dir inside HQ moves to /root
+PASS  start dir elsewhere is kept
+PASS  real Codex starts in sealed session
+PASS  shared @openai/codex install protected ro
+PASS  Codex's own sandbox works and sees old profile, sealed HQ
+PASS  private /tmp/codex-daemon-0 isolated from host
+PASS  interactive codex-legacy starts without daemon socket collision
+PASS  host HQ unchanged
+PASS  host clean profile untouched
+PASS  host ~/.codex still -> clean
+PASS  no mounts leaked to host
+RESULT: 24 passed, 0 failed

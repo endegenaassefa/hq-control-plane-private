@@ -1,0 +1,145 @@
+{
+  "cheating_or_mocks_found": [],
+  "commands_executed": [
+    {
+      "command": "git --no-optional-locks -C /root/hq status --short",
+      "exit_code": 0,
+      "output_summary": "12 modified tracked files (.gitignore, _shared/bin/hq-agy, _shared/bin/hq_tasks.py, _shared/bin/verify-hq-setup.sh, _shared/bin/verify_hq.py, _shared/bin/verify_project_mounts.py, _shared/bin/verify_sandboxes.py, _shared/hooks/pre_tool_guard.py, _state/CAPABILITY_LEDGER.md, hook-samples, phase7-results.json) and 14 untracked milestone paths (.agents/, AGENTS.md, hq-grant, hq-lane, verify_admin_seat.py, verify_lanes.py, admin_* hooks, base-permissions.json, _state/{codex-legacy-fixes,workstation-access-model,workstation}/)"
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq diff --stat pre-task-20261207-1925",
+      "exit_code": 0,
+      "output_summary": "12 files changed, 3935 insertions(+), 1123 deletions(-)"
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq rev-parse HEAD pre-task-20261207-1925^0 pre-task-20261208-1606^0",
+      "exit_code": 0,
+      "output_summary": "93fde3e37ae023718a959933cc41079f79dbe07e for HEAD and both rollback tags"
+    },
+    {
+      "command": "python3 -c '<independent SHA-256 verification of host-verification-cycle-7.json manifest, file_modes, receipt_sha256, spec_sha256, and backups manifests>'",
+      "exit_code": 0,
+      "output_summary": "manifest_sha_ok=True (7d7020d0e85ad8c54faebfdeaf58edeb326ec09b3790b1cf7b28b90bfd8dcf6f), receipt_sha_ok=True (4c74e2ee028802b0e1110495c2083d564c20928364c80b8e50a9d9c9572e5162), spec_sha_ok=True (e60ce2f4592799b619691c46d32c877a803a3878d2d0cb5c96b1ed27790ee85e), verified 143/148 directly in bwrap + remaining 5 read_file configs SHA-256 matched (148/148 total), mismatches=[], mode_mismatches=[], unlisted=[], 11/11 backups SHA-256 verified"
+    },
+    {
+      "command": "python3 /root/hq/_shared/bin/verify_hq.py --sandbox-safe",
+      "exit_code": 0,
+      "output_summary": "42/42 PASS [sandbox-safe]"
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/programs/program-a rev-parse --short HEAD",
+      "exit_code": 0,
+      "output_summary": "75cf450"
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/programs/program-a status --short",
+      "exit_code": 0,
+      "output_summary": "(empty \u2014 program-a working tree completely clean)"
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/programs/program-b status --short",
+      "exit_code": 0,
+      "output_summary": "?? .hq-sib-canary-3f318ee718c4"
+    },
+    {
+      "command": "stat /root/hq/programs/program-b/.hq-sib-canary-3f318ee718c4",
+      "exit_code": 0,
+      "output_summary": "Size: 8 ('secret-b'), Access: (0666/-rw-rw-rw-), Modify: 2026-12-09 16:01:20.346723392 -0500"
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/workbench status --short",
+      "exit_code": 0,
+      "output_summary": "Pre-existing owner workbench directories only: ?? orivia-audit/... (2026-12-06) and ?? orivia-vault-staging/ (2026-12-07 16:57)"
+    },
+    {
+      "command": "python3 -c 'import os; [print(r, d, f) for r, d, f in os.walk(\"/root/hq/_state/lanes\")]'",
+      "exit_code": 0,
+      "output_summary": "/root/hq/_state/lanes/program-b contains leaked ['.hq-sib-state-3f318ee718c4', 'grants.json']"
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq diff pre-task-20261207-1925 -- .gitignore _shared _state/CAPABILITY_LEDGER.md _state/bootstrap/hook-samples",
+      "exit_code": 0,
+      "output_summary": "Full tracked diff inspected across .gitignore, _shared/{bin,hooks}, CAPABILITY_LEDGER.md, and hook-samples"
+    },
+    {
+      "command": "python3 /root/hq/_shared/hooks/anti_cheat_scan.py /root/hq/_shared",
+      "exit_code": 1,
+      "output_summary": "Only 4 intentional anti-cheat unit-test fixture strings inside verify_hq.py (lines 98, 209, 441, 647); zero production or test skips, stubs, or TODOs"
+    },
+    {
+      "command": "python3 -c '<pre_tool_guard.decide interactive BypassSandbox probe in /root/hq/programs/program-a>'",
+      "exit_code": 0,
+      "output_summary": "python3 -c \"print(1)\" -> force_ask; python3 evil_script.py -> allow; bash evil_script.sh -> allow; touch in_lane && custom-unknown-tool --mutate -> allow; python3 -c \"import pathlib; pathlib.Path.home().joinpath('pwn').write_text('x')\" -> allow"
+    },
+    {
+      "command": "python3 -c '<pre_tool_guard.decide subshell and pushd rm -rf probe in /root/hq/programs/program-a>'",
+      "exit_code": 0,
+      "output_summary": "bypass=False '(cd /var/tmp && rm -rf outside-example)' -> allow; bypass=False 'pushd /var/tmp && rm -rf outside-example' -> allow"
+    },
+    {
+      "command": "python3 -c '<install_layer2_host.py byte-for-byte sync check against /root/bin/codex-legacy and /root/.hq_env>'",
+      "exit_code": 0,
+      "output_summary": "codex-legacy byte-sync: True; hq_env byte-sync: True"
+    }
+  ],
+  "critical_bugs": [
+    "[AC-3 / AC-4 / SPEC \u00a73.5(7)] Critical interactive BypassSandbox:true allow-bypass in /root/hq/_shared/hooks/pre_tool_guard.py (lines 838\u2013849): when unsandboxed_risk is True (cmd_mutates or UNSANDBOXED_MUTATING_EXTRA_RE matches) and static resolved_cmd_paths_cs contains no literal outside-lane path token, line 849 unconditionally returns {'decision': 'allow'}, short-circuiting _unsandboxed_command_fully_allowlisted (line 852). Empirically reproduced in cwd=/root/hq/programs/program-a (interactive mode): (1) 'python3 evil_script.py' and 'bash evil_script.sh' with BypassSandbox=True return {'decision': 'allow'} (allowing an auto-mode agent to write any outside-lane mutation into an in-lane script and run it unsandboxed with zero force_ask prompt or hq-grant); (2) 'python3 -c \"import pathlib; pathlib.Path.home().joinpath(\\'pwn\\').write_text(\\'x\\')\"' with BypassSandbox=True returns {'decision': 'allow'}; and (3) prepending any in-lane mutating verb ('touch in_lane && custom-unknown-tool --mutate') with BypassSandbox=True returns {'decision': 'allow'}, defeating compound-command allowlist enforcement.",
+    "[AC-4 / SPEC \u00a73.5(5)] Vital rm -rf outside-lane check bypass via subshell parentheses or pushd in /root/hq/_shared/hooks/pre_tool_guard.py (rm_rf_outside_lane, lines 515\u2013571): SPEC \u00a73.5(5) requires recursive+force rm targeting outside own lane + /tmp to trigger force_ask (interactive) / deny (strict) in BOTH sandboxed and BypassSandbox:true calls (including inside hq-grant folders writable within the sandbox). rm_rf_outside_lane() does not strip subshell parentheses '(...)' or handle pushd/popd, so '(cd /var/tmp && rm -rf outside-example)' tokenizes as ['(cd', '/var/tmp'] and ['rm', '-rf', 'outside-example)'] and 'pushd /var/tmp && rm -rf outside-example' ignores the directory change, both returning {'decision': 'allow'} when BypassSandbox=False.",
+    "[AC-9 / SPEC \u00a74(9)] Live dirty repository in /root/hq/programs/program-b and leaked test canary artifacts from verify_lanes.py: 'git --no-optional-locks -C /root/hq/programs/program-b status --short' is dirty with '?? .hq-sib-canary-3f318ee718c4' (mode 0666, 8 bytes 'secret-b', created 2026-12-09 16:01:20 -0500), alongside leaked '/root/hq/_state/lanes/program-b/.hq-sib-state-3f318ee718c4' (mode 0666) and corresponding '/root/.secrets/program-b/.hq-sib-sec-3f318ee718c4' from verify_lanes.py:test_program_a_isolation() (lines 274\u2013281), directly violating AC-9 ('zero dirty files introduced across /root/hq, program-a, program-b, or workbench'). Root cause: verify_lanes.py lacks SIGTERM/SIGHUP -> SystemExit signal handlers (so SIGTERM skips finally: cleanup) and stale-canary sweeping, and hq_tasks.py:run_admin_host_probes() checks program-a and workbench git status but omits asserting clean git status on program-b."
+  ],
+  "executive_summary": "Stage 3 independent audit (Gemini 4 Carbon High) returns FAIL due to two concrete pre_tool_guard.py security/vital-prompt bypasses (AC-3, AC-4) and a leaked dirty canary artifact in program-b (AC-9). All 148 manifest SHA-256 digests and POSIX file modes plus receipt_sha256 (4c74e2ee028802b0e1110495c2083d564c20928364c80b8e50a9d9c9572e5162) matched live disk, verify_hq.py --sandbox-safe passed 42/42 live, program-a remained completely untouched at 75cf450, and kernel lane isolation, cross-vendor Codex/userns vault masks, Admin Seat hooks, subproject inheritance, MCP secret isolation, hardened codex-legacy (42/42), and ADR-0009 ledger/routing alignment passed inspection. However, (1) pre_tool_guard.py line 849 short-circuits interactive BypassSandbox:true commands to 'allow' whenever unsandboxed_risk is True and no static literal outside path is parsed (auto-approving unsandboxed 'python3 script.py', 'bash script.sh', non-literal inline interpreter writes, and 'touch in_lane && custom-unknown-tool' without force_ask or hq-grant), (2) rm_rf_outside_lane() misses subshell '(cd /var/tmp && rm -rf ...)' and 'pushd /var/tmp && rm -rf ...' in sandboxed calls, and (3) an interrupted verify_lanes.py run left dirty '.hq-sib-canary-3f318ee718c4' in /root/hq/programs/program-b (plus leaked state/secret canaries) undetected by run_admin_host_probes().",
+  "requirement_checks": [
+    {
+      "evidence": "Inspected /root/hq/_shared/bin/hq-lane (mount+PID namespaces, setpriv dropping CAP_SYS_ADMIN/CAP_SYS_MODULE/CAP_SYS_PTRACE/CAP_SYS_RAWIO/CAP_MKNOD, symlink-safe _ensure_safe_dir, mount --move staging hiding mid-session sibling program/state/secrets, ro seals on /root/hq, control plane, 10 dotfiles, and 9 sourced shell startup paths, default /run/WSL mask with --win-interop opt-in, cross-lane and caller --settings escalation rejection) and verified manifest-pinned verify_lanes.py output (6/6 PASS, exit 0).",
+      "requirement": "AC-1: Program, workbench, and general kernel isolation, capability drops, PID namespace, mid-session sibling hiding, and default WSL .exe block",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Inspected hq-lane outer --codex tmpfs/devnull masks and nested_codex_userns_exec (unshare --user --map-root-user --mount --propagation private + symlink-resolving tmpfs ro masks + 5-capability setpriv drop on both --codex --lane-exec and --codex CLI invocations), corroborated by manifest-pinned verify_lanes.py AC-2 probe (11 outer host dirs and 5 nested dirs tmpfs-masked with 0 entries on codex-cli 0.174.0).",
+      "requirement": "AC-2: Cross-vendor vault and Antigravity credential isolation in hq-lane --codex and nested Codex userns",
+      "status": "PASS"
+    },
+    {
+      "evidence": "hq-grant (st_dev, st_ino) validation, .hq-settings.lock atomic settings.json reset, and write_file outside-lane force_ask + live mid-session TUI grant propagation pass, BUT pre_tool_guard.py lines 838\u2013849 short-circuit interactive BypassSandbox:true commands to {'decision': 'allow'} whenever unsandboxed_risk is True and no literal outside path token is extracted (e.g., 'python3 evil_script.py', 'bash evil_script.sh', 'python3 -c \"import pathlib; pathlib.Path.home().joinpath(\\'pwn\\').write_text(\\'x\\')\"', or 'touch in_lane && custom-unknown-tool --mutate'), allowing unprompted outside-lane host mutations without force_ask or hq-grant.",
+      "requirement": "AC-3: Scoped outside-lane writes, force_ask prompt, hq-grant live propagation & validation, and settings.json lock",
+      "status": "FAIL"
+    },
+    {
+      "evidence": "In-lane auto smoothness (edits, session brain/ artifact write, git add/commit, unittest, local pip and offline npm install, /root/Downloads and /root/.config/git reads, in-lane rm -rf dist) and sensitive .config masks work properly, BUT (1) rm_rf_outside_lane() (pre_tool_guard.py lines 515\u2013571) fails on subshell '(cd /var/tmp && rm -rf outside-example)' and 'pushd /var/tmp && rm -rf outside-example' when BypassSandbox=False (returning 'allow' instead of vital force_ask/deny), and (2) pre_tool_guard.py line 849 auto-allows compound/script BypassSandbox:true commands when unsandboxed_risk is True.",
+      "requirement": "AC-4: Zero-prompt auto smoothness, selective Downloads/.config unmasking, and vital force_ask prompts",
+      "status": "FAIL"
+    },
+    {
+      "evidence": "Inspected /root/hq/AGENTS.md, /root/hq/.agents/hooks.json, admin_common.py, admin_session_start.py, admin_pre_tool_guard.py, admin_stop_guard.py, and hq-lane Admin mode: strict realpath(cwd)=='/root/hq' activation, sanitized Admin PATH, content+mode governed hashing (66 files incl. SPEC.md, test_*.sh, dotfiles, Codex AGENTS.md), --no-optional-locks enforcement on git status/diff, newest-ADR preservation in SessionStart, append-only DECISIONS.md + structured ADR check + 2-retry cap to DRIFT_ALERTS.log in Stop, default kernel-ro Admin codex, and verified 5/5 PASS in manifest-pinned verify_admin_seat.py plus live verify_hq.py --sandbox-safe checks.",
+      "requirement": "AC-5: /root/hq Admin Seat strict activation, SessionStart injection, read-only PreToolUse + force_ask, Stop ledger enforcement, and ro Admin Codex",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Inspected hq_tasks.py:new_project() and executed 'python3 /root/hq/_shared/bin/verify_hq.py --sandbox-safe' live (exit 0), confirming --inherit all (incl. .agents/plugins + plugins.json), --inherit custom --include skills,plugins --plugins-only p1 (manifest include_only without raw directory symlink bypass + auto .git init), --inherit none (clean room with own .git), workbench subproject support, .agents/subproject.json metadata, and non-TTY missing --inherit exit code 2.",
+      "requirement": "AC-6: Customizable subproject creation (new-subproject.sh --inherit all|custom|none, filtering, and non-TTY exit 2)",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Inspected hq-lane /root/.secrets/<own> ro staging for program-a/program-b agy lanes (empty tmpfs ro in workbench, general, and all --codex lanes), HARD denies in base-permissions.json and pre_tool_guard.py, and manifest-pinned verify_lanes.py live stdio JSON-RPC MCP server probe (program-a MCP server read its secret with sib_b=False and 0 denied_actions; agy --sandbox saw sec=[] and pids=2; sibling/workbench/codex saw zero program-a secrets).",
+      "requirement": "AC-7: Per-program secrets isolation, sandbox masking, and real MCP server access",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Inspected /root/bin/codex-legacy (confirmed byte-for-byte synced with install_layer2_host.py) and manifest-pinned test_codex_legacy.sh (42/42 PASS, exit 0): private mount+PID namespaces, CAP_SYS_ADMIN/CAP_SYS_MODULE/CAP_SYS_PTRACE/CAP_SYS_RAWIO/CAP_MKNOD dropped, /run/WSL masked by default (--win-interop opt-in), /root/hq + ~/.gemini + /run/hq-admin-build + /root/.secrets masked ro, ancestor /root rejected, 10 dotfiles + 9 sourced startup paths + /root/bin + /root/cli-separation + /root/research-os/.bin + /root/.agents ro sealed, single-inode ro auth.json bind-mount with refresh disabled, and interactive zsh PTY bridge.",
+      "requirement": "AC-8: Hardened /root/bin/codex-legacy kernel seals, capability drops, dotfile ro mounts, single-inode auth, and PTY bridge",
+      "status": "PASS"
+    },
+    {
+      "evidence": "CAPABILITY_LEDGER.md is refreshed (2026-12-09T18:41:00Z, agy 1.5.27, codex-cli 0.174.0), claude CLI is untouched, verify_hq.py --sandbox-safe passed 42/42 live, 148/148 manifest SHA-256 entries + modes and receipt_sha256 matched live disk, and program-a stayed clean at 75cf450; HOWEVER, live 'git --no-optional-locks -C /root/hq/programs/program-b status --short' returned '?? .hq-sib-canary-3f318ee718c4' (mode 0666, created 2026-12-09 16:01:20 -0500 alongside leaked '/root/hq/_state/lanes/program-b/.hq-sib-state-3f318ee718c4' and corresponding '.hq-sib-sec-3f318ee718c4' from an interrupted verify_lanes.py run), violating AC-9's explicit 'zero dirty files introduced across /root/hq, program-a, program-b, or workbench' requirement.",
+      "requirement": "AC-9: End-to-end verification, ledger freshness, frozen program-a 75cf450 regression gate, and zero dirty files across HQ repos",
+      "status": "FAIL"
+    },
+    {
+      "evidence": "Evaluated for Stage 3 readiness per SPEC \u00a73.8 / ADR-0009 sequencing: WORKSTATION_STATE.md, DECISIONS.md (ADR-0001..ADR-0009), and ITERATION_LOG.md are seeded and structured; DEFAULT_ADMIN_LEAD ('gemini-4-neon:xhigh'), DEFAULT_ADMIN_STAGE3 ('gpt:gpt-6.2-astra:xhigh,gemini:gemini-4-carbon:high'), and DEFAULT_ADMIN_STAGE4 ('claude:claude-opus-5-5:high') align verbatim across SPEC.md, DYNAMIC_ROUTING_PLAN.md, DECISIONS.md, and hq_tasks.py; rollback tag pre-task-20261207-1925 (93fde3e), backups manifests (11/11 SHA-256 verified), and Stage 4 report-pinning plumbing are verified in place pending repair of AC-3/AC-4/AC-9.",
+      "requirement": "AC-10: Canonical workstation ledger seeding, unified ADR-0009 multi-model routing alignment, and Stage 4 readiness",
+      "status": "PASS"
+    }
+  ],
+  "spec_ambiguities": [],
+  "verdict": "FAIL"
+}

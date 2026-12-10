@@ -1,0 +1,1251 @@
+#!/usr/bin/python3 -I
+"""HQ Kernel-Isolated Lane Launcher for Antigravity (agy) and Codex (codex).
+
+Entry points:
+  - /root/bin/agy -> /root/hq/_shared/bin/hq-lane
+  - /root/hq/_shared/bin/hq-lane --codex [args...]
+  - /root/hq/_shared/bin/hq-lane [--lane-exec <cmd> [args...]]
+"""
+import ctypes
+import fcntl
+import glob
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import socket
+import stat
+import subprocess as sp
+import sys
+import tempfile
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, '/root/hq/_shared/hooks')
+
+HQ = Path('/root/hq')
+SHARED = HQ / '_shared'
+BASE_PERMS_PATH = SHARED / 'templates/base-permissions.json'
+LANES_ROOT = HQ / '_state/lanes'
+SETTINGS_PATH = Path('/root/.gemini/antigravity-cli/settings.json')
+SETTINGS_LOCK = Path('/root/.gemini/antigravity-cli/.hq-settings.lock')
+ACTIVE_MARKER = Path('/run/hq-lane/active')
+LEASE_PATH = Path('/run/hq-admin-build/lease.json')
+REAL_AGY = '/root/research-os/.bin/agy'
+REAL_CODEX = '/root/bin/codex'
+SETPRIV = '/usr/bin/setpriv'
+UNSHARE = '/usr/bin/unshare'
+MOUNT = '/bin/mount'
+
+LANE_ROOTS = {
+    'program-a': '/root/hq/programs/program-a',
+    'program-b': '/root/hq/programs/program-b',
+    'workbench': '/root/hq/workbench',
+    'admin': '/root/hq',
+}
+
+SAFE_SETTINGS_UI_KEYS = ('$schema', 'colorScheme', 'model', 'notifications', 'trustedWorkspaces')
+
+ALWAYS_MASK_DIRS_OR_FILES = [
+    '/mnt/g',
+    '/root/legacy_quarantine',
+    '/root/.aws',
+    '/root/.gnupg',
+    '/run/hq-admin-build',
+    '/mnt/c/Users/endeg/AppData/Local/Google/Chrome',
+    '/mnt/c/Users/endeg/AppData/Local/Chromium',
+    '/mnt/c/Users/endeg/AppData/Local/Microsoft/Edge',
+    '/mnt/c/Users/endeg/AppData/Roaming/Mozilla',
+    '/root/.config/mozilla',
+    '/root/.config/google-chrome',
+    '/root/.config/google-chrome-for-testing',
+    '/root/.config/chromium',
+    '/root/.mozilla',
+]
+
+ALWAYS_MASK_GLOBS = [
+    '/mnt/c/Users/*/AppData/Local/Google/Chrome*',
+    '/mnt/c/Users/*/AppData/Local/Chromium*',
+    '/mnt/c/Users/*/AppData/Local/Microsoft/Edge*',
+    '/mnt/c/Users/*/AppData/Roaming/Mozilla',
+    '/mnt/c/Users/*/AppData/Local/Mozilla',
+    '/root/.config/google-chrome*',
+    '/root/.config/microsoft-edge*',
+    '/home/*/.config/google-chrome*',
+    '/home/*/.config/chromium',
+    '/home/*/.config/microsoft-edge*',
+    '/home/*/.config/mozilla',
+    '/home/*/.mozilla',
+]
+
+GIT_CREDS_PATHS = ['/root/.ssh', '/root/.config/gh']
+
+DOTFILE_RO_FILES = [
+    '/root/.bashrc',
+    '/root/.bash_profile',
+    '/root/.bash_login',
+    '/root/.profile',
+    '/root/.zshenv',
+    '/root/.zshrc',
+    '/root/.zprofile',
+    '/root/.zlogin',
+    '/root/.zlogout',
+    '/root/.gitconfig',
+    '/root/.bash_aliases',
+    '/root/.dircolors',
+]
+
+SHELL_STARTUP_RO_PATHS = [
+    '/root/.oh-my-zsh',
+    '/root/.poshthemes',
+    '/usr/local/bin/oh-my-posh',
+    '/root/.fzf',
+    '/root/.fzf.zsh',
+    '/root/.fzf.bash',
+    '/root/.nvm',
+    '/root/.bun',
+    '/root/.local/bin',
+    '/root/.local/share/zsh',
+    '/root/.sentry',
+]
+
+ADMIN_PATH = '/root/bin:/usr/bin:/bin:/root/research-os/.bin:/root/hq/_shared/bin'
+
+
+def die(msg: str, code: int = 2) -> None:
+    print(f'hq-lane: {msg}', file=sys.stderr)
+    sys.exit(code)
+
+
+def classify_path(raw: str) -> str:
+    real = os.path.realpath(raw)
+    if real == '/root/hq':
+        return 'admin'
+    for lane in ('program-a', 'program-b', 'workbench'):
+        root = LANE_ROOTS[lane]
+        lane_tmp = f'/root/hq/_state/lanes/{lane}/tmp'
+        if real == root or real.startswith(root + '/') or real == lane_tmp or real.startswith(lane_tmp + '/'):
+            return lane
+    return 'general'
+
+
+def extract_target_paths(args: list[str]) -> tuple[str | None, list[str]]:
+    cd_path: str | None = None
+    add_dirs: list[str] = []
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a == '--':
+            break
+        if a in ('-C', '--cd') and i + 1 < len(args):
+            cd_path = args[i + 1]
+            i += 2
+            continue
+        if a.startswith('--cd='):
+            cd_path = a.split('=', 1)[1]
+            i += 1
+            continue
+        if a.startswith('-C') and len(a) > 2:
+            cd_path = a[2:]
+            i += 1
+            continue
+        if a == '--add-dir' and i + 1 < len(args):
+            add_dirs.append(args[i + 1])
+            i += 2
+            continue
+        if a.startswith('--add-dir='):
+            add_dirs.append(a.split('=', 1)[1])
+            i += 1
+            continue
+        i += 1
+    return cd_path, add_dirs
+
+
+def strip_settings_arg(args: list[str]) -> tuple[list[str], dict | None]:
+    out: list[str] = []
+    caller_settings: dict | None = None
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a == '--':
+            out.extend(args[i:])
+            break
+        if a == '--settings' and i + 1 < len(args):
+            raw = args[i + 1]
+            caller_settings = json.loads(Path(raw).read_text()) if Path(raw).is_file() else json.loads(raw)
+            i += 2
+            continue
+        if a.startswith('--settings='):
+            raw = a.split('=', 1)[1]
+            caller_settings = json.loads(Path(raw).read_text()) if Path(raw).is_file() else json.loads(raw)
+            i += 1
+            continue
+        out.append(a)
+        i += 1
+    return out, caller_settings
+
+
+def resolve_lane(cwd: str, args: list[str]) -> tuple[str, str]:
+    cd_path, add_dirs = extract_target_paths(args)
+    primary = os.path.realpath(os.path.join(cwd, cd_path)) if cd_path else os.path.realpath(cwd)
+    primary_lane = classify_path(primary)
+    add_lanes = {classify_path(os.path.realpath(os.path.join(cwd, d))) for d in add_dirs}
+
+    all_lanes = {primary_lane} | add_lanes
+    if 'program-a' in all_lanes and 'program-b' in all_lanes:
+        die('cross-lane combination rejected: program-a and program-b cannot be combined')
+
+    if primary_lane == 'admin':
+        if add_lanes & {'program-a', 'program-b', 'workbench'}:
+            die('cross-lane combination rejected: admin seat cannot combine with program/workbench lanes')
+        return 'admin', primary
+
+    if 'admin' in add_lanes:
+        # Admin only activates when primary target is strictly /root/hq.
+        if primary_lane in ('program-a', 'program-b', 'workbench'):
+            die(f'cross-lane combination rejected: {primary_lane} cannot add-dir /root/hq admin root')
+        # General cwd (e.g. /tmp/hq-audit-*) inspecting /root/hq stays general with /root/hq kernel-ro.
+        return 'general', primary
+
+    if primary_lane == 'general':
+        hq_add = add_lanes - {'general'}
+        if len(hq_add) > 1:
+            die(f'cross-lane combination rejected: multiple HQ lanes in --add-dir: {sorted(hq_add)}')
+        if len(hq_add) == 1 and not (primary == '/root/hq' or primary.startswith('/root/hq/')):
+            target_lane = next(iter(hq_add))
+            return target_lane, primary
+
+    if primary_lane in ('program-a', 'program-b'):
+        other = 'program-b' if primary_lane == 'program-a' else 'program-a'
+        if other in add_lanes or 'workbench' in add_lanes:
+            die(f'cross-lane combination rejected: {primary_lane} cannot combine with {sorted(add_lanes)}')
+
+    if primary_lane == 'workbench' and (add_lanes & {'program-a', 'program-b'}):
+        die(f'cross-lane combination rejected: workbench cannot combine with {sorted(add_lanes)}')
+
+    return primary_lane, primary
+
+
+def read_active_lane() -> dict[str, str] | None:
+    """Trust /run/hq-lane/active ONLY if /run/hq-lane is a ro tmpfs mount, marker is root-owned regular file, and 5 caps are dropped."""
+    if not ACTIVE_MARKER.is_file() or ACTIVE_MARKER.is_symlink():
+        return None
+    try:
+        st = os.lstat(ACTIVE_MARKER)
+        if st.st_uid != 0 or not stat.S_ISREG(st.st_mode):
+            return None
+        mounted_ro = False
+        for line in Path('/proc/self/mountinfo').read_text(encoding='utf-8').splitlines():
+            left, _, right = line.partition(' - ')
+            lparts = left.split()
+            rparts = right.split()
+            if len(lparts) >= 6 and rparts and lparts[4] == '/run/hq-lane':
+                opts = lparts[5].split(',')
+                if rparts[0] == 'tmpfs' and 'ro' in opts:
+                    mounted_ro = True
+                    break
+        if not mounted_ro:
+            return None
+        cap_bnd = None
+        for line in Path('/proc/self/status').read_text(encoding='utf-8').splitlines():
+            if line.startswith('CapBnd:'):
+                cap_bnd = int(line.split()[1], 16)
+                break
+        dropped_mask = (1 << 21) | (1 << 16) | (1 << 19) | (1 << 17) | (1 << 27)
+        if cap_bnd is None or (cap_bnd & dropped_mask) != 0:
+            return None
+        info: dict[str, str] = {}
+        for line in ACTIVE_MARKER.read_text(encoding='utf-8').splitlines():
+            if '=' in line:
+                k, v = line.split('=', 1)
+                info[k.strip()] = v.strip()
+        return info if 'lane' in info else None
+    except OSError:
+        return None
+
+
+def has_active_admin_lease() -> bool:
+    if not LEASE_PATH.is_file() or LEASE_PATH.is_symlink():
+        return False
+    try:
+        st = LEASE_PATH.stat()
+        if st.st_uid != 0 or stat.S_IMODE(st.st_mode) != 0o600:
+            return False
+        data = json.loads(LEASE_PATH.read_text(encoding='utf-8'))
+        import time
+        return float(data.get('expires_at', 0)) > time.time()
+    except Exception:
+        return False
+
+
+def load_validated_grants(lane: str) -> list[str]:
+    from pre_tool_guard import mount_directory
+    gp = LANES_ROOT / lane / 'grants.json'
+    if not gp.is_file() or gp.is_symlink():
+        return []
+    try:
+        data = json.loads(gp.read_text(encoding='utf-8'))
+    except Exception:
+        return []
+    out: list[str] = []
+    for item in data.get('grants', []) if isinstance(data, dict) else []:
+        raw = item.get('path')
+        if not isinstance(raw, str):
+            continue
+        try:
+            cur = mount_directory(raw)
+        except (OSError, ValueError):
+            continue
+        if cur['device'] == item.get('device') and cur['inode'] == item.get('inode'):
+            out.append(cur['path'])
+    return out
+
+
+def _declared_mcp_servers(primary_dir: str) -> set[str]:
+    servers: set[str] = set()
+    candidates = [
+        Path('/root/.gemini/config/mcp_config.json'),
+        Path(primary_dir) / '.agents/mcp_config.json',
+    ]
+    p = Path(primary_dir)
+    for parent in p.parents:
+        if parent in (Path('/root/hq/programs/program-a'), Path('/root/hq/programs/program-b'), Path('/root/hq/workbench')):
+            candidates.append(parent / '.agents/mcp_config.json')
+            break
+    for cfg in candidates:
+        if cfg.is_file() and not cfg.is_symlink():
+            try:
+                data = json.loads(cfg.read_text(encoding='utf-8'))
+                if isinstance(data.get('mcpServers'), dict):
+                    servers.update(str(k) for k in data['mcpServers'].keys())
+            except Exception:
+                pass
+    return servers
+
+
+def _validate_caller_allow_rule(rule: str, lane: str, primary_dir: str, validated_grants: list[str], legacy_grants: list[str]) -> bool:
+    from pre_tool_guard import GEMINI_WRITABLE_SUBS, protected, within, within_exact
+    if not isinstance(rule, str) or '(' not in rule or not rule.endswith(')'):
+        return False
+    kind, inner = rule.split('(', 1)
+    arg = inner[:-1].strip()
+    if not arg:
+        return False
+    sibling = None
+    if lane == 'program-a':
+        sibling = '/root/hq/programs/program-b'
+    elif lane == 'program-b':
+        sibling = '/root/hq/programs/program-a'
+
+    if kind == 'write_file':
+        real = os.path.realpath(arg)
+        if protected(real) or (sibling and within(real, (sibling,))):
+            return False
+        allowed_roots = [
+            *validated_grants,
+            *legacy_grants,
+            '/tmp',
+            '/root/.cache/ai-shared',
+            *GEMINI_WRITABLE_SUBS,
+        ]
+        if lane in ('program-a', 'program-b', 'workbench'):
+            allowed_roots.extend([LANE_ROOTS[lane], f'/root/hq/_state/lanes/{lane}/tmp'])
+        elif lane == 'general':
+            allowed_roots.append('/root/hq/_state/lanes/general/tmp')
+        return within_exact(real, tuple(allowed_roots))
+
+    if kind == 'read_file':
+        real = os.path.realpath(arg)
+        if protected(real) or (sibling and within(real, (sibling,))):
+            return False
+        return True
+
+    if kind == 'mcp':
+        if '*' in arg:
+            return False
+        server = arg.split('/', 1)[0]
+        return server in _declared_mcp_servers(primary_dir)
+
+    return False
+
+
+def reset_host_settings_and_build_lane_settings(lane: str, primary_dir: str, caller_settings: dict | None) -> str:
+    from pre_tool_guard import PROJECTS, approved_folders, project_root, protected, within_exact
+    base_perms = json.loads(BASE_PERMS_PATH.read_text(encoding='utf-8'))
+
+    # Reset global settings.json cleanly under flock when on host; check active admin lease INSIDE the lock to eliminate TOCTOU races.
+    if not ACTIVE_MARKER.exists() and os.getuid() == 0:
+        SETTINGS_LOCK.parent.mkdir(parents=True, exist_ok=True)
+        with SETTINGS_LOCK.open('a') as lf:
+            fcntl.flock(lf, fcntl.LOCK_EX)
+            if not has_active_admin_lease():
+                existing = {}
+                if SETTINGS_PATH.is_file() and not SETTINGS_PATH.is_symlink():
+                    try:
+                        existing = json.loads(SETTINGS_PATH.read_text(encoding='utf-8'))
+                    except Exception:
+                        existing = {}
+                clean = {k: existing[k] for k in SAFE_SETTINGS_UI_KEYS if k in existing}
+                clean.setdefault('$schema', 'https://antigravity.google/schemas/v1/settings.json')
+                clean['allowNonWorkspaceAccess'] = True
+                clean['enableTerminalSandbox'] = True
+                clean['permissions'] = base_perms
+                with tempfile.NamedTemporaryFile(
+                    mode='w', dir=SETTINGS_PATH.parent, prefix='.settings-', suffix='.tmp', delete=False, encoding='utf-8'
+                ) as tf:
+                    json.dump(clean, tf, indent=2)
+                    tf.write('\n')
+                    tmp_name = tf.name
+                os.chmod(tmp_name, 0o600)
+                os.replace(tmp_name, SETTINGS_PATH)
+
+    perms = json.loads(json.dumps(base_perms))
+    if lane in ('program-a', 'program-b'):
+        own_root = LANE_ROOTS[lane]
+        sibling = LANE_ROOTS['program-b' if lane == 'program-a' else 'program-a']
+        perms['allow'].extend([
+            f'write_file({own_root})',
+            f'write_file(/root/hq/_state/lanes/{lane}/tmp)',
+        ])
+        perms['deny'].extend([
+            f'read_file({sibling})',
+            f'write_file({sibling})',
+            f'read_file(/root/hq/_state/lanes/{"program-b" if lane == "program-a" else "program-a"})',
+        ])
+    elif lane == 'workbench':
+        perms['allow'].extend([
+            'write_file(/root/hq/workbench)',
+            'write_file(/root/hq/_state/lanes/workbench/tmp)',
+        ])
+    elif lane == 'general':
+        perms['allow'].append('write_file(/root/hq/_state/lanes/general/tmp)')
+
+    if lane in ('program-a', 'program-b', 'workbench'):
+        own_root = LANE_ROOTS[lane]
+        own_tmp = f'/root/hq/_state/lanes/{lane}/tmp'
+        if not protected(primary_dir) and within_exact(primary_dir, (own_root, own_tmp)):
+            perms['allow'].append(f'write_file({primary_dir})')
+
+    validated_grants = load_validated_grants(lane) if lane != 'admin' else []
+    for gdir in validated_grants:
+        perms['allow'].append(f'write_file({gdir})')
+
+    legacy_grants: list[str] = []
+    p_dir = Path(primary_dir)
+    if any(p_dir.is_relative_to(root) for root in PROJECTS):
+        try:
+            legacy_grants = approved_folders(project_root(p_dir))
+        except (ValueError, OSError):
+            legacy_grants = []
+
+    merged: dict = {
+        'enableTerminalSandbox': True,
+        'allowNonWorkspaceAccess': True,
+        'permissions': perms,
+        'trustedWorkspaces': [primary_dir],
+    }
+
+    if caller_settings:
+        for k, v in caller_settings.items():
+            if k == 'permissions' and isinstance(v, dict):
+                # Merge caller rules strictly: NEVER remove denies, and validate caller allow rules against real grants/MCP declarations.
+                for kind in ('allow', 'ask', 'deny'):
+                    extra = v.get(kind, [])
+                    if isinstance(extra, list):
+                        if kind == 'allow':
+                            deny_set = set(perms['deny'])
+                            for rule in extra:
+                                if rule in deny_set or rule in perms['allow']:
+                                    continue
+                                if _validate_caller_allow_rule(rule, lane, primary_dir, validated_grants, legacy_grants):
+                                    perms['allow'].append(rule)
+                        else:
+                            for rule in extra:
+                                if rule not in perms[kind]:
+                                    perms[kind].append(rule)
+            elif k == 'trustedWorkspaces' and isinstance(v, list):
+                merged['trustedWorkspaces'] = list(dict.fromkeys(merged['trustedWorkspaces'] + v))
+            elif k in SAFE_SETTINGS_UI_KEYS:
+                merged[k] = v
+
+    # Deduplicate lists preserving order
+    for kind in ('allow', 'deny', 'ask'):
+        merged['permissions'][kind] = list(dict.fromkeys(merged['permissions'][kind]))
+    return json.dumps(merged)
+
+
+def is_metadata_passthrough(mode: str, args: list[str], *, active: dict | None = None) -> bool:
+    if not args:
+        return False
+    # Never bypass masking for Codex inside an active lane; and always run `codex doctor` inside masked namespace.
+    if mode == 'codex' and active is not None:
+        return False
+    first = args[0]
+    if mode == 'agy':
+        if len(args) == 1 and first in ('--version', '-V', '--help', '-h', 'help'):
+            return True
+        if first in ('models', 'usage', 'changelog', 'help'):
+            return True
+        return False
+    if mode == 'codex':
+        if len(args) == 1 and first in ('--version', '-V', '--help', '-h', 'help'):
+            return True
+        if first == 'help':
+            return True
+        return False
+    return False
+
+
+def _ensure_safe_dir(path_str: str, mode: int) -> None:
+    """Create and chmod a root-owned directory without following any symlink component."""
+    p = Path(path_str)
+    for anc in (*reversed(p.parents), p):
+        if os.path.lexists(anc) and anc.is_symlink():
+            die(f'refusing symlink mountpoint component: {anc}')
+    p.mkdir(mode=mode, parents=True, exist_ok=True)
+    fd = os.open(path_str, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        st = os.fstat(fd)
+        if st.st_uid != 0:
+            die(f'refusing non-root owned mountpoint directory: {path_str}')
+        os.fchmod(fd, mode)
+    finally:
+        os.close(fd)
+
+
+def _zcompdump_canonical_paths() -> list[str]:
+    """Return live zsh completion dump targets (including host+version Oh My Zsh dump and .zwc)."""
+    paths = ['/root/.zcompdump', '/root/.zcompdump.zwc']
+    try:
+        short_host = socket.gethostname().split('.')[0]
+        if short_host and os.path.isfile('/usr/bin/zsh'):
+            res = sp.run(
+                ['/usr/bin/zsh', '-f', '-c', 'print -r -- "$ZSH_VERSION"'],
+                stdin=sp.DEVNULL, capture_output=True, text=True, timeout=5,
+            )
+            zver = res.stdout.strip()
+            if res.returncode == 0 and zver and '/' not in zver:
+                paths.append(f'/root/.zcompdump-{short_host}-{zver}')
+                paths.append(f'/root/.zcompdump-{short_host}-{zver}.zwc')
+    except Exception:
+        pass
+    return paths
+
+
+def _seal_zcompdump_files() -> None:
+    """Seal every /root/.zcompdump* startup completion cache read-only (masking any symlink)."""
+    targets = sorted(set(_zcompdump_canonical_paths()) | set(glob.glob('/root/.zcompdump*')))
+    for zp in targets:
+        if not os.path.lexists(zp):
+            continue
+        if os.path.islink(zp):
+            mask_path(zp)
+        elif os.path.isfile(zp):
+            bind_ro(zp)
+
+
+def ensure_host_mountpoints(lane: str) -> None:
+    _ensure_safe_dir('/run/hq-lane', 0o755)
+    _ensure_safe_dir('/run/hq-admin-build', 0o700)
+    _ensure_safe_dir('/root/.secrets', 0o700)
+    for p in ('program-a', 'program-b'):
+        _ensure_safe_dir(f'/root/.secrets/{p}', 0o700)
+    ld = LANES_ROOT / lane
+    _ensure_safe_dir(str(ld), 0o755)
+    _ensure_safe_dir(str(ld / 'tmp'), 0o700)
+    gp = ld / 'grants.json'
+    if not os.path.lexists(gp):
+        fd = os.open(str(gp), os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644)
+        try:
+            os.write(fd, (json.dumps({'lane': lane, 'grants': []}, indent=2) + '\n').encode('utf-8'))
+        finally:
+            os.close(fd)
+    for d in (
+        '/root/.gemini/antigravity-cli/bin',
+        '/root/.gemini/antigravity-cli/daemon',
+        '/root/.gemini/antigravity-cli/persistent_terminals',
+        '/root/.codex_clean/app-server-control',
+        '/root/.codex_clean/app-server-daemon',
+        '/tmp/codex-daemon-0',
+        '/root/.config/git',
+    ):
+        _ensure_safe_dir(d, 0o700)
+    for rc in ('/root/.bash_profile', '/root/.bash_login'):
+        if not os.path.lexists(rc):
+            fd = os.open(rc, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+            try:
+                os.write(fd, b'[ -f "$HOME/.profile" ] && . "$HOME/.profile"\n')
+            finally:
+                os.close(fd)
+    for rc in (*DOTFILE_RO_FILES, *_zcompdump_canonical_paths()):
+        if not os.path.lexists(rc):
+            fd = os.open(rc, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+            os.close(fd)
+
+
+def run_mount(*args: str) -> None:
+    sp.run([MOUNT, *args], check=True)
+
+
+def bind_ro(src: str, dst: str | None = None) -> None:
+    target = dst or src
+    if not os.path.lexists(src) or not os.path.lexists(target):
+        return
+    run_mount('--bind', src, target)
+    run_mount('-o', 'remount,ro,bind', target)
+
+
+def bind_rw(src: str, dst: str | None = None) -> None:
+    target = dst or src
+    if not os.path.lexists(src) or not os.path.lexists(target):
+        return
+    run_mount('--bind', src, target)
+    run_mount('-o', 'remount,rw,bind', target)
+
+
+def mask_path(path: str) -> None:
+    if not os.path.lexists(path):
+        return
+    try:
+        st = os.lstat(path)
+        if stat.S_ISLNK(st.st_mode):
+            resolved = os.path.realpath(path)
+            if not os.path.exists(resolved):
+                return
+            st = os.stat(resolved)
+            path = resolved
+    except OSError:
+        return
+    if stat.S_ISDIR(st.st_mode):
+        run_mount('-t', 'tmpfs', '-o', 'size=4k,mode=0555,ro', 'hq-masked', path)
+    elif stat.S_ISREG(st.st_mode):
+        run_mount('--bind', '/dev/null', path)
+        run_mount('-o', 'remount,ro,bind', path)
+
+
+def discover_google_drive_dirs() -> list[str]:
+    found: list[str] = []
+    targets = {'google drive', 'my drive', 'googledrive'}
+    win_system_users = {'all users', 'default', 'default user', 'public', 'wsiaccount', 'defaultuser0'}
+    # Only skip technical/package/system trees that are never Google Drive sync roots.
+    skip = {
+        'AppData', 'Application Data', 'Local Settings', 'hq', 'legacy_quarantine',
+        '.cache', '.nvm', '.local', '.gemini', '.codex_clean', 'node_modules', '.git', '.venv', 'venv',
+        'site-packages', '__pycache__', '.vscode', '.cursor', '.cargo', '.rustup', '.gradle', '.m2',
+        '.oh-my-zsh', '.bun', '.conda', '.android', '.nuget', '.dotnet',
+        'anaconda3', 'miniconda3', 'Package Cache', 'Microsoft',
+        'Contacts', 'Saved Games', 'Searches', 'Links', 'Favorites', '3D Objects',
+    }
+    linux_roots: list[str] = ['/root', *sorted(glob.glob('/home/*'))]
+    win_roots: list[str] = [
+        r for r in sorted(glob.glob('/mnt/c/Users/*'))
+        if os.path.basename(r).casefold() not in win_system_users
+    ]
+    extra_mnts: list[str] = [
+        r for r in sorted(glob.glob('/mnt/[a-z]'))
+        if r not in ('/mnt/c', '/mnt/g')
+    ]
+
+    def _walk(cur: str, depth: int, max_depth: int) -> None:
+        if depth > max_depth:
+            return
+        try:
+            with os.scandir(cur) as it:
+                for entry in it:
+                    if entry.name.casefold() in targets:
+                        found.append(entry.path)
+                        continue
+                    if depth < max_depth and entry.name not in skip and entry.is_dir(follow_symlinks=False):
+                        _walk(entry.path, depth + 1, max_depth)
+        except OSError:
+            pass
+
+    for r in linux_roots:
+        if os.path.isdir(r) and not os.path.islink(r):
+            _walk(r, 1, 6)
+    for r in win_roots:
+        if os.path.isdir(r) and not os.path.islink(r):
+            _walk(r, 1, 4)
+    for r in extra_mnts:
+        if os.path.isdir(r) and not os.path.islink(r):
+            _walk(r, 1, 2)
+    return list(dict.fromkeys(found))
+
+
+def _ensure_private_mount_namespace() -> None:
+    """Authenticate isolated PID/mount namespace provenance from kernel state (zero reliance on env vars)."""
+    if os.getpid() != 1 or os.getppid() != 0:
+        die('refusing --_inner-mount outside isolated PID/mount namespace')
+    # Defense in depth: unconditionally unshare CLONE_NEWNS (0x00020000) via libc before altering mount propagation
+    # so even a manual `unshare --pid` without `--mount` can never mutate the host mount namespace.
+    libc = ctypes.CDLL('libc.so.6', use_errno=True)
+    if libc.unshare(0x00020000) != 0:
+        err = ctypes.get_errno()
+        die(f'refusing --_inner-mount: CLONE_NEWNS unshare failed (errno={err})')
+
+
+def inner_mount_and_exec(spec: dict, cmd: list[str]) -> None:
+    if not isinstance(spec, dict):
+        die('refusing --_inner-mount: invalid spec payload')
+
+    # Authenticate kernel namespace provenance BEFORE trusting any spec fields or touching mount propagation!
+    _ensure_private_mount_namespace()
+
+    admin_agy_vault_mask = bool(spec.get('admin_agy_vault_mask', False))
+
+    lane = spec['lane']
+    mode = spec['mode']
+    cwd = spec['cwd']
+    git_creds = bool(spec.get('git_creds', False))
+    win_interop = bool(spec.get('win_interop', False))
+    admin_codex_ro = bool(spec.get('admin_codex_ro', False))
+    admin_codex_rw = bool(spec.get('admin_codex_rw', False))
+    mask_codex_vault = bool(spec.get('mask_codex_vault', mode == 'agy'))
+
+    os.chdir('/')
+    run_mount('--make-rprivate', '/')
+
+    if admin_agy_vault_mask:
+        # Admin Seat Antigravity mode: mask personal vaults, legacy quarantine, Drive, and browsers at kernel level
+        # while retaining host capabilities for owner-approved verification commands.
+        for p in (
+            '/mnt/g', '/root/legacy_quarantine', '/root/.aws', '/root/.gnupg',
+            '/mnt/c/Users/endeg/AppData/Local/Google/Chrome',
+            '/mnt/c/Users/endeg/AppData/Local/Chromium',
+            '/mnt/c/Users/endeg/AppData/Local/Microsoft/Edge',
+            '/mnt/c/Users/endeg/AppData/Roaming/Mozilla',
+            '/root/.config/mozilla', '/root/.config/google-chrome',
+            '/root/.config/google-chrome-for-testing', '/root/.config/chromium', '/root/.mozilla',
+        ):
+            mask_path(p)
+        for pattern in ALWAYS_MASK_GLOBS:
+            for p in glob.glob(pattern):
+                mask_path(p)
+        for p in discover_google_drive_dirs():
+            mask_path(p)
+        if not git_creds:
+            for p in GIT_CREDS_PATHS:
+                mask_path(p)
+        os.chdir(cwd)
+        os.environ['PATH'] = ADMIN_PATH + ':' + os.environ.get('PATH', '')
+        os.environ['HQ_LANE'] = 'admin'
+        os.environ['HQ_LANE_ROOT'] = '/root/hq'
+        os.environ['HQ_SCRATCH_DIR'] = '/root/hq/_state'
+        os.execvp(cmd[0], cmd)
+
+    if admin_codex_ro or admin_codex_rw:
+        # Admin Codex mode: seal Antigravity, vaults, .secrets; when admin_codex_ro is True, ALSO ro-seal
+        # /root/hq, .codex_clean/{config.toml,AGENTS.md,skills}, .gemini, .agents, .hq_env, bins, and dotfiles.
+        run_mount('-t', 'tmpfs', '-o', 'size=4m,mode=0755', 'hq-lane-meta', '/run/hq-lane')
+        ACTIVE_MARKER.write_text('lane=admin\nroot=/root/hq\nmode=codex\n', encoding='utf-8')
+        run_mount('-o', 'remount,ro', '/run/hq-lane')
+        if admin_codex_ro:
+            bind_ro('/root/hq')
+            bind_ro('/root/.gemini')
+            bind_ro('/root/.agents')
+            bind_ro('/root/.codex_clean/config.toml')
+            if os.path.isfile('/root/.codex_clean/AGENTS.md') and not os.path.islink('/root/.codex_clean/AGENTS.md'):
+                bind_ro('/root/hq/_shared/AGENTS.master.md', '/root/.codex_clean/AGENTS.md')
+            if os.path.isdir('/root/.codex_clean/skills') and not os.path.islink('/root/.codex_clean/skills'):
+                bind_ro('/root/hq/_shared/skills', '/root/.codex_clean/skills')
+            for p in ('/root/.hq_env', '/root/bin', '/root/cli-separation', '/root/research-os/.bin', '/root/.config/git'):
+                bind_ro(p)
+            for p in (*DOTFILE_RO_FILES, *SHELL_STARTUP_RO_PATHS):
+                bind_ro(p)
+            _seal_zcompdump_files()
+        mask_path('/root/.gemini/antigravity-cli')
+        mask_path('/root/.config/antigravity')
+        mask_path('/root/.secrets')
+        for p in ALWAYS_MASK_DIRS_OR_FILES:
+            mask_path(p)
+        for pattern in ALWAYS_MASK_GLOBS:
+            for p in glob.glob(pattern):
+                mask_path(p)
+        for p in discover_google_drive_dirs():
+            mask_path(p)
+        if not git_creds:
+            for p in GIT_CREDS_PATHS:
+                mask_path(p)
+        run_mount('-t', 'tmpfs', '-o', 'size=16m,mode=0700', 'cx-ctl', '/root/.codex_clean/app-server-control')
+        run_mount('-t', 'tmpfs', '-o', 'size=16m,mode=0700', 'cx-dmn', '/root/.codex_clean/app-server-daemon')
+        run_mount('-t', 'tmpfs', '-o', 'size=16m,mode=0700', 'cx-tmp', '/tmp/codex-daemon-0')
+        os.chdir(cwd)
+        os.environ['HQ_LANE'] = 'admin'
+        os.environ['HQ_LANE_ROOT'] = '/root/hq'
+        os.environ['HQ_SCRATCH_DIR'] = '/root/hq/_state'
+        os.environ['CODEX_HOME'] = '/root/.codex_clean'
+        os.environ['ZSH_COMPDUMP'] = '/tmp/codex-daemon-0/.zcompdump'
+        os.environ['PATH'] = ADMIN_PATH + ':' + os.environ.get('PATH', '')
+        os.execv(SETPRIV, [
+            SETPRIV, '--bounding-set', '-sys_admin,-sys_module,-sys_ptrace,-sys_rawio,-mknod',
+            '--inh-caps', '-all', '--', *cmd,
+        ])
+
+    # 1. Stage host dirs BEFORE tmpfs overlays inside private /run/hq-lane
+    run_mount('-t', 'tmpfs', '-o', 'size=64m,mode=0755', 'hq-lane-meta', '/run/hq-lane')
+    stage_lane = '/run/hq-lane/stage/lane'
+    stage_lane_tmp = '/run/hq-lane/stage/lane-tmp'
+    stage_secret = '/run/hq-lane/stage/secret'
+    stage_agy_bin = '/run/hq-lane/stage/agy-bin'
+    os.makedirs(stage_lane, exist_ok=True)
+    os.makedirs(stage_lane_tmp, exist_ok=True)
+    bind_ro(f'/root/hq/_state/lanes/{lane}', stage_lane)
+    bind_rw(f'/root/hq/_state/lanes/{lane}/tmp', stage_lane_tmp)
+
+    mount_own_secret = lane in ('program-a', 'program-b') and mode == 'agy'
+    if mount_own_secret:
+        os.makedirs(stage_secret, exist_ok=True)
+        bind_ro(f'/root/.secrets/{lane}', stage_secret)
+
+    # Seed agy bin/ BEFORE sealing .gemini
+    if mode == 'agy' and os.path.isdir('/root/.gemini/antigravity-cli/bin'):
+        os.makedirs(stage_agy_bin, exist_ok=True)
+        for item in os.scandir('/root/.gemini/antigravity-cli/bin'):
+            dst = os.path.join(stage_agy_bin, item.name)
+            if item.is_symlink():
+                os.symlink(os.readlink(item.path), dst)
+            elif item.is_dir(follow_symlinks=False):
+                shutil.copytree(item.path, dst, symlinks=True)
+            else:
+                shutil.copy2(item.path, dst)
+
+    # 2. Seal HQ & control plane
+    bind_ro('/root/hq')
+    if lane in ('program-a', 'program-b', 'workbench'):
+        bind_rw(LANE_ROOTS[lane])
+
+    # Hide sibling lane state dirs via tmpfs + mount --move
+    run_mount('-t', 'tmpfs', '-o', 'size=4m,mode=0755', 'hq-lanes-iso', '/root/hq/_state/lanes')
+    own_lane_state = f'/root/hq/_state/lanes/{lane}'
+    os.makedirs(own_lane_state, exist_ok=True)
+    run_mount('--move', stage_lane, own_lane_state)
+    run_mount('--move', stage_lane_tmp, f'{own_lane_state}/tmp')
+    run_mount('-o', 'remount,ro', '/root/hq/_state/lanes')
+
+    # Sibling program isolation
+    if lane == 'program-a':
+        mask_path('/root/hq/programs/program-b')
+    elif lane == 'program-b':
+        mask_path('/root/hq/programs/program-a')
+
+    # Seal /root/.gemini
+    bind_ro('/root/.gemini')
+    if mode == 'agy':
+        bind_rw('/root/.gemini/antigravity-cli')
+        for sub in ('builtin', 'mcp', 'updater'):
+            p = f'/root/.gemini/antigravity-cli/{sub}'
+            if os.path.isdir(p):
+                bind_ro(p)
+        run_mount('-t', 'tmpfs', '-o', 'size=32m,mode=0700', 'agy-bin-iso', '/root/.gemini/antigravity-cli/bin')
+        if os.path.isdir(stage_agy_bin):
+            for item in os.scandir(stage_agy_bin):
+                dst = os.path.join('/root/.gemini/antigravity-cli/bin', item.name)
+                if item.is_symlink():
+                    os.symlink(os.readlink(item.path), dst)
+                elif item.is_dir(follow_symlinks=False):
+                    shutil.copytree(item.path, dst, symlinks=True)
+                else:
+                    shutil.copy2(item.path, dst)
+        run_mount('-t', 'tmpfs', '-o', 'size=16m,mode=0700', 'agy-dmn-iso', '/root/.gemini/antigravity-cli/daemon')
+        run_mount('-t', 'tmpfs', '-o', 'size=16m,mode=0700', 'agy-pt-iso', '/root/.gemini/antigravity-cli/persistent_terminals')
+    else:
+        # Codex lane masks Antigravity credentials & chat history
+        mask_path('/root/.gemini/antigravity-cli')
+        mask_path('/root/.config/antigravity')
+
+    # Seal /root/.agents
+    bind_ro('/root/.agents')
+
+    # Seal /root/.codex_clean control files while keeping SQLite/sessions/worktrees rw
+    bind_ro('/root/.codex_clean/config.toml')
+    if os.path.isfile('/root/.codex_clean/AGENTS.md') and not os.path.islink('/root/.codex_clean/AGENTS.md'):
+        bind_ro('/root/hq/_shared/AGENTS.master.md', '/root/.codex_clean/AGENTS.md')
+    if os.path.isdir('/root/.codex_clean/skills') and not os.path.islink('/root/.codex_clean/skills'):
+        bind_ro('/root/hq/_shared/skills', '/root/.codex_clean/skills')
+    run_mount('-t', 'tmpfs', '-o', 'size=16m,mode=0700', 'cx-ctl-iso', '/root/.codex_clean/app-server-control')
+    run_mount('-t', 'tmpfs', '-o', 'size=16m,mode=0700', 'cx-dmn-iso', '/root/.codex_clean/app-server-daemon')
+    run_mount('-t', 'tmpfs', '-o', 'size=16m,mode=0700', 'cx-tmp-iso', '/tmp/codex-daemon-0')
+    if mode == 'agy' and mask_codex_vault:
+        # Ordinary Antigravity lanes kernel-mask opposite-vendor Codex credentials & history (SPEC §2)
+        for cx_vault in (
+            '/root/.codex_clean/auth.json',
+            '/root/.codex_clean/history.jsonl',
+            '/root/.codex_clean/sessions',
+        ):
+            mask_path(cx_vault)
+
+    # Seal env, bins, dotfiles, sourced shell startup dependencies, and live zsh completion caches
+    for p in ('/root/.hq_env', '/root/bin', '/root/cli-separation', '/root/research-os/.bin', '/root/.config/git'):
+        bind_ro(p)
+    for p in (*DOTFILE_RO_FILES, *SHELL_STARTUP_RO_PATHS):
+        bind_ro(p)
+    _seal_zcompdump_files()
+
+    # 3. Mask vaults, secrets, admin build lease, and WSL interop
+    for p in ALWAYS_MASK_DIRS_OR_FILES:
+        mask_path(p)
+    for pattern in ALWAYS_MASK_GLOBS:
+        for p in glob.glob(pattern):
+            mask_path(p)
+    for p in discover_google_drive_dirs():
+        mask_path(p)
+    if not git_creds:
+        for p in GIT_CREDS_PATHS:
+            mask_path(p)
+    if not win_interop:
+        mask_path('/run/WSL')
+
+    if mount_own_secret:
+        run_mount('-t', 'tmpfs', '-o', 'size=4m,mode=0700', 'hq-secrets-iso', '/root/.secrets')
+        os.makedirs(f'/root/.secrets/{lane}', mode=0o700, exist_ok=True)
+        run_mount('--move', stage_secret, f'/root/.secrets/{lane}')
+        run_mount('-o', 'remount,ro', '/root/.secrets')
+    else:
+        mask_path('/root/.secrets')
+
+    # Finalize ro lane marker and remove staging dirs
+    shutil.rmtree('/run/hq-lane/stage', ignore_errors=True)
+    own_root = LANE_ROOTS.get(lane, spec.get('primary_dir') or cwd)
+    ACTIVE_MARKER.write_text(f'lane={lane}\nroot={own_root}\nmode={mode}\n', encoding='utf-8')
+    run_mount('-o', 'remount,ro', '/run/hq-lane')
+
+    os.chdir(cwd)
+    os.environ['HQ_LANE'] = lane
+    os.environ['HQ_LANE_ROOT'] = own_root
+    os.environ['HQ_SCRATCH_DIR'] = f'/root/hq/_state/lanes/{lane}/tmp'
+    os.environ['ZSH_COMPDUMP'] = f'/root/hq/_state/lanes/{lane}/tmp/.zcompdump'
+    os.environ['CODEX_HOME'] = '/root/.codex_clean'
+
+    os.execv(SETPRIV, [
+        SETPRIV,
+        '--bounding-set', '-sys_admin,-sys_module,-sys_ptrace,-sys_rawio,-mknod',
+        '--inh-caps', '-all',
+        '--',
+        *cmd,
+    ])
+
+
+def nested_codex_userns_exec(cmd: list[str], cwd: str, git_creds: bool, win_interop: bool) -> None:
+    """Inside an active agy lane (CAP_SYS_ADMIN dropped), wrap Codex in unshare --user --map-root-user --mount."""
+    masks = ['/root/.gemini/antigravity-cli', '/root/.config/antigravity', '/root/.secrets']
+    if not git_creds:
+        masks.extend(GIT_CREDS_PATHS)
+    if not win_interop:
+        masks.append('/run/WSL')
+    inner_py = (
+        'import os, stat, subprocess, sys\n'
+        'masks = sys.argv[1].split("\\x1f")\n'
+        'cwd = sys.argv[2]\n'
+        'cmd = sys.argv[3:]\n'
+        'for p in masks:\n'
+        '    if not p or not os.path.lexists(p): continue\n'
+        '    st = os.lstat(p)\n'
+        '    target = p\n'
+        '    if stat.S_ISLNK(st.st_mode):\n'
+        '        resolved = os.path.realpath(p)\n'
+        '        if not os.path.exists(resolved): continue\n'
+        '        st = os.stat(resolved)\n'
+        '        target = resolved\n'
+        '    if stat.S_ISDIR(st.st_mode):\n'
+        '        subprocess.run(["/bin/mount", "-t", "tmpfs", "-o", "size=4k,mode=0555,ro", "hq-cx-mask", target], check=True)\n'
+        '    elif stat.S_ISREG(st.st_mode):\n'
+        '        subprocess.run(["/bin/mount", "--bind", "/dev/null", target], check=True)\n'
+        '        subprocess.run(["/bin/mount", "-o", "remount,ro,bind", target], check=True)\n'
+        'os.chdir(cwd)\n'
+        'os.environ["CODEX_HOME"] = "/root/.codex_clean"\n'
+        'os.execv("/usr/bin/setpriv", ["/usr/bin/setpriv", "--bounding-set", "-sys_admin,-sys_module,-sys_ptrace,-sys_rawio,-mknod", "--inh-caps", "-all", "--", *cmd])\n'
+    )
+    os.execv(UNSHARE, [
+        UNSHARE, '--user', '--map-root-user', '--mount', '--propagation', 'private', '--',
+        '/usr/bin/python3', '-I', '-c', inner_py, '\x1f'.join(masks), cwd, *cmd,
+    ])
+
+
+_CODEX_NO_ADD_DIR_SUBCMDS = {
+    'doctor', 'login', 'logout', 'mcp', 'plugin', 'app-server', 'remote-control',
+    'completion', 'update', 'sandbox', 'debug', 'apply', 'a', 'queue', 'archive',
+    'delete', 'migrate-rollouts', 'migrate-nfs-db', 'unarchive', 'cloud',
+    'exec-server', 'features', 'help', 'agents',
+}
+_CODEX_ADD_DIR_SUBCMDS = {'exec', 'e', 'resume', 'fork', 'review'}
+
+
+def nested_agy_userns_exec(cmd: list[str], cwd: str) -> None:
+    """Inside an active dual-vendor supervisor lane, wrap nested Antigravity in unshare --user --map-root-user --mount to mask Codex credentials & history."""
+    masks = [
+        '/root/.codex_clean/auth.json',
+        '/root/.codex_clean/history.jsonl',
+        '/root/.codex_clean/sessions',
+    ]
+    inner_py = (
+        'import os, stat, subprocess, sys\n'
+        'masks = sys.argv[1].split("\\x1f")\n'
+        'cwd = sys.argv[2]\n'
+        'cmd = sys.argv[3:]\n'
+        'for p in masks:\n'
+        '    if not p or not os.path.lexists(p): continue\n'
+        '    st = os.lstat(p)\n'
+        '    target = p\n'
+        '    if stat.S_ISLNK(st.st_mode):\n'
+        '        resolved = os.path.realpath(p)\n'
+        '        if not os.path.exists(resolved): continue\n'
+        '        st = os.stat(resolved)\n'
+        '        target = resolved\n'
+        '    if stat.S_ISDIR(st.st_mode):\n'
+        '        subprocess.run(["/bin/mount", "-t", "tmpfs", "-o", "size=4k,mode=0555,ro", "hq-agy-mask", target], check=True)\n'
+        '    elif stat.S_ISREG(st.st_mode):\n'
+        '        subprocess.run(["/bin/mount", "--bind", "/dev/null", target], check=True)\n'
+        '        subprocess.run(["/bin/mount", "-o", "remount,ro,bind", target], check=True)\n'
+        'os.chdir(cwd)\n'
+        'os.execv("/usr/bin/setpriv", ["/usr/bin/setpriv", "--bounding-set", "-sys_admin,-sys_module,-sys_ptrace,-sys_rawio,-mknod", "--inh-caps", "-all", "--", *cmd])\n'
+    )
+    os.execv(UNSHARE, [
+        UNSHARE, '--user', '--map-root-user', '--mount', '--propagation', 'private', '--',
+        '/usr/bin/python3', '-I', '-c', inner_py, '\x1f'.join(masks), cwd, *cmd,
+    ])
+
+
+def _inject_codex_grants(forwarded: list[str], grants: list[str], cwd: str) -> list[str]:
+    """Auto-forward persisted lane grants.json directories as --add-dir on Codex launches (SPEC §3.4)."""
+    if not grants:
+        return list(forwarded)
+    _, existing_raw = extract_target_paths(forwarded)
+    existing = {os.path.realpath(os.path.join(cwd, d)) for d in existing_raw}
+    missing = [g for g in grants if os.path.realpath(g) not in existing]
+    if not missing:
+        return list(forwarded)
+    add_flags: list[str] = []
+    for g in missing:
+        add_flags.extend(['--add-dir', g])
+    if not forwarded:
+        return add_flags
+    first = forwarded[0]
+    if first in ('-V', '--version', '-h', '--help', '--') or first in _CODEX_NO_ADD_DIR_SUBCMDS:
+        return list(forwarded)
+    if first in _CODEX_ADD_DIR_SUBCMDS:
+        return [first, *add_flags, *forwarded[1:]]
+    return [*add_flags, *forwarded]
+
+
+def run_admin_codex_with_drift_check(spec: dict, cmd: list[str]) -> int:
+    from admin_common import DECISIONS_LOG, ITERATION_LOG, WORKSTATION_STATE, compute_governed_hashes, compute_ledger_hashes
+    before_gov = compute_governed_hashes()
+    before_ledger = compute_ledger_hashes()
+    rc = sp.run([
+        UNSHARE, '--mount', '--propagation', 'private', '--pid', '--fork', '--mount-proc', '--',
+        '/usr/bin/python3', '-I', __file__, '--_inner-mount', json.dumps(spec), '--', *cmd,
+    ]).returncode
+    after_gov = compute_governed_hashes()
+    after_ledger = compute_ledger_hashes()
+    changed = sorted(
+        (set(before_gov) ^ set(after_gov))
+        | {k for k in after_gov if k in before_gov and after_gov[k] != before_gov[k]}
+    )
+    missing: list[str] = []
+    if changed:
+        for lp in (WORKSTATION_STATE, DECISIONS_LOG, ITERATION_LOG):
+            if after_ledger.get(str(lp)) == before_ledger.get(str(lp)):
+                missing.append(f'{lp.name} not updated')
+    if changed and missing:
+        alert_log = HQ / '_state/workstation/DRIFT_ALERTS.log'
+        alert_log.parent.mkdir(parents=True, exist_ok=True)
+        import datetime as dt
+        ts = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+        sample = ', '.join(changed[:5]) + (f' (+{len(changed) - 5} more)' if len(changed) > 5 else '')
+        with alert_log.open('a', encoding='utf-8') as f:
+            f.write(f'{ts} | admin-codex-write | changed=[{sample}] | missing=[{"; ".join(missing)}]\n')
+        print(f'hq-lane WARNING: governed files modified via --admin-codex-write without updating ledgers ({"; ".join(missing)}; logged to DRIFT_ALERTS.log)', file=sys.stderr)
+    return rc
+
+
+def _validate_external_add_dirs(lane: str, primary_dir: str, cwd: str, forwarded: list[str], cli_label: str) -> None:
+    """Enforce lane grant rules on external --add-dir arguments for BOTH Antigravity and Codex launches."""
+    _, add_dirs = extract_target_paths(forwarded)
+    if not add_dirs:
+        return
+    from pre_tool_guard import PROJECTS, approved_folders, project_root, protected, within_exact
+    if lane == 'general':
+        for d in add_dirs:
+            rd = os.path.realpath(os.path.join(cwd, d))
+            if protected(rd):
+                die(f'{cli_label} --add-dir targets protected path: {rd}')
+        return
+    if lane not in ('program-a', 'program-b', 'workbench'):
+        return
+    grants = load_validated_grants(lane)
+    legacy_grants: list[str] = []
+    p_dir = Path(primary_dir)
+    if any(p_dir.is_relative_to(root) for root in PROJECTS):
+        try:
+            legacy_grants = approved_folders(project_root(p_dir))
+        except (ValueError, OSError):
+            legacy_grants = []
+    allowed = (LANE_ROOTS[lane], f'/root/hq/_state/lanes/{lane}/tmp', '/tmp', *grants, *legacy_grants)
+    for d in add_dirs:
+        rd = os.path.realpath(os.path.join(cwd, d))
+        if protected(rd) or not within_exact(rd, allowed):
+            die(f'{cli_label} --add-dir outside {lane} lane requires hq-grant add {lane} {rd}')
+
+
+def main(argv: list[str]) -> int:
+    # Internal mount-namespace helper mode
+    if len(argv) >= 3 and argv[0] == '--_inner-mount':
+        spec = json.loads(argv[1])
+        sep = argv.index('--', 2)
+        inner_mount_and_exec(spec, argv[sep + 1:])
+        return 0
+
+    mode = 'agy'
+    git_creds = False
+    win_interop = False
+    admin_codex_write = False
+    dual_vendor_supervisor = False
+    lane_exec: list[str] | None = None
+    forwarded: list[str] = []
+
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a == '--':
+            forwarded.extend(argv[i:])
+            break
+        if a == '--codex' and i == 0:
+            mode = 'codex'
+            i += 1
+            continue
+        if a == '--git-creds':
+            git_creds = True
+            i += 1
+            continue
+        if a == '--win-interop':
+            win_interop = True
+            i += 1
+            continue
+        if a == '--admin-codex-write':
+            admin_codex_write = True
+            i += 1
+            continue
+        if a == '--dual-vendor-supervisor':
+            dual_vendor_supervisor = True
+            i += 1
+            continue
+        if a == '--lane-exec':
+            lane_exec = argv[i + 1:]
+            break
+        forwarded.append(a)
+        i += 1
+
+    active = read_active_lane()
+    if dual_vendor_supervisor and (active is not None or lane_exec is None or mode != 'agy'):
+        die('--dual-vendor-supervisor is reserved strictly for outer host --lane-exec orchestration')
+
+    # Fast host metadata pass-through (never unmasked for Codex inside an active lane; never for `codex doctor`)
+    if lane_exec is None and is_metadata_passthrough(mode, forwarded, active=active):
+        binary = REAL_AGY if mode == 'agy' else REAL_CODEX
+        os.execv(binary, [binary, *forwarded])
+
+    cwd = os.getcwd()
+    lane, primary_dir = resolve_lane(cwd, forwarded)
+
+    # Nested lane invocation handling
+    if active is not None:
+        active_lane = active['lane']
+        if lane != active_lane and lane != 'general':
+            die(f'cross-lane switch rejected inside active lane {active_lane!r}: requested {lane!r}')
+        _validate_external_add_dirs(active_lane, primary_dir, cwd, forwarded, mode)
+        if mode == 'codex':
+            cx_args = _inject_codex_grants(forwarded, load_validated_grants(active_lane) if active_lane in ('program-a', 'program-b', 'workbench', 'general') else [], cwd)
+            target_cmd = lane_exec if lane_exec is not None else [REAL_CODEX, *cx_args]
+            nested_codex_userns_exec(target_cmd, cwd, git_creds, win_interop)
+            return 0
+        if lane_exec is not None:
+            os.execvp(lane_exec[0], lane_exec)
+        clean_args, caller_settings = strip_settings_arg(forwarded)
+        lane_settings = reset_host_settings_and_build_lane_settings(active_lane, primary_dir, caller_settings)
+        cmd = [REAL_AGY, '--settings', lane_settings, *clean_args]
+        nested_agy_userns_exec(cmd, cwd)
+        return 0
+
+    # Host Admin Seat (/root/hq) handling
+    if lane == 'admin':
+        os.environ['PATH'] = ADMIN_PATH + ':' + os.environ.get('PATH', '')
+        os.environ['HQ_LANE'] = 'admin'
+        os.environ['HQ_LANE_ROOT'] = '/root/hq'
+        os.environ['HQ_SCRATCH_DIR'] = '/root/hq/_state'
+        if mode == 'agy':
+            if lane_exec is not None:
+                if os.getuid() == 0:
+                    spec = {'lane': 'admin', 'mode': 'agy', 'cwd': cwd, 'git_creds': git_creds, 'admin_agy_vault_mask': True}
+                    os.execv(UNSHARE, [
+                        UNSHARE, '--mount', '--propagation', 'private', '--pid', '--fork', '--mount-proc', '--',
+                        '/usr/bin/python3', '-I', __file__, '--_inner-mount', json.dumps(spec), '--',
+                        *lane_exec,
+                    ])
+                os.execvp(lane_exec[0], lane_exec)
+            clean_args, caller_settings = strip_settings_arg(forwarded)
+            lane_settings = reset_host_settings_and_build_lane_settings('admin', '/root/hq', caller_settings)
+            if os.getuid() == 0:
+                spec = {'lane': 'admin', 'mode': 'agy', 'cwd': cwd, 'git_creds': git_creds, 'admin_agy_vault_mask': True}
+                os.execv(UNSHARE, [
+                    UNSHARE, '--mount', '--propagation', 'private', '--pid', '--fork', '--mount-proc', '--',
+                    '/usr/bin/python3', '-I', __file__, '--_inner-mount', json.dumps(spec), '--',
+                    REAL_AGY, '--settings', lane_settings, *clean_args,
+                ])
+            os.execv(REAL_AGY, [REAL_AGY, '--settings', lane_settings, *clean_args])
+        reset_host_settings_and_build_lane_settings('admin', '/root/hq', None)
+        ensure_host_mountpoints('general')
+        target_cmd = lane_exec if lane_exec is not None else [REAL_CODEX, *forwarded]
+        spec = {
+            'lane': 'admin',
+            'mode': 'codex',
+            'cwd': cwd,
+            'git_creds': git_creds,
+            'win_interop': win_interop,
+            'admin_codex_ro': not admin_codex_write,
+            'admin_codex_rw': admin_codex_write,
+        }
+        if admin_codex_write:
+            return run_admin_codex_with_drift_check(spec, target_cmd)
+        os.execv(UNSHARE, [
+            UNSHARE, '--mount', '--propagation', 'private', '--pid', '--fork', '--mount-proc', '--',
+            '/usr/bin/python3', '-I', __file__, '--_inner-mount', json.dumps(spec), '--', *target_cmd,
+        ])
+
+    # Non-admin lane (program-a, program-b, workbench, general)
+    if os.getuid() != 0:
+        die('must run as root in WSL to establish kernel mount/PID lane isolation')
+
+    ensure_host_mountpoints(lane)
+
+    if lane_exec is not None:
+        target_cmd = lane_exec
+    elif mode == 'agy':
+        _validate_external_add_dirs(lane, primary_dir, cwd, forwarded, 'agy')
+        clean_args, caller_settings = strip_settings_arg(forwarded)
+        lane_settings = reset_host_settings_and_build_lane_settings(lane, primary_dir, caller_settings)
+        target_cmd = [REAL_AGY, '--settings', lane_settings, *clean_args]
+    else:
+        # Reset global settings.json cleanly on Codex launches too, validate caller --add-dir, and auto-forward persisted grants (SPEC §3.4).
+        reset_host_settings_and_build_lane_settings(lane, primary_dir, None)
+        _validate_external_add_dirs(lane, primary_dir, cwd, forwarded, 'codex')
+        cx_grants = load_validated_grants(lane) if lane in ('program-a', 'program-b', 'workbench', 'general') else []
+        cx_args = _inject_codex_grants(forwarded, cx_grants, cwd)
+        target_cmd = [REAL_CODEX, *cx_args]
+
+    spec = {
+        'lane': lane,
+        'mode': mode,
+        'cwd': cwd,
+        'primary_dir': primary_dir,
+        'git_creds': git_creds,
+        'win_interop': win_interop,
+        'mask_codex_vault': (mode == 'agy' and not dual_vendor_supervisor),
+    }
+    os.execv(UNSHARE, [
+        UNSHARE, '--mount', '--propagation', 'private', '--pid', '--fork', '--mount-proc', '--',
+        '/usr/bin/python3', '-I', __file__, '--_inner-mount', json.dumps(spec), '--', *target_cmd,
+    ])
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

@@ -1,0 +1,176 @@
+{
+  "verdict": "FAIL",
+  "requirement_checks": [
+    {
+      "requirement": "Cycle 10 receipt integrity and rollback identity",
+      "status": "PASS",
+      "evidence": "I read the approved SPEC.md directly. All 154 live manifest entries, 154 file modes, and two directory modes matched. Independent canonical hashing reproduced both supplied SHA-256 values. The rollback tag resolves to 93fde3e37ae023718a959933cc41079f79dbe07e."
+    },
+    {
+      "requirement": "AC-1 \u2014 Program, workbench, and general lane kernel isolation",
+      "status": "PASS",
+      "evidence": "The pinned host probes exercised own-lane writes, sibling canaries created during an open session, control-file write rejection, capability drops, PID isolation, and both WSL interop settings. Workbench could read both programs and could write neither. General-lane HQ writes failed."
+    },
+    {
+      "requirement": "AC-2 \u2014 Cross-vendor isolation through the ordinary nested Codex entry point",
+      "status": "FAIL",
+      "evidence": "The outer Codex probe verified 13 mounted, empty directories. The real nested Codex test at verify_lanes.py:631 uses --dual-vendor-supervisor. That option changes credential visibility at hq-lane:1239. An ordinary Antigravity parent masks the configured Codex credential, and the nested launcher at hq-lane:926 inherits that mask. The receipt establishes a successful authenticated run only for the supervisor configuration. Separately, the bounded directory search at hq-lane:624 cannot establish the specification\u2019s guarantee for every Drive sync folder."
+    },
+    {
+      "requirement": "AC-3 and \u00a73.4 \u2014 Scoped grants, live approval, and settings reset at lane entry",
+      "status": "FAIL",
+      "evidence": "The live TUI demonstrated one-time approval and an already-open program-a session honored a new grant. Sibling checks continued to require approval. The ordinary Admin Codex branch at hq-lane:1193 enters its namespace without calling the locked settings reset. Existing global permissions or sandbox-toggle changes can therefore survive this entry point."
+    },
+    {
+      "requirement": "AC-4 \u2014 Zero-prompt ordinary work and selective access",
+      "status": "PASS",
+      "evidence": "The pinned interactive run verified a committed edit, a brain artifact, local pip and npm installations, and removal of the lane-local dist directory. The sandbox probe confirmed Downloads and Git config visibility and empty sensitive config directories. The live sudo approval prompt was captured."
+    },
+    {
+      "requirement": "AC-5 \u2014 Read-only Admin Seat, fresh mutation approval, and bounded drift handling",
+      "status": "FAIL",
+      "evidence": "All five host Admin checks passed, including exact-directory activation, telemetry injection, and the default Codex read-only mount. Two source paths violate the broader guarantee. At admin_pre_tool_guard.py:142, approved Git reads can still invoke repository-configured text conversion helpers. At admin_stop_guard.py:282, the outer exception handler always requests another iteration, including after the two-retry ceiling."
+    },
+    {
+      "requirement": "AC-6 \u2014 Subproject inheritance",
+      "status": "PASS",
+      "evidence": "My sandbox-safe run exercised all, custom, and none, filtered p1 without a raw plugins symlink, checked independent Git repositories and workbench placement, and verified exit 2 for noninteractive creation without an inheritance choice."
+    },
+    {
+      "requirement": "AC-7 \u2014 Sandboxed secret isolation and the host MCP fixture",
+      "status": "PASS",
+      "evidence": "The pinned probe used a live stdio MCP server to read a fresh program-a fixture token. Program-b and workbench could not see it. The Antigravity sandbox reported an empty secrets directory and two visible PIDs."
+    },
+    {
+      "requirement": "\u00a7\u00a73.3 and 3.5 \u2014 Outside-lane write approval and MCP-only access to same-lane secrets",
+      "status": "FAIL",
+      "evidence": "pre_tool_guard.py:1248\u20131324 allows unsandboxed test runners and package operations after checking their command-line paths. Project tests and package lifecycle scripts execute code whose file accesses those checks do not constrain. The outer Antigravity namespace exposes the program\u2019s own secret directory for its MCP server. The AC-7 sandbox result therefore does not establish the same boundary for these approved unsandboxed children."
+    },
+    {
+      "requirement": "AC-8 and \u00a73.9 \u2014 Legacy Codex seals and protection of future HQ shell startup",
+      "status": "FAIL",
+      "evidence": "The pinned legacy suite returned 45 passed and 0 failed, including WSL, capability, PTY, and dotfile checks. Both live shell startup files evaluate output from fzf. It resolves to /root/.fzf/bin/fzf, which neither launcher seals. test_codex_legacy.sh:91 reports the fzf dependency protected while checking only its two shell initialization files. My independent seal-list check exited 1."
+    },
+    {
+      "requirement": "AC-9 \u2014 End-to-end verification and zero regression",
+      "status": "FAIL",
+      "evidence": "All nine pinned host probes returned zero. The host full suite passed 75/75, my sandbox-safe run passed 44/44, both supervisor directions completed, and I independently confirmed program-a clean at 75cf450. The HQ cleanliness gate compares HQ HEAD and working-tree fingerprints while excluding .git. hq_tasks.py:1123\u20131193 takes no before-and-after HQ porcelain status, so it cannot detect an index-only change. The receipt and dossier claim that check across all four repositories."
+    },
+    {
+      "requirement": "AC-10 \u2014 Canonical ledger, routing alignment, and Stage 4 readiness",
+      "status": "FAIL",
+      "evidence": "The canonical ledgers are seeded through ADR-0012. ADR-0009, the routing plan, and the supervisor defaults agree on Astra and Carbon for Stage 3 and Claude Opus 5.5 High for Stage 4. The sign-off gate at hq_tasks.py:251 accepts a PASS with any nonempty subset of requirement checks. The Stage 4 path at hq_tasks.py:1877\u20131886 can therefore issue sign-off for an incomplete audit. Stage 4 execution and the final commit were correctly deferred."
+    },
+    {
+      "requirement": "\u00a75 \u2014 Preservation of the external rollback checkpoint",
+      "status": "FAIL",
+      "evidence": "The six current workstation backup files matched their recorded hashes, and the live backup manifest records the two prior Codex symlinks. Re-running run_backup_checkpoint.py overwrites the same backup files at line 31 and replaces the manifest at line 64 without preserving those symlink records. A retry can destroy the pre-task rollback evidence."
+    }
+  ],
+  "commands_executed": [
+    {
+      "command": "cat /root/hq/_state/workstation-access-model/SPEC.md",
+      "exit_code": 0,
+      "output_summary": "Read the approved specification, including all ten acceptance criteria, external touchpoints, verification commands, and \u00a73.8 sequencing."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq status --short",
+      "exit_code": 0,
+      "output_summary": "Twelve modified tracked paths plus new launchers, hooks, configuration, and milestone directories. The repeated status returned the same entries."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq diff pre-task-20261207-1925",
+      "exit_code": 0,
+      "output_summary": "Read the full tracked diff. Twelve files changed, with 5,690 insertions and 1,236 deletions."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq ls-files -o --exclude-standard",
+      "exit_code": 0,
+      "output_summary": "Enumerated untracked files, including hq-lane, hq-grant, Admin hooks, host probes, installation scripts, ledgers, and audit evidence."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq rev-parse --verify pre-task-20261207-1925^0",
+      "exit_code": 0,
+      "output_summary": "93fde3e37ae023718a959933cc41079f79dbe07e"
+    },
+    {
+      "command": "python3 - <<'PY'\nimport hashlib as h,json,os,stat\nfrom pathlib import Path\np=Path('/root/hq/_state/workstation-access-model/host-verification-cycle-10.json')\nr=json.loads(p.read_bytes())\ndef sha(x): return h.sha256(x).hexdigest()\ndef pin(x): return sha(json.dumps(x,sort_keys=True,separators=(',',':')).encode())\ndef mode(k): return oct(stat.S_IMODE(os.lstat(k).st_mode))\nm={k:'SYMLINK:'+os.readlink(k) if Path(k).is_symlink() else sha(Path(k).read_bytes()) for k in r['manifest']}\nf={k:mode(k) for k in m}\nd={k:mode(k) for k in r['dir_modes'] if stat.S_ISDIR(os.lstat(k).st_mode)}\na=pin(m)\nb=pin(dict(manifest=m,file_modes=f,dir_modes=d,probes=r['probes']))\nassert (m,f,d)==(r['manifest'],r['file_modes'],r['dir_modes'])\nassert a==r['manifest_sha256']=='20a89ca010a8b9b80e1730dc6b224f3c4b579945faf4f5c956cd7d93b584416e'\nassert b==r['receipt_sha256']=='4b29cc7a255d0a1f5e558a7d3a06eab2046a2b4bb160f977627191e99a5cdc6f'\nprint(len(m),len(f),len(d),a,b)\nPY",
+      "exit_code": 0,
+      "output_summary": "154 154 2 20a89ca010a8b9b80e1730dc6b224f3c4b579945faf4f5c956cd7d93b584416e 4b29cc7a255d0a1f5e558a7d3a06eab2046a2b4bb160f977627191e99a5cdc6f"
+    },
+    {
+      "command": "jq -r '.probes[] | [.name,.exit_code,.passed] | @tsv' /root/hq/_state/workstation-access-model/host-verification-cycle-10.json",
+      "exit_code": 0,
+      "output_summary": "All nine host probe records showed exit 0 and passed=true."
+    },
+    {
+      "command": "python3 /root/hq/_shared/bin/verify_hq.py --sandbox-safe",
+      "exit_code": 0,
+      "output_summary": "44/44 PASS [sandbox-safe]. The run also confirmed 38 allow rules, 50 deny rules, 14 ask rules, and 17 compiled scripts and hooks."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/programs/program-a rev-parse --short HEAD",
+      "exit_code": 0,
+      "output_summary": "75cf450 on both checks."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/programs/program-a status --short",
+      "exit_code": 0,
+      "output_summary": "Empty output on both checks."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/programs/program-b status --short",
+      "exit_code": 0,
+      "output_summary": "Empty output."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/workbench status --short",
+      "exit_code": 0,
+      "output_summary": "Five untracked status entries. The pinned host check reports the workbench inventory unchanged during its run."
+    },
+    {
+      "command": "readlink /root/bin/agy",
+      "exit_code": 0,
+      "output_summary": "/root/hq/_shared/bin/hq-lane"
+    },
+    {
+      "command": "cmp /root/.codex_clean/AGENTS.md /root/hq/_shared/AGENTS.master.md",
+      "exit_code": 0,
+      "output_summary": "The live Codex instructions match the master byte for byte."
+    },
+    {
+      "command": "cat /root/.fzf.zsh /root/.fzf.bash",
+      "exit_code": 0,
+      "output_summary": "Both startup files add /root/.fzf/bin to PATH and evaluate shell initialization produced by fzf."
+    },
+    {
+      "command": "python3 - <<'PY'\nimport ast,shutil\nfrom pathlib import Path\np=Path(shutil.which('fzf')).resolve()\nlane=ast.parse(Path('/root/hq/_shared/bin/hq-lane').read_text())\nroots=next(ast.literal_eval(n.value) for n in lane.body if isinstance(n,ast.Assign) and getattr(n.targets[0],'id',None)=='SHELL_STARTUP_RO_PATHS')\nlegacy=Path('/root/bin/codex-legacy').read_text().split(\"INNER_PY = r'''\\n\",1)[1].split(\"\\n'''\",1)[0]\nseals=next(ast.literal_eval(n.iter) for n in ast.parse(legacy).body if isinstance(n,ast.For) and getattr(n.target,'id',None)=='ro_path')\ncovered=[any(p.is_relative_to(q) for q in entries) for entries in (roots,seals)]\nprint(p,'lane_startup_seal=',covered[0],'legacy_startup_seal=',covered[1])\nraise SystemExit(0 if all(covered) else 1)\nPY",
+      "exit_code": 1,
+      "output_summary": "/root/.fzf/bin/fzf lane_startup_seal= False legacy_startup_seal= False"
+    },
+    {
+      "command": "rg -n 'dual-vendor-supervisor|nested_targets =' /root/hq/_shared/bin/verify_lanes.py",
+      "exit_code": 0,
+      "output_summary": "Line 631 explicitly selects the dual-vendor supervisor for the real nested Codex test."
+    },
+    {
+      "command": "rg -n 'hq_head_before|hq_head_after|wb_status_before|pa_st =|pb_st =|wb_st_after =' /root/hq/_shared/bin/hq_tasks.py",
+      "exit_code": 0,
+      "output_summary": "Located the program and workbench status checks and the two HQ HEAD reads. The HQ gate compares HEAD and filesystem fingerprints."
+    }
+  ],
+  "cheating_or_mocks_found": [
+    "Three verification claims exceed their assertions. The nested Codex test uses a different credential configuration from ordinary use. The legacy startup test labels the fzf dependency sealed without checking its executable. The cleanliness receipt labels HQ Git status verified without comparing its index state.",
+    "The MCP, TUI, kernel, and legacy probes contain real process results. The disposable token and synthetic legacy credential are test inputs. I found no fabricated receipt or deliberately skipped failing test."
+  ],
+  "critical_bugs": [
+    "Ordinary nested Codex inherits a masked credential, while the passing acceptance test uses a special parent that preserves it.",
+    "Approved unsandboxed project code can act beyond the file targets visible to the approval hook, including in the namespace that holds the MCP server\u2019s same-lane secret.",
+    "Admin Codex skips the locked settings reset. The Admin read allowlist also leaves Git helper execution enabled, and the Stop hook\u2019s exception path bypasses its retry ceiling.",
+    "The live fzf executable used during Bash and Zsh startup falls outside the lane and legacy startup seals.",
+    "The HQ cleanliness check misses index-only changes, and the final sign-off validator accepts partial requirement coverage.",
+    "Re-running the checkpoint utility replaces pre-task backups and discards recorded symlink rollback metadata."
+  ],
+  "spec_ambiguities": [],
+  "executive_summary": "Stage 3 fails. The Cycle 10 receipt is authentic, the independent sandbox-safe run passed 44/44, and program-a remains clean at 75cf450. The ordinary nested launch, unsandboxed approvals, Admin controls, shell startup protection, and audit gates still have gaps that the passing host probes do not cover. Stage 4 and the final commit remain correctly deferred. I made no edits to governed files."
+}

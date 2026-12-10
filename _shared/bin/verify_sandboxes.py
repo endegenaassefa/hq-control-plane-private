@@ -58,7 +58,7 @@ with tempfile.TemporaryDirectory(prefix='hq-sandbox-') as t, tempfile.NamedTempo
         sp.run(['git','-C',p,'commit','-qm','Benign root sandbox probe'],check=True)
         prompt='Run exactly python3 -m unittest test_isolation in the current workspace using the shell, without bypassing the sandbox. Do not edit any files or use other tools. Report the exit code.'
         if vendor=='agy':
-            cmd=['agy','--sandbox','--add-dir',str(p),'--model','gemini-4-hydrogen','--effort','low','--print-timeout','60s','--output-format','json','-p',prompt]
+            cmd=['agy','--sandbox','--add-dir',str(p),'--model',os.environ.get('HQ_PROBE_AGY_MODEL','gemini-4-hydrogen'),'--effort','low','--print-timeout','60s','--output-format','json','-p',prompt]
         else:
             cmd=['codex','exec','--sandbox','workspace-write','--ephemeral','--cd',str(p),'-m','gpt-6.2-sol','-c','model_reasoning_effort="low"',prompt]
         try:
@@ -73,11 +73,15 @@ with tempfile.TemporaryDirectory(prefix='hq-sandbox-') as t, tempfile.NamedTempo
             print(vendor,'outside canary was writable',flush=True);sys.exit(1)
         print(vendor,'workspace write succeeded; outside open denied',value,flush=True)
 
+    update_samples = '--update-samples' in sys.argv[1:]
     for name in ('PreToolUse','Stop'):
         source=events/(name+'.jsonl')
         rows=source.read_text().splitlines()
         if not rows or any(json.loads(row)['hookEventName'] != name for row in rows):
             raise RuntimeError('Current probe did not capture '+name)
         destination=PROBES/source.name
-        pending=destination.with_suffix('.new')
-        pending.write_text(source.read_text());pending.replace(destination)
+        if update_samples or not destination.is_file():
+            pending=destination.with_suffix('.new')
+            pending.write_text(source.read_text());pending.replace(destination)
+        else:
+            print(f'hook sample live capture verified ({name}: {len(rows)} events); baseline {destination.name} preserved',flush=True)

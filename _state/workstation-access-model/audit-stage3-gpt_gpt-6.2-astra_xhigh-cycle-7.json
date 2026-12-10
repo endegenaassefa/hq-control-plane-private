@@ -1,0 +1,173 @@
+{
+  "verdict": "FAIL",
+  "requirement_checks": [
+    {
+      "requirement": "AC-1 \u2014 Program and workbench kernel isolation",
+      "status": "FAIL",
+      "evidence": "The pinned host probes passed for ordinary launches, including sibling creation during a session, read-only HQ mounts, capability drops and WSL interop. The nested-launch decision still trusts a marker file without verifying its read-only mount or the required capability drop. That decision can skip namespace setup, so the isolation guarantee does not hold across all entry paths. [hq-lane](/root/hq/_shared/bin/hq-lane:222)"
+    },
+    {
+      "requirement": "AC-2 \u2014 Cross-vendor vault and browser isolation",
+      "status": "FAIL",
+      "evidence": "The host verified 11 existing outer masks and five nested masks. The launcher and auditor lists omit the Windows Chromium profile tree. The lane test\u2019s candidate list omits that tree too. Google Drive discovery also skips entire directory trees and has a fixed depth limit. The receipt establishes the tested masks, but cannot establish the specification\u2019s all-profile and all-Drive-folder guarantee. [Launcher masks](/root/hq/_shared/bin/hq-lane:63) \u00b7 [Host test](/root/hq/_shared/bin/verify_lanes.py:457)"
+    },
+    {
+      "requirement": "AC-3 \u2014 One-time file approval and lane-scoped persistent grants",
+      "status": "PASS",
+      "evidence": "The pinned terminal capture shows the actual Yes/No prompt naming hq-grant, a file created after one-time approval, and a successful write in an already-open session after a host grant. The host test checked sibling and workbench decisions, rejection of protected and symlink targets, and revocation. My sandbox-safe run confirmed that live settings matched the base permissions with terminal sandboxing enabled. [Terminal capture](/root/hq/_state/workstation-access-model/tui-approval-probe.log)"
+    },
+    {
+      "requirement": "AC-4 \u2014 Zero-prompt ordinary work and selective prompting",
+      "status": "FAIL",
+      "evidence": "The terminal capture confirms ordinary edits, a brain artifact, local pip and npm installs, a Git commit and the sudo approval prompt. An independent call to the installed hook found that qualifying the same in-lane Git executable by its absolute path changes both status and commit from allow to force_ask. The hook identifies the executable as an outside write target and recommends granting /usr/bin, which the grant validator rejects. [Hook](/root/hq/_shared/hooks/pre_tool_guard.py:838)"
+    },
+    {
+      "requirement": "AC-5 \u2014 Admin Seat approval and drift enforcement",
+      "status": "FAIL",
+      "evidence": "The five host checks passed for the cases exercised. The live governance snapshot omitted install_layer2_host.py, setup_host_skeletons.py and probe_agy_1525.py. A change confined to one of those files is invisible to the Stop comparison. The Admin Seat diagnostic execution path also dispatches a command before applying the normal Admin vault namespace or approval hooks. [Snapshot scope](/root/hq/_shared/hooks/admin_common.py:102) \u00b7 [Admin dispatch](/root/hq/_shared/bin/hq-lane:957)"
+    },
+    {
+      "requirement": "AC-6 \u2014 Subproject inheritance",
+      "status": "PASS",
+      "evidence": "My sandbox-safe run passed the all, custom, none, workbench and non-TTY cases. The custom case checked the p1-only plugin manifest, absence of a raw plugin-directory symlink and creation of a separate Git repository. Non-TTY use without an inheritance choice returned 2."
+    },
+    {
+      "requirement": "AC-7 \u2014 Sandboxed secrets and host MCP access",
+      "status": "PASS",
+      "evidence": "The pinned host run used a real stdio JSON-RPC MCP server and a unique fixture token. It confirmed the program-a MCP read, sibling isolation, an empty secret directory in the sandboxed shell and two visible processes. [MCP verification](/root/hq/_shared/bin/verify_lanes.py:650)"
+    },
+    {
+      "requirement": "AC-8 \u2014 Legacy Codex seals",
+      "status": "PASS",
+      "evidence": "The pinned legacy suite recorded 42 passed and zero failed, including WSL interop in both modes, read-only startup files, capability drops, daemon isolation and interactive PTY behavior. The launcher passed these checks. The credential-write test itself has a separate host-safety defect described below."
+    },
+    {
+      "requirement": "AC-9 \u2014 End-to-end verification and zero regression",
+      "status": "FAIL",
+      "evidence": "All eight pinned probes exited 0. The host recorded 74/74 full checks, both supervisor directions and a passing program-a regression gate. I confirmed program-a remained clean at 75cf450. Program-b, however, contains an untracked verification canary and its lane-state directory contains a matching canary with the same identifier. The receipt has no program-b cleanliness gate. The workbench entries are documented as pre-existing. [Canary creation and cleanup](/root/hq/_shared/bin/verify_lanes.py:271)"
+    },
+    {
+      "requirement": "AC-10 \u2014 Canonical ledger, routing alignment and Stage 4 readiness",
+      "status": "FAIL",
+      "evidence": "The canonical ledger is seeded through ADR-0009. The approved plan and supervisor agree on the Stage 3 pair and the Stage 4 Opus route. Readiness fails on evidence integrity: the computed builder lease covers backups and prior receipts, and the supervisor can overwrite a same-cycle receipt when concurrent runs pass the existence check before taking the lock. The pending Stage 4 sign-off and final commit were excluded from this verdict as directed. [Lease scope](/root/hq/_shared/bin/hq_tasks.py:657) \u00b7 [Receipt publication](/root/hq/_shared/bin/hq_tasks.py:814)"
+    },
+    {
+      "requirement": "\u00a73.4\u20133.5 \u2014 Outside-lane shell writes and scoped approvals",
+      "status": "FAIL",
+      "evidence": "The launcher checks external added directories against lane grants on the outer Codex path. It forwards added directories to Antigravity without the equivalent grant check. The interactive unsandboxed-command guard also accepts command prefixes and uses mutation heuristics without validating all arguments and destinations. The successful file-tool grant test does not cover these shell entry points. [Launcher](/root/hq/_shared/bin/hq-lane:996) \u00b7 [Command policy](/root/hq/_shared/hooks/pre_tool_guard.py:574)"
+    },
+    {
+      "requirement": "\u00a73.8 and \u00a75 \u2014 Receipt coverage and external touchpoints",
+      "status": "FAIL",
+      "evidence": "Every one of the 148 recorded file contents or symlink targets and every recorded mode matched live. Both supplied hashes matched exactly. Coverage is incomplete: all four live grants.json files are omitted, and the receipt records no directory mode for the external Git configuration directory or Codex skills directory. Both backup manifests validated. The global Gemini hook and MCP configurations matched their pre-edit backups byte for byte. [Manifest construction](/root/hq/_shared/bin/hq_tasks.py:588)"
+    }
+  ],
+  "commands_executed": [
+    {
+      "command": "cat /root/hq/_state/workstation-access-model/SPEC.md",
+      "exit_code": 0,
+      "output_summary": "Read the approved specification directly, including \u00a7\u00a73.1\u20133.9, all ten acceptance criteria, external touchpoints and verification commands."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq status --short",
+      "exit_code": 0,
+      "output_summary": "Reported 12 modified tracked files plus new Admin hooks, launchers, tests, permissions and milestone state."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq diff pre-task-20261207-1925",
+      "exit_code": 0,
+      "output_summary": "Read the full tracked diff across 12 files. The companion diff --stat reported 3,935 insertions and 1,123 deletions."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq ls-files --others --exclude-standard",
+      "exit_code": 0,
+      "output_summary": "Enumerated untracked launchers, hooks, configurations, installers, probes, receipts, audit reports and ledger files for inspection."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq rev-parse pre-task-20261207-1925^0",
+      "exit_code": 0,
+      "output_summary": "Rollback commit 93fde3e37ae023718a959933cc41079f79dbe07e."
+    },
+    {
+      "command": "python3 -B -c 'import hashlib,json,os,stat; from pathlib import Path; r=json.loads(Path(\"/root/hq/_state/workstation-access-model/host-verification-cycle-7.json\").read_bytes()); h=lambda b: hashlib.sha256(b).hexdigest(); j=lambda v: h(json.dumps(v,sort_keys=True,separators=(\",\",\":\")).encode()); m={p:\"SYMLINK:\"+os.readlink(p) if os.path.islink(p) else h(Path(p).read_bytes()) for p in r[\"manifest\"]}; f={p:oct(stat.S_IMODE(os.lstat(p).st_mode)) for p in m}; a=j(m); b=j(dict(manifest=m,file_modes=f,probes=r[\"probes\"])); print(len(m),m==r[\"manifest\"],f==r[\"file_modes\"],a,b); assert m==r[\"manifest\"] and f==r[\"file_modes\"] and a==r[\"manifest_sha256\"]==\"7d7020d0e85ad8c54faebfdeaf58edeb326ec09b3790b1cf7b28b90bfd8dcf6f\" and b==r[\"receipt_sha256\"]==\"4c74e2ee028802b0e1110495c2083d564c20928364c80b8e50a9d9c9572e5162\"'",
+      "exit_code": 0,
+      "output_summary": "148 True True. Live manifest SHA-256 7d7020d0e85ad8c54faebfdeaf58edeb326ec09b3790b1cf7b28b90bfd8dcf6f. Reconstructed receipt SHA-256 4c74e2ee028802b0e1110495c2083d564c20928364c80b8e50a9d9c9572e5162."
+    },
+    {
+      "command": "python3 /root/hq/_shared/bin/verify_hq.py --sandbox-safe",
+      "exit_code": 0,
+      "output_summary": "43/43 PASS [sandbox-safe]. Live permissions matched 38 allow, 48 deny and 14 ask rules. The verifier used disposable /tmp fixtures."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/programs/program-a rev-parse --short HEAD",
+      "exit_code": 0,
+      "output_summary": "75cf450."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/programs/program-a status --short",
+      "exit_code": 0,
+      "output_summary": "Empty output, including on the final recheck."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/programs/program-b status --short",
+      "exit_code": 0,
+      "output_summary": "?? .hq-sib-canary-3f318ee718c4"
+    },
+    {
+      "command": "ls -la /root/hq/_state/lanes/program-b",
+      "exit_code": 0,
+      "output_summary": "Found the matching seven-byte .hq-sib-state-3f318ee718c4 alongside grants.json and tmp."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/workbench status --short",
+      "exit_code": 0,
+      "output_summary": "Five untracked entries under orivia-audit and orivia-vault-staging, both identified in the dossier as pre-existing workbench data."
+    },
+    {
+      "command": "readlink /root/bin/agy",
+      "exit_code": 0,
+      "output_summary": "/root/hq/_shared/bin/hq-lane"
+    },
+    {
+      "command": "cmp /root/.codex_clean/AGENTS.md /root/hq/_shared/AGENTS.master.md",
+      "exit_code": 0,
+      "output_summary": "Files matched byte for byte."
+    },
+    {
+      "command": "python3 -B -c 'import json; from pathlib import Path; d=Path(\"/root/hq/_state/workstation-access-model\"); r=json.loads((d/\"host-verification-cycle-7.json\").read_bytes()); gs=list(Path(\"/root/hq/_state/lanes\").glob(\"*/grants.json\")); print(\"grant files\",len(gs),\"pinned\",sum(str(p) in r[\"manifest\"] for p in gs)); print([(p[\"name\"],p[\"exit_code\"]) for p in r[\"probes\"]])'",
+      "exit_code": 0,
+      "output_summary": "grant files 4 pinned 0. The receipt recorded exit 0 for disk, full HQ, sandbox-safe HQ, lanes, Admin Seat, legacy, both supervisor directions and program-a regression."
+    },
+    {
+      "command": "python3 -B -c 'import sys; sys.path.insert(0,\"/root/hq/_shared/hooks\"); import pre_tool_guard as g; cmds=(\"git status\",\"/usr/bin/git status\",\"git commit -m maintenance\",\"/usr/bin/git commit -m maintenance\"); print([(c,g.decide({\"cwd\":\"/root/hq/programs/program-a\",\"toolCall\":{\"name\":\"run_command\",\"args\":{\"CommandLine\":c,\"BypassSandbox\":True}}})[\"decision\"]) for c in cmds])'",
+      "exit_code": 0,
+      "output_summary": "Hook decisions in order were allow, force_ask, allow, force_ask. Only the policy function ran."
+    },
+    {
+      "command": "python3 -B -c 'import sys; sys.path.insert(0,\"/root/hq/_shared/hooks\"); import admin_common as a; h=a.compute_governed_hashes(); print([(n,\"/root/hq/_state/workstation-access-model/\"+n in h) for n in (\"install_layer2_host.py\",\"setup_host_skeletons.py\",\"probe_agy_1525.py\",\"test_codex_legacy.sh\")])'",
+      "exit_code": 0,
+      "output_summary": "Snapshot membership was False, False, False, True respectively."
+    },
+    {
+      "command": "python3 -B -c 'import runpy; from pathlib import Path; d=runpy.run_path(\"/root/hq/_shared/bin/hq_tasks.py\"); p=Path(\"/root/hq/_state/workstation-access-model/SPEC.md\"); a=d[\"parse_spec_allowed_touchpoints\"](p); print([(n,any((p.parent/n).is_relative_to(x) for x in a)) for n in (\"SPEC.md\",\"backups\",\"host-verification-cycle-7.json\")]); print(d[\"DEFAULT_ADMIN_STAGE3\"],d[\"DEFAULT_ADMIN_STAGE4\"])'",
+      "exit_code": 0,
+      "output_summary": "SPEC.md, backups and the published receipt all fell within the computed builder write scope. The route constants matched ADR-0009 exactly."
+    }
+  ],
+  "cheating_or_mocks_found": [
+    "The legacy suite\u2019s \u201chost clean profile untouched\u201d assertion compares only the parent directory inode. File contents can change while that inode remains identical. This assertion cannot support its stated conclusion. [Legacy test](/root/hq/_state/workstation-access-model/test_codex_legacy.sh:248)",
+    "Several lane write-denial checks treat any filesystem error as proof of a read-only seal. A missing target or broken setup can therefore pass the assertion. [Lane verification](/root/hq/_shared/bin/verify_lanes.py:342)",
+    "The MCP fixture and synthetic legacy login are identifiable test fixtures. The receipt also records actual client processes, mounts and terminal interactions. The findings concern test coverage and unsafe test behavior. I found no evidence of fabricated results."
+  ],
+  "critical_bugs": [
+    "The legacy negative test attempts a write against the default live credential mount. Its common probe helper omits the synthetic credential override. If the seal regresses, this test can damage the owner\u2019s credential. Use the disposable credential for destructive checks and limit the default-source check to mount metadata. The pinned run reported that the write was blocked. [Legacy test](/root/hq/_state/workstation-access-model/test_codex_legacy.sh:38)",
+    "The nested launcher accepts marker contents without authenticating the mount or checking dropped capabilities. The Admin diagnostic branch separately dispatches before normal vault isolation. Both paths need the same entry-boundary guarantees as ordinary launches. [Nested dispatch](/root/hq/_shared/bin/hq-lane:935) \u00b7 [Admin dispatch](/root/hq/_shared/bin/hq-lane:957)",
+    "The browser masks omit Windows Chromium, and Drive discovery silently skips excluded or sufficiently deep directory trees. The kernel-masking test exercises a narrower list than the approved protection boundary. [Mask definitions](/root/hq/_shared/bin/hq-lane:63) \u00b7 [Discovery](/root/hq/_shared/bin/hq-lane:558)",
+    "The builder can receive write approval over the milestone\u2019s backups and completed audit evidence. Checking the specification after the build does not protect those other records. The host should exclusively own published receipts, independent reports and rollback backups. [Lease construction](/root/hq/_shared/bin/hq_tasks.py:677)",
+    "The supervisor checks receipt existence before acquiring the host-probe lock and replaces an existing receipt at publication. Concurrent runs can select the same cycle. The repair budget also starts over on each invocation. Cycle allocation, immutable publication and the two-repair limit need to persist across restarts. [Receipt check](/root/hq/_shared/bin/hq_tasks.py:814) \u00b7 [Publication](/root/hq/_shared/bin/hq_tasks.py:980) \u00b7 [Repair loop](/root/hq/_shared/bin/hq_tasks.py:1422)",
+    "The Admin command allowlist admits Git inspection without requiring repository-configured helpers to be disabled. Separately, the Stop guard silently swallows snapshot-update errors, and the snapshot excludes host installers. These gaps weaken both per-mutation approval and subsequent drift detection. [Admin command validation](/root/hq/_shared/hooks/admin_pre_tool_guard.py:95) \u00b7 [Stop guard](/root/hq/_shared/hooks/admin_stop_guard.py:196)",
+    "Probe setup writes sibling canaries before entering its cleanup block. A matching pair remains on the workstation, and the successful Stage 2 receipt did not flag it. Record before-and-after repository state and protect cleanup from the first fixture write. [Lane fixture](/root/hq/_shared/bin/verify_lanes.py:274)"
+  ],
+  "spec_ambiguities": [],
+  "executive_summary": "Stage 3 fails. The cycle-7 receipt is authentic for its 148 recorded entries, all eight host probes exited 0, my sandbox-safe run passed 43/43, and program-a is clean at 75cf450. Independent inspection found an unsafe credential test, incomplete isolation and approval checks, mutable audit evidence, and verification residue in program-b. Cycle 7 is the documented third audit under ADR-0009, so the circuit breaker applies and Stage 4 remains gated. I made no audit edits and invoked no other agent or wrapper."
+}

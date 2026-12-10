@@ -1,0 +1,10 @@
+# HQ Workstation Iteration Log
+
+| Date (UTC) | Milestone | Rollback Tag | Key Outcome & Evidence |
+|---|---|---|---|
+| 2026-12-02 | `bootstrap` | `pre-task-20261202-1933` | Initialized `/root/hq`, clean Codex profile, rules/skills/hooks, Chromium MCP; `verify-hq-setup.sh` 59/59 PASS; commit `884e53d`. |
+| 2026-12-03 | `permission-refinement` | `pre-task-20261202-2241` | Refined global `settings.json` ask rules and added `hq-agy --approve-paths`; `verify-hq-setup.sh` 63/63 PASS; Neon independent audit PASS; commits `6a8ee42`..`5033ae6`. |
+| 2026-12-03 | `control-plane-hardening` | `pre-task-20261203-2300` | Separated strict vs native interactive CLI policy, pinned `chrome-devtools-mcp@1.15.0`, verified both supervisor directions; `verify-hq-setup.sh` 66/66 PASS; Neon audit PASS; commits `294fadf`..`93fde3e`. |
+| 2026-12-07 | `workstation-access-model` (Stage 1 Seed) | `pre-task-20261207-1925` | Installed Layers 1-2 (`base-permissions.json`, `hq-grant`, `hq-lane`, `/root/bin/agy`, `.hq_env`, hardened `codex-legacy` 32/32 PASS), refined `pre_tool_guard.py`, built `/root/hq` Admin Seat (`AGENTS.md`, `.agents/hooks.json`, `admin_*` hooks), applied Owner Routing Amendment, and seeded `_state/workstation/` ledger. |
+| 2026-12-08 | `workstation-access-model` (Repair Cycle 1) | `pre-task-20261207-1925` | Completed Stage 2 Cycle 1 (8/8 host probes PASS) and Stage 3 Cycle 1 parallel audits (`Astra XHigh` + `Carbon High`); closed all findings in Repair Cycle 1. |
+| 2026-12-08 | `workstation-access-model` (Repair Cycle 2) | `pre-task-20261207-1925` | Completed Stage 2 Cycle 2 (8/8 PASS, 128 files, `manifest_sha256=0255dacfb6292b22ef4df86601e7d92fd6305fe4ec6b2dd8fda0fd167aa3cfa7`); Astra XHigh Cycle 2 passed AC-1/6/7 and flagged 7 final items; Carbon High exited 3 when Gemini weekly quota hit 0% (0.15%, resets 2026-12-13T18:47:09Z). Closed all 7 Astra Cycle 2 findings in Repair Cycle 2 (`test_codex_legacy.sh` 33/33 PASS) and queued Option A vs Option B routing decision in `DECISION_QUEUE.md`. |

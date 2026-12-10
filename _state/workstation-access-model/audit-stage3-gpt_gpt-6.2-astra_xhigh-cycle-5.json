@@ -1,0 +1,189 @@
+{
+  "verdict": "FAIL",
+  "requirement_checks": [
+    {
+      "requirement": "Cycle 5 receipt integrity and live file modes",
+      "status": "PASS",
+      "evidence": "I independently read all 133 listed files or symlink targets and checked all 133 POSIX modes. The live manifest SHA-256 was 6e3d70acad4abbfa3f4d06a8b8dc7809b56c7cbcb60ace2f1cce7f58f3fe52d9. Rebuilding the receipt body from the live manifest, live modes, and recorded probes produced 1af875f8766010f14d34f8acc251ce241989148f534663340554746c427c3007. Both matched the supplied pins. The live SPEC also matched its recorded SHA-256."
+    },
+    {
+      "requirement": "AC-1 \u2014 Program, workbench, and general lane kernel isolation",
+      "status": "PASS",
+      "evidence": "The authenticated host probe demonstrated own-lane writes, hidden sibling program/state/secrets including mid-session creations, read-only HQ and control files, five dropped capabilities, blocked remounts, isolated process visibility, and the default and opt-in WSL behaviors. Workbench could read both programs and write neither. These results cover the ordinary lane launches tested."
+    },
+    {
+      "requirement": "AC-2 and \u00a73.1 \u2014 Cross-vendor isolation for outer and nested Codex",
+      "status": "FAIL",
+      "evidence": "The host verified 11 outer masks and five nested masks on the normal Codex sandbox path. In hq-lane:883\u2013895, the nested command-execution branch dispatches the command before applying the Codex-specific namespace. The probe uses that execution facility for outer checks but exercises a different dispatch branch for nested checks. The guarantee does not hold across both supported paths."
+    },
+    {
+      "requirement": "AC-3 and \u00a73.4 \u2014 One-time approval and persistent lane-scoped grants",
+      "status": "FAIL",
+      "evidence": "The TUI displayed the expected approval reason, protected grants were rejected, other lanes still asked, and a fresh program-a client wrote successfully after approval. The test terminates the original TUI at its prompt. Its mid-session check calls the hook in a Python process, and the subsequent file write starts a new client. Neither accepting one write nor completing a newly granted write in the already-open TUI was verified. See verify_lanes.py:102\u2013121 and 398\u2013435."
+    },
+    {
+      "requirement": "AC-4 \u2014 Zero-prompt ordinary work, selective reads, and vital prompts",
+      "status": "FAIL",
+      "evidence": "The host recorded real edits, a session artifact, Git commit, local pip install, tests, cleanup, permitted directory reads, sensitive-directory masking, and a live sudo prompt. The installed-client sequence in verify_lanes.py:462\u2013488 contains no local npm install. The settings test establishes that npm is absent from the ask list. That leaves the required zero-prompt npm behavior unverified on the live client."
+    },
+    {
+      "requirement": "AC-5 and \u00a73.6 \u2014 Admin Seat approvals, decision history, drift checks, and read-only Codex",
+      "status": "FAIL",
+      "evidence": "The host passed strict activation, ordinary read/write decisions, real governed-edit checks, the retry ceiling, and default read-only Admin Codex. SessionStart truncates the joined ADRs at 8,000 characters. The current ADR-0009 starts at character offset 8,704 and its entry is omitted. Stop also returns early for ledger-only changes, before checking whether earlier ADRs were altered. See admin_session_start.py:79\u201380 and admin_stop_guard.py:120\u2013148."
+    },
+    {
+      "requirement": "AC-6 and \u00a73.7 \u2014 Subproject inheritance",
+      "status": "PASS",
+      "evidence": "My sandbox-safe run exercised the real creation code for all, filtered custom, none, and workbench. It checked the plugin manifest and absence of a raw plugin-directory link, independent Git initialization, and exit 2 for the noninteractive invocation without an inheritance selection."
+    },
+    {
+      "requirement": "AC-7 \u2014 Per-program secrets and MCP access",
+      "status": "PASS",
+      "evidence": "The pinned host run used a real stdio MCP server and a disposable token. The server read the program-a token and reported the sibling absent. The ordinary sandboxed program-a shell saw an empty secrets directory and two processes. The program-b, workbench, and outer Codex checks also passed."
+    },
+    {
+      "requirement": "AC-8 \u2014 Legacy Codex seals, WSL opt-in, dotfiles, and capability drops",
+      "status": "PASS",
+      "evidence": "The authenticated host suite recorded 41 passed and 0 failed. The launcher implements the listed read-only mounts, five capability drops, default WSL mask, and explicit interop opt-in. The broader future-shell protection required by \u00a73.9 has a separate failure."
+    },
+    {
+      "requirement": "\u00a73.9 \u2014 Legacy sessions cannot poison future HQ shells",
+      "status": "FAIL",
+      "evidence": "The launcher seals the named shell startup files. The live zsh startup file also sources existing user-owned shell code outside those mounts. A legacy session retains write access to those dependencies. Protecting the startup file alone leaves the code executed by the next HQ shell mutable. See codex-legacy:232\u2013240 and /root/.zshrc:75, 124, and 154."
+    },
+    {
+      "requirement": "AC-9 \u2014 End-to-end host verification and zero regression",
+      "status": "FAIL",
+      "evidence": "All eight host probes exited 0. The full suite passed 74/74, my sandbox-safe run passed 43/43, both supervisor directions passed, and the frozen program passed 50 tests and its benchmark. I independently confirmed clean program-a at 75cf450 and clean program-b. The host verifier itself rewrites tracked bootstrap evidence, and those files appear in the rollback diff. Full verification also creates temporary fixtures in the frozen program tree. Clean final Git status confirms the tracked program state, while the stronger read-only and zero-dirty-file claims fail. Workbench had five untracked status entries documented as pre-existing."
+    },
+    {
+      "requirement": "AC-10 \u2014 Ledger seeding, both Stage 3 verdicts, and mandatory Stage 4 sign-off",
+      "status": "FAIL",
+      "evidence": "The canonical ledgers exist through ADR-0009. The default Stage 3 and Stage 4 routes match the approved models and efforts. This Stage 3 audit failed, and STAGE4_SIGNOFF.md was absent. The dossier labels AC-10 in progress but also uses completed-tense language for the final audit. There is no completed sign-off to credit."
+    },
+    {
+      "requirement": "\u00a7\u00a72, 3.2, and 3.3 \u2014 Permanent vault coverage",
+      "status": "FAIL",
+      "evidence": "The named paths exercised by the probes were protected. Drive-folder discovery skips whole directory trees and stops at fixed depths. The dedicated admin-auditor namespace builders use a separate mask list without Drive-folder discovery. The implementation therefore cannot support the specification's unconditional kernel-mask claim for all matching folders. See hq-lane:521\u2013553 and hq_tasks.py:924\u2013928."
+    },
+    {
+      "requirement": "\u00a7\u00a73.1, 3.4, and 3.5 \u2014 Canonical write scope and scoped shell approval",
+      "status": "FAIL",
+      "evidence": "The launcher validates caller-supplied write rules using case-insensitive containment even on Linux. Also, the interactive unsandboxed hook permits unknown commands when its text scan finds no outside path. It cannot establish that the command confines its writes to the approved directory. For general launches with a directory override, the marker uses the original working directory as its root. See hq-lane:292\u2013307, 757\u2013759, and 961\u2013967, and pre_tool_guard.py:811\u2013832."
+    },
+    {
+      "requirement": "\u00a73.8 and \u00a75 \u2014 Complete receipt coverage, backup validation, and serialized builder settings",
+      "status": "FAIL",
+      "evidence": "All 11 backup payloads matched their respective backup manifests when checked independently. The supervisor skips records without an exists field, which skips all five records in the legacy-fixes manifest. The receipt omits 14 Git-listed files, including six legacy backup artifacts. This is a coverage failure despite the correct pins for the 133 included entries. The supervisor also performs an unconditional settings restoration after releasing its builder lock, allowing overlapping runs to disturb the next builder's settings."
+    }
+  ],
+  "commands_executed": [
+    {
+      "command": "cat /root/hq/_state/workstation-access-model/SPEC.md",
+      "exit_code": 0,
+      "output_summary": "Read the approved specification directly, including sections 1\u20136 and AC-1 through AC-10."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq status --short",
+      "exit_code": 0,
+      "output_summary": "12 tracked files modified. New launchers, hooks, permissions, governance files, and milestone directories were untracked."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq diff pre-task-20261207-1925",
+      "exit_code": 0,
+      "output_summary": "Read the tracked rollback diff, including launcher, supervisor, hook, verifier, ledger, and bootstrap evidence changes."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq diff --stat pre-task-20261207-1925",
+      "exit_code": 0,
+      "output_summary": "12 files changed, 3,607 insertions, 1,123 deletions."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq rev-parse 'pre-task-20261207-1925^{commit}'",
+      "exit_code": 0,
+      "output_summary": "93fde3e37ae023718a959933cc41079f79dbe07e"
+    },
+    {
+      "command": "python3 -B - <<'PY'\nfrom pathlib import Path\nimport json, subprocess\ndef read_file(p):\n    return Path(p).read_text()\npaths = subprocess.check_output(['git','--no-optional-locks','-C','/root/hq','ls-files','--others','--modified','--exclude-standard','-z']).decode().split('\\0')\nfiles = [Path('/root/hq')/p for p in paths if p and (p.startswith(('_shared/','.agents/')) or p.endswith(('.sh','.py')) or p in ('AGENTS.md','.gitignore'))]\nreceipt = json.loads(read_file('/root/hq/_state/workstation-access-model/host-verification-cycle-5.json'))\nfiles += [Path(p) for p in receipt['manifest'] if not p.startswith('/root/hq/') and Path(p).is_file() and p != '/root/bin/agy']\nfor p in dict.fromkeys(files):\n    print(json.dumps([str(p),read_file(p)]))\nPY",
+      "exit_code": 0,
+      "output_summary": "Read 50 source and configuration paths, including untracked scripts, hooks, host settings, both clients' configuration, the legacy launcher, and shell dotfiles."
+    },
+    {
+      "command": "readlink /root/bin/agy",
+      "exit_code": 0,
+      "output_summary": "/root/hq/_shared/bin/hq-lane"
+    },
+    {
+      "command": "python3 -B -c 'from pathlib import Path; import json,hashlib,stat,os; d=json.loads(Path(\"/root/hq/_state/workstation-access-model/host-verification-cycle-5.json\").read_bytes()); H=lambda a:hashlib.sha256(json.dumps(a,sort_keys=True,separators=(\",\",\":\")).encode()).hexdigest(); m={n:(\"SYMLINK:\"+os.readlink(n) if Path(n).is_symlink() else hashlib.sha256(Path(n).read_bytes()).hexdigest()) for n in d[\"manifest\"]}; f={n:oct(stat.S_IMODE(os.lstat(n).st_mode)) for n in m}; r=H(dict(manifest=m,file_modes=f,probes=d[\"probes\"])); print(len(m),f==d[\"file_modes\"],H(m),r); assert m==d[\"manifest\"] and f==d[\"file_modes\"] and H(m)==d[\"manifest_sha256\"]==\"6e3d70acad4abbfa3f4d06a8b8dc7809b56c7cbcb60ace2f1cce7f58f3fe52d9\" and r==d[\"receipt_sha256\"]==\"1af875f8766010f14d34f8acc251ce241989148f534663340554746c427c3007\"'",
+      "exit_code": 0,
+      "output_summary": "133 True 6e3d70acad4abbfa3f4d06a8b8dc7809b56c7cbcb60ace2f1cce7f58f3fe52d9 1af875f8766010f14d34f8acc251ce241989148f534663340554746c427c3007"
+    },
+    {
+      "command": "python3 /root/hq/_shared/bin/verify_hq.py --sandbox-safe",
+      "exit_code": 0,
+      "output_summary": "43/43 PASS [sandbox-safe]. Live settings matched the base with 38 allow, 48 deny, and 14 ask rules. The verifier compiled 17 files and checked 141 files for home-path correctness."
+    },
+    {
+      "command": "jq -r '.probes[] | [.name, .exit_code, (.stdout_tail | split(\"\\n\") | map(select(length > 0)) | .[-3:] | join(\" / \"))] | @tsv' /root/hq/_state/workstation-access-model/host-verification-cycle-5.json",
+      "exit_code": 0,
+      "output_summary": "Eight host exits of 0. Full HQ 74/74, sandbox-safe 43/43, lanes 6/6, Admin Seat 5/5, legacy 41/41, both supervisor directions PASS, and PROGRAM_A_LANE_REGRESSION_PASS rev=75cf450 clean=true."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/programs/program-a rev-parse --short HEAD",
+      "exit_code": 0,
+      "output_summary": "75cf450"
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/programs/program-a status --short",
+      "exit_code": 0,
+      "output_summary": "Empty output before and after independent verification."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/programs/program-b status --short",
+      "exit_code": 0,
+      "output_summary": "Empty output."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/workbench status --short",
+      "exit_code": 0,
+      "output_summary": "Four untracked reports under orivia-audit and one orivia-vault-staging directory entry."
+    },
+    {
+      "command": "python3 -B -c 'import json,subprocess; from pathlib import Path; h=Path(\"/root/hq\"); m=json.loads((h/\"_state/workstation-access-model/host-verification-cycle-5.json\").read_bytes())[\"manifest\"]; files=subprocess.check_output([\"git\",\"--no-optional-locks\",\"-C\",str(h),\"ls-files\",\"-coz\",\"--exclude-standard\"]).decode().split(\"\\0\"); miss=[p for p in files if p and str(h/p) not in m]; print(len(miss),sum(\"/backups/\" in p for p in miss),sum(\"/audit-stage\" in p for p in miss),sum(\"/host-verification-\" in p for p in miss))'",
+      "exit_code": 0,
+      "output_summary": "14 6 3 5 \u2014 six backup artifacts, three earlier audit reports, and five receipts including cycle 5 itself."
+    },
+    {
+      "command": "python3 -B -c 'import json,hashlib; from pathlib import Path; s=Path(\"/root/hq/_state\"); ds=[json.loads((s/k/\"backups/manifest.json\").read_bytes())[\"backups\"].values() for k in (\"workstation-access-model\",\"codex-legacy-fixes\")]; print([(len(v),sum(bool(r.get(\"exists\")) for r in v),sum(hashlib.sha256(Path(r[\"backup\"]).read_bytes()).hexdigest()==r[\"sha256\"] for r in v)) for v in ds])'",
+      "exit_code": 0,
+      "output_summary": "[(6, 6, 6), (5, 0, 5)]. All backup hashes matched. Zero of the five legacy records satisfy the supervisor's exists-field check."
+    },
+    {
+      "command": "python3 -B -c 'from pathlib import Path; p=Path(\"/root/hq/_state/workstation/DECISIONS.md\"); entries=[\"## \"+e.strip() for e in p.read_text().split(\"\\n## \")[1:]]; data=\"\\n\\n\".join(entries[-10:]); print(len(entries),len(data),data.find(\"## ADR-0009\"),\"ADR-0009\" in data[:8000]); print(\"workstation state chars\",len(p.with_name(\"WORKSTATION_STATE.md\").read_text().strip()))'",
+      "exit_code": 0,
+      "output_summary": "9 10150 8704 False. The workstation state fits at 5,631 characters. The latest decision falls outside the injected decision text."
+    },
+    {
+      "command": "test -f /root/hq/_state/workstation-access-model/STAGE4_SIGNOFF.md",
+      "exit_code": 1,
+      "output_summary": "Stage 4 sign-off was absent."
+    }
+  ],
+  "cheating_or_mocks_found": [
+    "The host evidence includes real kernel mounts, a real TUI, real clients, and a real MCP transport. The disposable MCP token and synthetic legacy credential are test fixtures. I found no evidence that the recorded probe exits were fabricated.",
+    "Several assertions establish less than their labels claim. The mid-session grant assertion observes a hook decision, the Admin Seat history test looks for older ADRs, and the local-install TUI test exercises pip only.",
+    "The rollback verifier compared the retained deny list against its baseline. Current verify_hq.py:337\u2013369 checks selected required entries and equality with the new template. A deny omitted from both the template and live settings can escape that regression check.",
+    "The legacy terminal-restoration assertion searches the transcript for a marker also present in the command sent to the terminal. Echoed input can satisfy that assertion without proving terminal restoration."
+  ],
+  "critical_bugs": [
+    "Nested launcher dispatch can omit the Codex-specific masks. Apply the vendor boundary before selecting the nested command path. See hq-lane:883.",
+    "Write authorization uses different Linux path-comparison rules across the launcher, hook, and lease checks. The unsandboxed fallback also treats unknown command effects as in scope. See hq-lane:307, pre_tool_guard.py:218 and 823, and admin_common.py:196.",
+    "Admin governance loses the latest binding routing decision during session startup and permits ledger-only rewrites to finish without append-only validation. See admin_session_start.py:80 and admin_stop_guard.py:127.",
+    "Legacy shell sealing leaves live startup dependencies writable, defeating the promised protection for subsequent HQ shells. See codex-legacy:232 and /root/.zshrc:75.",
+    "Backup validation silently skips an entire live backup-manifest format. Receipt generation also excludes rollback artifacts and prior evidence needed to establish complete coverage. See hq_tasks.py:584 and 672\u2013687.",
+    "Builder settings can be restored outside the builder lock. An overlapping run can replace the next builder's scoped permissions after its lease starts. See hq_tasks.py:730\u2013763 and 1236.",
+    "Admin builder routing locks the default auditors but accepts the caller's lead model and effort for repairs without enforcing Gemini 4 Neon at XHigh. See hq_tasks.py:1177\u20131193 and 1221\u20131225."
+  ],
+  "spec_ambiguities": [],
+  "executive_summary": "Stage 3 failed. Both supplied hashes matched, all 133 listed modes matched, all eight recorded host probes passed, and my independent verifier passed 43/43. Program-a remained clean at 75cf450. The release blockers are incomplete nested isolation, write approvals that can exceed scope, missing decision history, and incomplete verification of rollback evidence. The dossier records two prior failed audit cycles and two repairs. This third failed audit reaches the owner's circuit breaker. Stage 4 sign-off remains outstanding. I made no repository or host configuration edits."
+}

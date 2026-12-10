@@ -1,0 +1,30 @@
+{
+  "hq-admin-seat": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "/root/hq/_shared/hooks/admin_session_start.py",
+        "timeout": 15
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/root/hq/_shared/hooks/admin_pre_tool_guard.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "/root/hq/_shared/hooks/admin_stop_guard.py",
+        "timeout": 15
+      }
+    ]
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "verdict": "FAIL",
+  "requirement_checks": [
+    {
+      "requirement": "AC-1 \u2014 Program and workbench kernel isolation",
+      "status": "FAIL",
+      "evidence": "The pinned host probes confirmed own-lane writes, sibling isolation including mid-session creation, read-only HQ mounts, capability drops, PID isolation, and default WSL interop blocking. One live shell-startup dependency remains outside the required seal. Bash and Zsh both evaluate initialization code from /usr/local/bin/oh-my-posh. The lane launcher's read-only mount list omits the executable and its parent."
+    },
+    {
+      "requirement": "AC-2 \u2014 Cross-vendor vault isolation",
+      "status": "FAIL",
+      "evidence": "The host verified 13 outer Codex directory masks, the ordinary program-a Antigravity masks, and five nested Codex masks. The standalone Admin Antigravity branch executes the client at hq-lane:733 before reaching the Codex credential and history masks at line 867. The Admin host probe checks SSH and quarantine in that branch. It does not establish the permanent cross-vendor protection required by \u00a72."
+    },
+    {
+      "requirement": "AC-3 \u2014 Scoped writes and persistent folder grants",
+      "status": "FAIL",
+      "evidence": "The terminal capture confirms one-time approval and an already-open session honoring a new grant without a second prompt. However, the actual validator used by hq-grant accepted /root/.fzf, a shell-startup control directory explicitly sealed by ADR-0013. This permits recording and advertising an invalid grant even though the lane's read-only mount can still block the write. The general-lane --add-dir validator also returns without checking the folder against live grants."
+    },
+    {
+      "requirement": "AC-4 \u2014 Zero-prompt ordinary work and selective credential masking",
+      "status": "FAIL",
+      "evidence": "The terminal capture shows ordinary work completed without a prompt and sudo triggered one. The host also verified empty sensitive configuration directories inside agy --sandbox. In hq-lane, the outer non-admin namespace masks the Antigravity credential directory only on the Codex branch. Antigravity's interactive bypass runners inherit the outer namespace. ADR-0013 allows those runners access to same-lane MCP secrets, while \u00a72 retains the permanent vendor-credential boundary. The inner-sandbox test does not verify that boundary for the outer runners."
+    },
+    {
+      "requirement": "AC-5 \u2014 Admin Seat approvals, state injection, and drift checks",
+      "status": "FAIL",
+      "evidence": "The host suite passed 5/5, including exact-directory activation, default read-only Admin Codex, and Stop retry handling. Two requirements still fail. The Admin Git guard treats diff.textconv=false as disabling repository-configured text conversion, although the installed Git lists text conversion settings per driver. Separately, the SessionStart size limit includes only ADR-0008 through ADR-0013 from the current ledger. Its header reports ten decisions, but the owner receives six."
+    },
+    {
+      "requirement": "AC-6 \u2014 Subproject inheritance",
+      "status": "PASS",
+      "evidence": "My sandbox-safe run passed all, custom, none, workbench, and missing non-interactive selection cases. The filtered plugin case selected p1 without a raw plugin-directory link. The clean-room case initialized its own Git repository, and missing non-interactive selection exited 2."
+    },
+    {
+      "requirement": "AC-7 \u2014 Project secrets and MCP",
+      "status": "PASS",
+      "evidence": "The pinned host probe used a real stdio MCP server to read its disposable program-a token. The sibling was absent. The sandboxed Antigravity command saw an empty secrets directory and two processes. The other program, workbench, and Codex checks passed. This assessment applies the same-lane runner exception approved in ADR-0013."
+    },
+    {
+      "requirement": "AC-8 \u2014 Legacy Codex",
+      "status": "FAIL",
+      "evidence": "The pinned legacy suite passed 45/45, including the original seals, WSL opt-in, capability drops, and interactive terminal checks. The installed legacy launcher has the same shell-startup omission as the lane launcher. Its read-only list at /root/bin/codex-legacy:248 leaves the executable that generates the live Bash and Zsh initialization code outside the seal. The installer contains the same launcher bytes."
+    },
+    {
+      "requirement": "AC-9 \u2014 End-to-end host verification and project regression",
+      "status": "PASS",
+      "evidence": "All nine pinned host probes recorded exit 0. Results included 75/75 full checks, 44/44 sandbox-safe checks, both workbench supervisor directions, and the program-a test and benchmark gate with 2,990 filesystem entries unchanged. I independently reproduced 44/44 and confirmed program-a clean at 75cf450. Program-b status was empty. Workbench had pre-existing untracked entries, and the host gate compared its before and after states. The ledger records agy 1.5.27 and codex-cli 0.174.0. The 1.5.25 pre-edit run is historical evidence."
+    },
+    {
+      "requirement": "AC-10 \u2014 Ledger seeding, routing alignment, and Stage 4 readiness",
+      "status": "FAIL",
+      "evidence": "The canonical ledgers are seeded through ADR-0013. The Stage 3 and Stage 4 model routes match ADR-0009. The handoff still permits incomplete evidence. The Stage 4 coverage validator pools AC labels across rows, so it cannot enforce an individual evidence row for each criterion. The sign-off writer also omits the rollback tag and executed command results. These are defects in the handoff code. Stage 4 and the final commit are correctly pending."
+    },
+    {
+      "requirement": "\u00a73.8 and \u00a75 \u2014 Receipt coverage and external rollback evidence",
+      "status": "FAIL",
+      "evidence": "All 154 recorded live entries, all 154 file modes, both directory modes, and both supplied hashes matched. Four live .zcompdump files that the launchers can create or seal are absent from the manifest. The backup also records that /root/.config/git already existed without recording its original mode. Setup and subsequent launches unconditionally chmod that directory despite \u00a75 limiting the change to an absent directory. The original mode cannot be recovered from this checkpoint."
+    }
+  ],
+  "commands_executed": [
+    {
+      "command": "cat /root/hq/_state/workstation-access-model/SPEC.md",
+      "exit_code": 0,
+      "output_summary": "Read the approved specification directly, including all ten acceptance criteria and the ADR-0013 boundaries."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq status --short",
+      "exit_code": 0,
+      "output_summary": "12 tracked paths modified. The new launchers, hooks, configuration, and milestone records also appeared as untracked. The same short status was present at the end of the audit."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq diff pre-task-20261207-1925",
+      "exit_code": 0,
+      "output_summary": "Returned the full tracked diff across 12 files. Untracked implementation files and external touchpoints were read separately."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq rev-parse pre-task-20261207-1925^0",
+      "exit_code": 0,
+      "output_summary": "93fde3e37ae023718a959933cc41079f79dbe07e"
+    },
+    {
+      "command": "python3 -B - <<'PY'\nimport hashlib, json, os, stat\nfrom pathlib import Path\nr=json.loads(Path('/root/hq/_state/workstation-access-model/host-verification-cycle-11.json').read_bytes())\ndef pin(x): return hashlib.sha256(json.dumps(x,sort_keys=True,separators=(',',':')).encode()).hexdigest()\nm={k:'SYMLINK:'+os.readlink(k) if os.path.islink(k) else hashlib.sha256(Path(k).read_bytes()).hexdigest() for k in r['manifest']}\ndef modes(keys): return {k:oct(stat.S_IMODE(os.lstat(k).st_mode)) for k in keys}\nf=modes(m)\nd=modes(r['dir_modes'])\nassert all(stat.S_ISDIR(os.lstat(k).st_mode) for k in d)\nassert (m,f,d)==(r['manifest'],r['file_modes'],r['dir_modes'])\nh=pin(dict(manifest=m,file_modes=f,dir_modes=d,probes=r['probes']))\nassert pin(m)==r['manifest_sha256']=='56d9b7703770d54c682f7bc216f77c26b76ca0044f928d04d256ca100c6d7af8'\nassert h==r['receipt_sha256']=='24a6c007eef915fb36f2b3fa35a4af26796039f47f491fa2f03c3f176bf14dcf'\nprint(len(m),len(f),len(d),pin(m),h)\nPY",
+      "exit_code": 0,
+      "output_summary": "154 154 2 56d9b7703770d54c682f7bc216f77c26b76ca0044f928d04d256ca100c6d7af8 24a6c007eef915fb36f2b3fa35a4af26796039f47f491fa2f03c3f176bf14dcf"
+    },
+    {
+      "command": "python3 /root/hq/_shared/bin/verify_hq.py --sandbox-safe",
+      "exit_code": 0,
+      "output_summary": "44/44 PASS [sandbox-safe]. The verifier compiled 17 scripts and hooks, checked 141 files, and confirmed 38 allow, 50 deny, and 14 ask rules."
+    },
+    {
+      "command": "jq -r '.probes[] | [.name,.exit_code,.passed] | @tsv' /root/hq/_state/workstation-access-model/host-verification-cycle-11.json",
+      "exit_code": 0,
+      "output_summary": "All nine host records returned 0 and true. The privileged kernel suites and supervisor runs cited here are host-receipt evidence."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/programs/program-a rev-parse --short HEAD",
+      "exit_code": 0,
+      "output_summary": "75cf450"
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/programs/program-a status --short",
+      "exit_code": 0,
+      "output_summary": "Empty output, including the end-of-audit recheck."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/programs/program-b status --short",
+      "exit_code": 0,
+      "output_summary": "Empty output."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/workbench status --short",
+      "exit_code": 0,
+      "output_summary": "Five untracked status entries under orivia-audit and orivia-vault-staging. The host receipt reports an unchanged workbench baseline."
+    },
+    {
+      "command": "readlink -f /root/bin/agy",
+      "exit_code": 0,
+      "output_summary": "/root/hq/_shared/bin/hq-lane"
+    },
+    {
+      "command": "cmp /root/hq/_shared/AGENTS.master.md /root/.codex_clean/AGENTS.md",
+      "exit_code": 0,
+      "output_summary": "The files were byte-identical."
+    },
+    {
+      "command": "python3 -B -c \"import shutil; print(shutil.which('oh-my-posh'))\"",
+      "exit_code": 0,
+      "output_summary": "/usr/local/bin/oh-my-posh"
+    },
+    {
+      "command": "python3 -B -c \"import sys; sys.path.insert(0,'/root/hq/_shared/hooks'); from pre_tool_guard import mount_directory; print(mount_directory('/root/.fzf')['path'])\"",
+      "exit_code": 0,
+      "output_summary": "The production validator returned /root/.fzf as eligible. This read-only check created no grant."
+    },
+    {
+      "command": "git help --config | rg -i 'textconv'",
+      "exit_code": 0,
+      "output_summary": "Git listed diff.<driver>.cachetextconv and diff.<driver>.textconv. The guard accepts diff.textconv=false as equivalent to --no-textconv."
+    },
+    {
+      "command": "python3 -B - <<'PY'\nimport re, sys\nsys.path.insert(0,'/root/hq/_shared/hooks')\nfrom admin_common import WORKSTATION_STATE, parse_recent_decisions\nentries=parse_recent_decisions(limit=10)\nkept=[]\nfor entry in reversed(entries):\n    if kept and sum(map(len,kept))+len(entry)+2*len(kept)>16000: break\n    kept.append(entry)\nprint('state characters',len(WORKSTATION_STATE.read_text().strip()),'requested ADRs',len(entries),'included ADRs',len(kept))\nprint('included', [re.search(r'ADR-\\d+',e)[0] for e in reversed(kept)])\nPY",
+      "exit_code": 0,
+      "output_summary": "The current state contains 7,115 characters. Applying the SessionStart budget to the ten latest live decisions retained six, ADR-0008 through ADR-0013."
+    },
+    {
+      "command": "python3 -B -c \"import json; from pathlib import Path; m=json.loads(Path('/root/hq/_state/workstation-access-model/host-verification-cycle-11.json').read_bytes())['manifest']; print(sum(str(p) not in m for p in Path('/root').glob('.zcompdump*')))\"",
+      "exit_code": 0,
+      "output_summary": "4 live completion-cache files omitted."
+    },
+    {
+      "command": "rg -n '^=== AC-|prompted=|content_ok=' /root/hq/_state/workstation-access-model/tui-approval-probe.log",
+      "exit_code": 0,
+      "output_summary": "One-time approval created the target. The mid-session grant wrote the expected content with prompted=False. Ordinary work completed with prompted=False. The sudo probe recorded prompted=True."
+    },
+    {
+      "command": "jq -r '.dotfiles_before[\"/root/.config/git\"]' /root/hq/_state/workstation-access-model/backups/manifest.json",
+      "exit_code": 0,
+      "output_summary": "Recorded exists=true, is_dir=true, is_symlink=false. No pre-task directory mode was recorded."
+    }
+  ],
+  "cheating_or_mocks_found": [],
+  "critical_bugs": [
+    "Both launchers omit a live executable whose output Bash and Zsh evaluate during startup. The existing startup-seal tests cover the theme directory and other helpers but miss this executable.",
+    "Credential masks differ by launch branch. Standalone Admin Antigravity omits the opposite-vendor masks, and the ordinary Antigravity outer runner lacks the credential-directory mask verified only in the inner sandbox.",
+    "The grant validator and kernel seal lists disagree. A protected startup directory passes host grant validation. General-lane extra-directory validation also omits the grant-membership check.",
+    "The Admin Seat can classify Git operations with repository-configured text conversion as pure reads. Its SessionStart hook also drops four required decisions while reporting all ten.",
+    "The Stage 4 gate does not enforce one evidence row per criterion, and its sign-off template omits required rollback and command evidence. The receipt and rollback inventories also omit live shell-cache touchpoints and the pre-existing Git configuration directory's original mode."
+  ],
+  "spec_ambiguities": [],
+  "executive_summary": "Stage 3 fails. Both supplied hashes and every recorded permission mode matched, all nine host probes passed, and I independently reproduced 44/44 sandbox-safe checks. The source review found gaps in shell-startup protection, credential masking, folder grants, Admin approvals, and Stage 4 evidence. Program-a remains clean at 75cf450. I made no edits to governed files and invoked no other agent or wrapper."
+}

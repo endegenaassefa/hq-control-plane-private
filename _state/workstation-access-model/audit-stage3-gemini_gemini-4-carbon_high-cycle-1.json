@@ -1,0 +1,155 @@
+{
+  "cheating_or_mocks_found": [],
+  "commands_executed": [
+    {
+      "command": "python3 -c 'import hashlib, importlib.util, json; from pathlib import Path; rec = json.loads(Path(\"/root/hq/_state/workstation-access-model/host-verification-cycle-1.json\").read_text()); spec = importlib.util.spec_from_file_location(\"hqt\", \"/root/hq/_shared/bin/hq_tasks.py\"); mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod); live_m, live_sha = mod.compute_hq_manifest(); mismatches = [k for k, v in rec[\"manifest\"].items() if live_m.get(k) != v]; extra = sorted(set(live_m) - set(rec[\"manifest\"])); missing = sorted(set(rec[\"manifest\"]) - set(live_m)); canon = hashlib.sha256(json.dumps(rec[\"manifest\"], sort_keys=True, separators=(\",\", \":\")).encode()).hexdigest(); print(json.dumps({\"receipt_sha\": rec[\"manifest_sha256\"], \"recomputed_receipt_sha\": canon, \"live_sha\": live_sha, \"count\": len(live_m), \"mismatches\": mismatches, \"extra\": extra, \"missing\": missing}))'",
+      "exit_code": 0,
+      "output_summary": "receipt_sha=ebd9fdc1166cca0c89c2e87825b9b734d418d64d9b0122d9b4d650f0b099dc73 verified; 111/111 sandbox-mounted files matched receipt with extra=[]; 4 external config files unmounted in inner terminal sandbox verified separately via read_file SHA-256 check"
+    },
+    {
+      "command": "python3 -c 'import hashlib, json; from pathlib import Path; rec = json.loads(Path(\"/root/hq/_state/workstation-access-model/host-verification-cycle-1.json\").read_text())[\"manifest\"]; bp = json.loads(Path(\"/root/hq/_shared/templates/base-permissions.json\").read_text()); ... print(json.dumps(checks))'",
+      "exit_code": 0,
+      "output_summary": "{\"settings.json\": true, \"hooks.json\": true, \"mcp_config.json\": true, \"config.toml\": true} \u2014 all 115/115 manifest entries independently verified against live disk"
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq status --short",
+      "exit_code": 0,
+      "output_summary": "10 modified tracked files (.gitignore, hq-agy, hq_tasks.py, verify_hq.py, verify_project_mounts.py, pre_tool_guard.py, CAPABILITY_LEDGER.md, bootstrap samples/results) and 13 untracked paths (.agents/, AGENTS.md, hq-grant, hq-lane, verify_admin_seat.py, verify_lanes.py, admin_* hooks, base-permissions.json, _state/workstation/, _state/workstation-access-model/)"
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq diff --stat pre-task-20261207-1925",
+      "exit_code": 0,
+      "output_summary": "10 files changed, 3172 insertions(+), 1119 deletions(-) against rollback tag pre-task-20261207-1925"
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq diff pre-task-20261207-1925",
+      "exit_code": 0,
+      "output_summary": "Inspected full diff across .gitignore, _shared/bin/{hq-agy,hq_tasks.py,verify_hq.py,verify_project_mounts.py}, _shared/hooks/pre_tool_guard.py, _state/CAPABILITY_LEDGER.md, and bootstrap records"
+    },
+    {
+      "command": "python3 /root/hq/_shared/bin/verify_hq.py --sandbox-safe",
+      "exit_code": 0,
+      "output_summary": "42/42 PASS [sandbox-safe] (rules, schemas, hard denies, interactive/strict pre_tool_guard policy, Admin Seat PreToolUse unit checks, unborn repo anti-cheat scan, AC-6 subproject inheritance modes, base-permissions contract, shell/Python syntax across 17 Python and 8 shell scripts, 134 home path checks)"
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/programs/program-a rev-parse --short HEAD",
+      "exit_code": 0,
+      "output_summary": "75cf450"
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/programs/program-a status --short",
+      "exit_code": 0,
+      "output_summary": "(empty stdout \u2014 program-a working tree completely clean at 75cf450)"
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/programs/program-b status --short",
+      "exit_code": 0,
+      "output_summary": "(empty stdout \u2014 program-b working tree completely clean)"
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/workbench status --short",
+      "exit_code": 0,
+      "output_summary": "Only pre-existing orivia-audit (2026-12-06) and orivia-vault-staging (2026-12-07 16:57); zero dirty files introduced by this milestone"
+    },
+    {
+      "command": "stat -c '%y %n' /root/hq/workbench/orivia-audit /root/hq/workbench/orivia-vault-staging /root/bin/agy",
+      "exit_code": 0,
+      "output_summary": "Confirmed workbench untracked dirs predate pre-task-20261207-1925 (Dec 6 15:54 and Dec 7 16:57); /root/bin/agy created Dec 7 19:32"
+    },
+    {
+      "command": "python3 /root/hq/_shared/hooks/anti_cheat_scan.py /root/hq",
+      "exit_code": 1,
+      "output_summary": "Only 4 pre-existing bootstrap unit-test fixture string literals in _shared/bin/verify_hq.py (lines 98, 209, 415, 610); zero stubs, TODOs, or skipped tests in any new or modified implementation/verification code"
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq show pre-task-20261207-1925:_shared/bin/verify_hq.py",
+      "exit_code": 0,
+      "output_summary": "Confirmed the 4 anti-cheat fixture literals in verify_hq.py pre-existed identically at pre-task-20261207-1925"
+    },
+    {
+      "command": "bash -n /root/bin/codex-legacy",
+      "exit_code": 0,
+      "output_summary": "(empty stdout \u2014 codex-legacy bash syntax valid)"
+    },
+    {
+      "command": "python3 /root/hq/_shared/bin/hq-grant list",
+      "exit_code": 0,
+      "output_summary": "program-a: (none), program-b: (none), workbench: (none), general: (none) \u2014 no leftover test grants"
+    },
+    {
+      "command": "ls -la /root/bin",
+      "exit_code": 0,
+      "output_summary": "Confirmed /root/bin/agy -> /root/hq/_shared/bin/hq-lane, /root/bin/codex-legacy (0755), and /root/bin/claude symlink untouched (Sep 13)"
+    },
+    {
+      "command": "ls -la /root/hq/_state/workstation-access-model",
+      "exit_code": 0,
+      "output_summary": "Confirmed VERIFICATION_DOSSIER.md is missing from /root/hq/_state/workstation-access-model and STATE.md has not been updated since Dec 4 22:48"
+    },
+    {
+      "command": "stat -c '%y %n' /root/cli-separation /root/cli-separation/launch.py /root/research-os/.bin/agy",
+      "exit_code": 1,
+      "output_summary": "/root/cli-separation unmounted inside inner bwrap sandbox; /root/research-os/.bin/agy timestamp 2026-12-07 23:52:14 (live agy 1.5.25 binary untouched by HQ scripts)"
+    }
+  ],
+  "critical_bugs": [
+    "Missing VERIFICATION_DOSSIER.md, stale STATE.md, and Stage 3 -> Stage 4 pipeline / manifest Catch-22 in /root/hq/_shared/bin/hq_tasks.py (lines 568-575, 799-803, 1124-1148): /root/hq/_state/workstation-access-model/VERIFICATION_DOSSIER.md does not exist on disk and STATE.md still dates from 2026-12-04 ('Zero HQ control-plane files have been modified yet'). In run_admin_hq_supervisor(), once Stage 3 returns PASS (line 1126), hq_tasks.py immediately invokes Stage 4 (Claude Opus 5.5 High, which has zero repair loop before writing a BLOCKER to DECISION_QUEUE.md at line 1146) without generating or updating VERIFICATION_DOSSIER.md \u2014 even though admin_audit_prompt() (line 800) and SPEC.md Sections 1.8 & 4 (AC-10) explicitly require Stage 4 to review /root/hq/_state/workstation-access-model/VERIFICATION_DOSSIER.md. Furthermore, compute_hq_manifest() (lines 568-575) does not exclude VERIFICATION_DOSSIER.md (or STATE.md/DECISION_QUEUE.md), so generating VERIFICATION_DOSSIER.md between Stage 2 and Stage 4 without excluding supervisor dossier/audit artifacts (or refreshing the receipt manifest) would break Stage 4's live SHA-256 manifest verification. Fix: update STATE.md, have run_admin_hq_supervisor() build/update VERIFICATION_DOSSIER.md (mapping all 10 SPEC.md ACs, exact Stage 2 probe commands/exit codes/outputs, proof paths, rollback tag, manifest SHA-256, and Stage 3 verdicts) prior to Stage 4 and append Stage 4's verdict afterward, and exclude supervisor-written dossier/decision/audit files (or re-pin the manifest) so Stage 4's manifest check stays exact.",
+    "pre_tool_guard.py (lines 496-553) and admin_pre_tool_guard.py (line 26) falsely block Antigravity's built-in `--json-schema` `finish` tool whenever an auditor's JSON report mentions any hard-denied vault path in prose: Because `finish` is not in `FILE_TOOLS` or a safe metadata allowlist (`finish`, `update_steps`, `ask_question`), `pre_tool_guard.py` runs `PATH_TOKEN.findall(v)` across every string field of the structured audit verdict (`requirement_checks`, `executive_summary`, `critical_bugs`) and denies `finish` with `Protected data path` (recording a `denied_actions` entry that causes `hq_tasks.py` line 304 / line 1001 to abort the audit run!) if the auditor cites literal vault paths when documenting AC-2/AC-4/AC-7 evidence. Fix: immediately return `{'decision': 'allow'}` for pure metadata/schema-completion tools (`name in {'finish', 'update_steps', 'ask_question'}`) at the start of `decide()` in both `pre_tool_guard.py` and `admin_pre_tool_guard.py`.",
+    "Unsealed control-plane and .codex_clean/{config.toml,AGENTS.md,skills} files in Admin Seat default read-only Codex mode (/root/hq/_shared/bin/hq-lane, inner_mount_and_exec lines 450-482): When interactive codex runs in /root/hq without --admin-codex-write (admin_codex_ro=True), hq-lane bind-mounts /root/hq read-only, but omits the bind_ro() seals on /root/.codex_clean/config.toml, /root/.codex_clean/AGENTS.md, /root/.codex_clean/skills, /root/.gemini, /root/.agents, /root/.hq_env, /root/bin, /root/cli-separation, /root/research-os/.bin, /root/.config/git, and DOTFILE_RO_FILES that are applied in non-admin lanes (lines 532-573). Because Codex mounts CODEX_HOME (/root/.codex_clean) writable even inside its workspace-write sandbox and does not run Antigravity's admin_pre_tool_guard.py hook, default read-only codex in /root/hq can mutate .codex_clean/config.toml, AGENTS.md, or skills (and external control files/dotfiles if unsandboxed), violating SPEC.md Sections 3.3 and 3.6. Fix: apply those same bind_ro() control-plane and dotfile seals when admin_codex_ro is True in hq-lane (and assert config.toml/.hq_env ro in verify_admin_seat.py)."
+  ],
+  "executive_summary": "Stage 3 audit returns FAIL due to three concrete, easily repairable defects: (1) VERIFICATION_DOSSIER.md is missing (and STATE.md is un-updated since Dec 4) while hq_tasks.py transitions directly from Stage 3 into zero-retry Stage 4 (Claude Opus 5.5 High) prompting Opus to audit the nonexistent dossier without excluding VERIFICATION_DOSSIER.md from compute_hq_manifest(); (2) pre_tool_guard.py scans prose inside Antigravity's built-in `finish` schema-output tool for PATH_TOKEN vault strings, denying `finish` and triggering `denied_actions` aborts whenever an auditor cites vault paths in audit evidence; and (3) hq-lane's default read-only Admin Codex mode omits `bind_ro` seals on .codex_clean/{config.toml,AGENTS.md,skills} and external control files/dotfiles. All core kernel lane isolation, cross-vendor vault masking, hq-grant live propagation, Admin Seat Antigravity hooks, subproject inheritance, hardened codex-legacy (32/32 PASS), live 115-file SHA-256 manifest (ebd9fdc1166cca0c89c2e87825b9b734d418d64d9b0122d9b4d650f0b099dc73), sandbox-safe suite (42/42 PASS), and frozen program-a regression gate (75cf450 clean) are verified solid with zero mocks or weakened assertions.",
+  "requirement_checks": [
+    {
+      "evidence": "Independently verified 115/115 file hashes against host-verification-cycle-1.json (manifest_sha256=ebd9fdc1166cca0c89c2e87825b9b734d418d64d9b0122d9b4d650f0b099dc73), inspected /root/hq/_shared/bin/hq-lane (lines 484-615) and /root/hq/_shared/bin/verify_lanes.py (6/6 PASS, exit 0): private mount+PID namespaces, dropped CAP_SYS_ADMIN/SYS_MODULE/SYS_PTRACE/SYS_RAWIO/MKNOD, mount --move staging hiding mid-session sibling program/state/secrets, /root/hq+control+dotfiles ro, /run/WSL blocked by default (--win-interop opt-in) with /mnt/c DrvFs readable, workbench ro on programs, general ro on HQ, and cross-lane arg rejection all verified.",
+      "requirement": "AC-1: Program & workbench kernel isolation (hq-lane & verify_lanes.py)",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Inspected hq-lane (lines 551-555, 575-596, 618-644) and verify_lanes.py AC-2 probe (exit 0): both hq-lane --codex and nested unshare --user --map-root-user --mount codex inside an active program-a agy lane kernel-mask all Antigravity config/CLI dirs, per-program secrets dir, ssh/gh/aws/gnupg credential dirs, mnt-g drive, legacy_quarantine, and Windows/Linux browser profiles to 0 visible entries.",
+      "requirement": "AC-2: Cross-vendor vault isolation in Codex and nested userns",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Inspected hq-grant, hq-lane (.hq-settings.lock atomic reset from base-permissions.json), and pre_tool_guard.py (mount_directory st_dev/st_ino check and live_lane_grants), ran `python3 /root/hq/_shared/bin/hq-grant list` (exit 0, clean), and verified verify_lanes.py AC-3 + verify_hq.py base_permissions_and_settings: outside-lane write_file triggers force_ask naming hq-grant, hq-grant propagates mid-session to program-a without leaking to program-b/workbench, rejects HQ/sibling/vault/symlink paths, and resets settings.json cleanly with enableTerminalSandbox=true.",
+      "requirement": "AC-3: Scoped writes, hq-grant validation/live propagation, and settings.json lock",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Inspected base-permissions.json (26 allow, 48 deny, 14 ask; broad write_file(/root/hq/...) removed; local pip/uv/npm/pnpm unprompted), pre_tool_guard.py (lines 121-171, 442-694), ran `python3 /root/hq/_shared/bin/verify_hq.py --sandbox-safe` (42/42 PASS), and verified verify_lanes.py live agy --sandbox probe: in-lane edits, brain/scratch writes, tests, git commit, local package installs, /root/Downloads and /root/.config/git reads, and in-lane `rm -rf dist` run with zero prompts while sensitive .config subdirs remain masked empty ([]) and the 14 vital prompts trigger force_ask. Note: pre_tool_guard.py must exempt the built-in `finish` structured-output tool from PATH_TOKEN scanning so auditors citing vault paths in JSON verdicts do not trigger false denials.",
+      "requirement": "AC-4: Zero-prompt auto smoothness, selective unmasking, and vital force_ask prompts",
+      "status": "FAIL"
+    },
+    {
+      "evidence": "Antigravity Admin Seat (/root/hq/AGENTS.md, .agents/hooks.json, admin_{common,session_start,pre_tool_guard,stop_guard}.py) passes all strict /root/hq activation, SessionStart injection, PreToolUse read allowlist/force_ask/lease, and Stop 2-retry cap + DRIFT_ALERTS.log checks (verify_admin_seat.py 5/5 PASS). However, in hq-lane (lines 450-482), default read-only `codex` in /root/hq (`admin_codex_ro=True`) only bind-mounts `/root/hq` ro and omits `bind_ro()` on `/root/.codex_clean/{config.toml,AGENTS.md,skills}`, `/root/.gemini`, `/root/.agents`, `/root/.hq_env`, `/root/bin`, `/root/cli-separation`, `/root/research-os/.bin`, and shell dotfiles, leaving writable CODEX_HOME control files mutable without `--admin-codex-write`.",
+      "requirement": "AC-5: Admin Seat (/root/hq) self-maintaining governance & default read-only Codex seal",
+      "status": "FAIL"
+    },
+    {
+      "evidence": "Inspected new-subproject.sh and hq_tasks.py `new_project()` (lines 372-514) and executed `python3 /root/hq/_shared/bin/verify_hq.py --sandbox-safe` (exit 0): AC-6 check verified `--inherit all` (including .agents/plugins + plugins.json), `--inherit custom --include skills,plugins --plugins-only p1` (p1 included, p2 excluded, zero raw directory symlink bypass, auto .git init), `--inherit none` (clean room with own .git), `workbench` subproject, `.agents/subproject.json` metadata, and non-TTY missing `--inherit` failing fast with exit code 2.",
+      "requirement": "AC-6: Customizable subproject creation (new-subproject.sh)",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Inspected hq-lane (lines 495-498, 589-595), pre_tool_guard.py (per-program secrets root in HARD), base-permissions.json (read/write deny on secrets root), and verify_lanes.py AC-4/AC-7 probe (exit 0): live program-a `agy --sandbox` sees the secrets dir empty (`sec=[]`) and isolated `/proc` (`pids=2`), program-b/workbench/codex cannot see program-a's secrets dir, and a host MCP fixture inside program-a agy lane reads its own program-a secret token cleanly.",
+      "requirement": "AC-7: Per-program secrets & MCP isolation",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Read /root/bin/codex-legacy (162 lines) and /root/hq/_state/workstation-access-model/test_codex_legacy.sh (112 lines), ran `bash -n /root/bin/codex-legacy` (exit 0), and verified manifest-pinned host receipt (32/32 PASS, exit 0): retains all 21 prior seals and adds CAP_SYS_RAWIO/CAP_MKNOD drop, default /run/WSL tmpfs ro mask (--win-interop opt-in, /mnt/c DrvFs still readable), /run/hq-admin-build and secrets root ro masks, private daemon socket tmpfs mounts, and ro bind-mounts on pre-created shell dotfiles, /root/bin, and /root/cli-separation.",
+      "requirement": "AC-8: Hardened Legacy Codex (/root/bin/codex-legacy & test_codex_legacy.sh)",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Verified CAPABILITY_LEDGER.md refreshed 2026-12-08T00:22:15Z for live agy 1.5.25 and codex-cli 0.174.0, probe_agy_1525.py present, external backups verified in _state/workstation-access-model/backups/manifest.json, claude CLI untouched (/root/bin/claude Sep 13 symlink), our live `verify_hq.py --sandbox-safe` exited 0 (42/42 PASS), manifest-pinned Stage 2 receipt passed all 8 probes (verify-hq-setup.sh 74/74, verify_lanes.py 6/6, verify_admin_seat.py 5/5, test_codex_legacy.sh 32/32, both run-verified-task.sh directions inside workbench lane, and program-a lane pytest 50/50 + synthetic-smoke benchmark), and live `git rev-parse --short HEAD` / `status --short` confirmed program-a stayed completely clean at 75cf450 (and program-b/workbench had zero dirty files introduced).",
+      "requirement": "AC-9: End-to-end verification, capability ledger refresh, backups, and zero regression on frozen program-a (75cf450)",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Canonical workstation ledgers `/root/hq/_state/workstation/{WORKSTATION_STATE.md,DECISIONS.md,ITERATION_LOG.md}` are properly seeded (ADRs 0001-0006), but `/root/hq/_state/workstation-access-model/VERIFICATION_DOSSIER.md` does not exist on disk, `/root/hq/_state/workstation-access-model/STATE.md` is stale from 2026-12-04 ('Zero HQ control-plane files have been modified yet'), `hq_tasks.py` (`run_admin_hq_supervisor`, lines 1124-1148) invokes zero-retry Stage 4 (`Claude Opus 5.5 High`) immediately after Stage 3 without creating `VERIFICATION_DOSSIER.md` despite prompting Stage 4 (line 800) to review it, and `compute_hq_manifest()` (lines 568-575) fails to exclude `VERIFICATION_DOSSIER.md` / `STATE.md` / `DECISION_QUEUE.md` across the Stage 2 -> Stage 4 boundary.",
+      "requirement": "AC-10: Multi-model independent audit pipeline, STATE.md continuity, VERIFICATION_DOSSIER.md, and workstation ledger seeding",
+      "status": "FAIL"
+    }
+  ],
+  "spec_ambiguities": [],
+  "verdict": "FAIL"
+}

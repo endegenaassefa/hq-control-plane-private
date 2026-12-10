@@ -1,0 +1,37 @@
+{
+  "created_utc": "2026-12-08T21:06:45Z",
+  "rollback_tag": "pre-task-20261208-1606",
+  "hq_head_commit": "93fde3e37ae023718a959933cc41079f79dbe07e",
+  "backups": {
+    "/root/bin/codex-legacy": {
+      "backup": "/root/hq/_state/codex-legacy-fixes/backups/root__bin__codex-legacy.bak",
+      "sha256": "c6b45b7d38258db74234586ef91af4b6161a4f271e4bc240c13f59cbdd797d2c",
+      "size": 7631,
+      "mode": "0o755"
+    },
+    "/root/hq/_state/workstation-access-model/test_codex_legacy.sh": {
+      "backup": "/root/hq/_state/codex-legacy-fixes/backups/root__hq___state__workstation-access-model__test_codex_legacy.sh.bak",
+      "sha256": "510fd10fcf6b97ba35c1ef38a9a9cf39407a39918b034c74084dded8044e7521",
+      "size": 8192,
+      "mode": "0o644"
+    },
+    "/root/hq/_state/workstation/WORKSTATION_STATE.md": {
+      "backup": "/root/hq/_state/codex-legacy-fixes/backups/root__hq___state__workstation__WORKSTATION_STATE.md.bak",
+      "sha256": "784e0f7f9386d7d62b588a2382f2fdda9e0c5a7c8a9b569708a79619e15dfe9c",
+      "size": 4634,
+      "mode": "0o644"
+    },
+    "/root/hq/_state/workstation/DECISIONS.md": {
+      "backup": "/root/hq/_state/codex-legacy-fixes/backups/root__hq___state__workstation__DECISIONS.md.bak",
+      "sha256": "c66a4d3c1a470c6155e7c61079d4bff2a66f9d4f1b214f5361003d979c76a577",
+      "size": 6695,
+      "mode": "0o644"
+    },
+    "/root/hq/_state/workstation/ITERATION_LOG.md": {
+      "backup": "/root/hq/_state/codex-legacy-fixes/backups/root__hq___state__workstation__ITERATION_LOG.md.bak",
+      "sha256": "92d052b16cf252402145654586db811d98d7a7f8c02a88bd48ae624eb82b7bd3",
+      "size": 2016,
+      "mode": "0o644"
+    }
+  }
+}

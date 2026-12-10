@@ -7,3 +7,6 @@
 __pycache__/
 /_shared/skills/.system/
 /_state/hq-build-*/
+/_state/lanes/
+/_state/workstation/.session-snapshots/
+/_state/workstation-access-model/backups/

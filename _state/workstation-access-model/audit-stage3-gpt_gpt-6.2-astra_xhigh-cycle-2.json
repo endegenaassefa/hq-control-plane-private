@@ -1,0 +1,159 @@
+{
+  "verdict": "FAIL",
+  "requirement_checks": [
+    {
+      "requirement": "Receipt integrity and rollback identity",
+      "status": "PASS",
+      "evidence": "I independently matched all 128 live entries, including symlink targets, and all 128 recorded modes. The live manifest SHA-256 is 0255dacfb6292b22ef4df86601e7d92fd6305fe4ec6b2dd8fda0fd167aa3cfa7. The receipt-body checksum and approved SPEC digest also match. Rollback tag pre-task-20261207-1925 resolves to commit 93fde3e37ae023718a959933cc41079f79dbe07e."
+    },
+    {
+      "requirement": "AC-1 \u2014 Program, workbench and general lane isolation",
+      "status": "PASS",
+      "evidence": "The host probes demonstrated own-lane writes, sibling hiding across mid-session creation, read-only HQ controls, the five capability drops, failed remounts, and default WSL interop blocking. The workbench and general probes exercised the write boundaries. One assertion is weaker than its label: workbench checks that program-b is a directory rather than reading a known file from it."
+    },
+    {
+      "requirement": "AC-2 and \u00a73.2 \u2014 Cross-vendor vault isolation",
+      "status": "FAIL",
+      "evidence": "The host observed 11 empty outer tmpfs mounts and five empty nested mounts. In hq-lane:761, the nested launcher installs its masks in a new user namespace and hands control to Codex without dropping mount authority in that namespace. The test observes the initial mounts but never establishes that the nested process cannot remove them. The mask inventory also omits Windows Chromium, and Drive discovery stops at depth four."
+    },
+    {
+      "requirement": "AC-3 and \u00a7\u00a73.4\u20133.5 \u2014 Scoped writes, grants and settings reset",
+      "status": "FAIL",
+      "evidence": "The terminal capture shows the real Yes/No prompt naming hq-grant. A running lane\u2019s hook changed from force_ask to auto_approve after a host grant, and a newly launched client wrote the file. Ordinary Codex launches skip the required global settings reset and forward external --add-dir values without checking lane grants. The hook also case-folds Linux paths when authorizing mutating MCP and shell calls, so distinct directories can receive the same authorization."
+    },
+    {
+      "requirement": "AC-4 \u2014 Zero-prompt ordinary work and selective masking",
+      "status": "FAIL",
+      "evidence": "The live transcript demonstrates a write, Git commit, unittest, directory reads, in-lane cleanup and a sudo approval prompt. That sequence ran in workbench. Its package operation was pip install --help. It did not establish an actual local pip or npm install or a brain artifact write in program-a. Program-a sandbox masking has separate positive evidence under AC-7."
+    },
+    {
+      "requirement": "AC-5 and \u00a73.6 \u2014 Admin Seat authorization and continuity",
+      "status": "FAIL",
+      "evidence": "The host\u2019s five Admin checks passed, including state injection, read-only Codex mounts, a real governed edit and the retry ceiling. My inventory check found 57 governed entries and confirmed that both the capability ledger and milestone SPEC are absent. With a missing snapshot, the Stop hook can allow completion based solely on HQ Git status, which cannot detect an external-only edit. The ADR check also permits prior history to change as long as the entry count increases and the newest entry has the required fields."
+    },
+    {
+      "requirement": "AC-6 and \u00a73.7 \u2014 Subproject inheritance",
+      "status": "PASS",
+      "evidence": "My sandbox-safe run exercised all, custom and none inheritance, workbench creation, independent Git initialization and non-TTY exit 2. The custom manifest contained only p1 in its plugin filter, with no raw plugin-directory symlink."
+    },
+    {
+      "requirement": "AC-7 \u2014 Program secrets and MCP",
+      "status": "PASS",
+      "evidence": "The host ran a real stdio MCP fixture against a disposable program-a token. It reported the sibling secret directory absent. The sandboxed program-a command reported an empty secret directory and two visible PIDs. Separate lane probes checked program-b, workbench and Codex visibility."
+    },
+    {
+      "requirement": "AC-8 and \u00a73.9 \u2014 Legacy Codex isolation",
+      "status": "FAIL",
+      "evidence": "The prescribed host suite genuinely reported 32 passed and 0 failed, including the capability and WSL checks. The launcher nevertheless accepts a legacy profile directory that is an ancestor of a sealed directory. Its profile bind can expose the same protected data under a second path. The fixture covers a disjoint profile directory only. The installed launcher and its installer contain the same defect."
+    },
+    {
+      "requirement": "AC-9 \u2014 End-to-end verification and frozen program-a",
+      "status": "FAIL",
+      "evidence": "All eight host probes exited 0. Both supervisor directions passed, the program-a benchmark passed, and I independently confirmed a clean 75cf450. My sandbox-safe run passed 43/43. The capability ledger identifies agy 1.5.25 while workstation state records an update to 1.5.26 during verification. The pre-edit probe does not assert its reported isolation measurements. HQ has pending changes and workbench has five untracked status entries. The evidence does not attribute those workbench entries to this milestone."
+    },
+    {
+      "requirement": "AC-10 and \u00a73.8 \u2014 Independent audits, ledger seeding and final sign-off",
+      "status": "FAIL",
+      "evidence": "The workstation ledgers are seeded and the default routing names the required models. This Stage 3 audit failed, and the dossier records Stage 4 as pending. There is also a completion defect: the supervisor regenerates the dossier without its requirement matrix or visual proof, omits both lane regression gates from the final receipt, and rewrites the dossier after the final auditor reviews its pinned version."
+    },
+    {
+      "requirement": "\u00a7\u00a72, 3.8 and 5 \u2014 Host boundaries, backup coverage and supervised changes",
+      "status": "FAIL",
+      "evidence": "All six recorded backup-file hashes match. The receipt omits prior audit evidence and the directory identities for the Codex skills and Git configuration touchpoints. The setup script chmods a pre-existing Git configuration directory whose prior mode was not recorded. The two new Bash login files are 46-byte profile delegates. The dossier explains that choice, although \u00a75 specifies empty files."
+    }
+  ],
+  "commands_executed": [
+    {
+      "command": "cat /root/hq/_state/workstation-access-model/SPEC.md",
+      "exit_code": 0,
+      "output_summary": "Read the approved specification directly. Its live SHA-256 is 93977750b6415f1021684fbf4de09ccb9fb939e59e81afaadc9cfb4f67546d81."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq status --short",
+      "exit_code": 0,
+      "output_summary": "11 modified tracked paths and 13 untracked status entries. The same status remained at the end of the audit."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq diff pre-task-20261207-1925",
+      "exit_code": 0,
+      "output_summary": "6,121 lines of tracked diff. The terminal display truncated the output. I separately inspected the changed implementation files, new scripts, hooks, configurations and historical verification records."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq diff pre-task-20261207-1925 --stat",
+      "exit_code": 0,
+      "output_summary": "11 files changed, 3,545 insertions, 1,122 deletions."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq rev-parse 'pre-task-20261207-1925^{}'",
+      "exit_code": 0,
+      "output_summary": "93fde3e37ae023718a959933cc41079f79dbe07e"
+    },
+    {
+      "command": "python3 -B -c 'import hashlib,json,os,stat; from pathlib import Path; r=json.loads(Path(\"/root/hq/_state/workstation-access-model/host-verification-cycle-2.json\").read_bytes()); H=lambda b:hashlib.sha256(b).hexdigest(); J=lambda x:H(json.dumps(x,sort_keys=True,separators=(\",\",\":\")).encode()); m={n:(\"SYMLINK:\"+os.readlink(n) if os.path.islink(n) else H(Path(n).read_bytes())) for n in r[\"manifest\"]}; f={n:oct(stat.S_IMODE(os.lstat(n).st_mode)) for n in m}; b=J({k:r[k] for k in (\"manifest\",\"file_modes\",\"probes\")}); print(len(m),J(m),b); assert m==r[\"manifest\"] and f==r[\"file_modes\"] and J(m)==r[\"manifest_sha256\"]==\"0255dacfb6292b22ef4df86601e7d92fd6305fe4ec6b2dd8fda0fd167aa3cfa7\" and b==r[\"receipt_sha256\"] and len(m)==r[\"manifest_file_count\"] and m[r[\"spec_path\"]]==r[\"spec_sha256\"]'",
+      "exit_code": 0,
+      "output_summary": "128 0255dacfb6292b22ef4df86601e7d92fd6305fe4ec6b2dd8fda0fd167aa3cfa7 fbd5bcaa083a92ba0a33e899944224e65b0db546f361e5b1260ac42841773d0a"
+    },
+    {
+      "command": "python3 /root/hq/_shared/bin/verify_hq.py --sandbox-safe",
+      "exit_code": 0,
+      "output_summary": "43/43 PASS [sandbox-safe]. Live settings matched base permissions with 26 allow, 48 deny and 14 ask rules. The verifier used disposable /tmp fixtures."
+    },
+    {
+      "command": "jq -r '.probes[] | [.name,.exit_code,(.stdout_tail|split(\"\\n\")|map(select(length>0))|last)] | @tsv' /root/hq/_state/workstation-access-model/host-verification-cycle-2.json",
+      "exit_code": 0,
+      "output_summary": "Host-recorded results: disk check 0, full suite 74/74, sandbox-safe 43/43, lanes 6/6, Admin 5/5, legacy 32/32, both workbench directions PASS, program-a regression PASS at 75cf450 clean=true."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/programs/program-a rev-parse --short HEAD",
+      "exit_code": 0,
+      "output_summary": "75cf450"
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/programs/program-a status --short",
+      "exit_code": 0,
+      "output_summary": "Empty output before and after verification."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/programs/program-b status --short",
+      "exit_code": 0,
+      "output_summary": "Empty output."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/workbench status --short",
+      "exit_code": 0,
+      "output_summary": "Four untracked files under orivia-audit and one untracked orivia-vault-staging directory."
+    },
+    {
+      "command": "python3 -B -c 'import sys; sys.path.insert(0,\"/root/hq/_shared/hooks\"); import admin_common as a; g=a.compute_governed_hashes(); print(\"governed\",len(g),\"capability ledger\",str(a.CAPABILITY_LEDGER) in g,\"milestone spec\",\"/root/hq/_state/workstation-access-model/SPEC.md\" in g,\"ledgers separately hashed\",len(a.compute_ledger_hashes()))'",
+      "exit_code": 0,
+      "output_summary": "governed 57 capability ledger False milestone spec False ledgers separately hashed 3"
+    },
+    {
+      "command": "python3 -B -c 'import hashlib,json; from pathlib import Path; r=json.loads(Path(\"/root/hq/_state/workstation-access-model/backups/manifest.json\").read_bytes()); b=r[\"backups\"]; print(\"backup entries\",len(b),\"digest matches\",sum(hashlib.sha256(Path(v[\"backup\"]).read_bytes()).hexdigest()==v[\"sha256\"] for v in b.values())); print(\"prior link targets\",len(r[\"prior_codex_symlinks\"]))'",
+      "exit_code": 0,
+      "output_summary": "backup entries 6 digest matches 6; prior link targets 2."
+    },
+    {
+      "command": "readlink /root/bin/agy",
+      "exit_code": 0,
+      "output_summary": "/root/hq/_shared/bin/hq-lane"
+    }
+  ],
+  "cheating_or_mocks_found": [
+    "The AC-4 host test substitutes pip help in workbench for a local package installation in program-a. Its PASS label overstates the behavior exercised.",
+    "probe_agy_1525.py checks client success and unchanged settings, but only prints the response containing the expected mount, PID and masking observations. Incorrect observations can still produce exit 0.",
+    "Compared with the rollback version, verify_hq.py no longer asserts that retained approval rules are disjoint from allow and deny. Checking that live settings equal the new template cannot detect a policy error shared by both.",
+    "The AC-7 MCP fixture uses a real server and a disposable token. I found no evidence that the recorded kernel command exit codes were fabricated."
+  ],
+  "critical_bugs": [
+    "Legacy profile selection needs an overlap check before the bind mount. codex-legacy:87 rejects certain descendants but accepts ancestors of protected trees. The resulting alternate path defeats the intended seal.",
+    "Nested Codex lacks a final capability drop after creating its secret masks. The Admin Antigravity mount branch also omits the default Git credential masks. Both paths need the same kernel-level guarantees asserted for the ordinary launch path.",
+    "Outside-lane authorization uses case-insensitive comparisons for Linux paths in pre_tool_guard.py:195. Its unsandboxed command policy also defaults to allow when mutation detection finds no recognized pattern. Directory identity and write scope therefore do not hold for every supported call.",
+    "Admin lease validation treats the SPEC path and digest as optional in both hook implementations. The builder releases the settings lock before its work begins, and host probes use a separate lock while temporarily replacing the live lease and ledger files. Concurrent runs can overwrite another run\u2019s state.",
+    "Admin drift detection can miss external-only changes when the start snapshot is unavailable. SessionStart also catches unexpected top-level failures and returns an empty response, leaving the operator without the expected baseline.",
+    "The final audit evidence is unstable. hq_tasks.py:1289\u20131305 replaces the dossier, runs a reduced suite, and replaces the reviewed dossier again. The supplied manifest pin covers file entries. Probe results and modes have a separate checksum stored inside the receipt, without an independently supplied pin.",
+    "The historical probe_architecture.py ends with an undefined top-level name PY at line 87. A normal run that reaches the end raises NameError, even if its preceding probes succeed."
+  ],
+  "spec_ambiguities": [],
+  "executive_summary": "Stage 3 Cycle 2 fails. All 128 live manifest entries and modes matched, the independent sandbox-safe run passed 43/43, and program-a remained clean at 75cf450. The passing host probes do not establish the required legacy profile seal, nested Codex isolation, scoped write authorization or Admin drift guarantees. Stage 4 sign-off remains pending. I made no edits to HQ, its projects or external configurations."
+}

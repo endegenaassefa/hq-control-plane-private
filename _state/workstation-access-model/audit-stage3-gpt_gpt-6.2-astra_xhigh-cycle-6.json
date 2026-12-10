@@ -1,0 +1,183 @@
+{
+  "verdict": "FAIL",
+  "requirement_checks": [
+    {
+      "requirement": "Cycle 6 receipt integrity",
+      "status": "PASS",
+      "evidence": "All 146 live file contents or symlink targets and all 146 recorded modes matched. Independent recomputation produced manifest SHA-256 cb5fd56182f66504bc5280de7d02d281e400fb56f40efb4862c8b33224131f43 and receipt SHA-256 bc1e561aa985f31d6d0d6b78f001a1153456b8c5e90ba816c605a3d197e3773a. The approved SPEC.md matched its recorded SHA-256, 7c74f68b3a9dbf425ed074e52ca2b717fba8814bbc0ad935c082fda1267ef4fa."
+    },
+    {
+      "requirement": "AC-1 \u2014 Program, workbench and general lane kernel isolation",
+      "status": "PASS",
+      "evidence": "The verified host receipt records real own-lane writes, blocked HQ writes and remounts, five dropped capabilities, sibling canaries hidden even when created mid-session, workbench read-only access to both programs, and the WSL interop opt-in. The separate launcher setup defect below occurs before these kernel probes take effect."
+    },
+    {
+      "requirement": "AC-2 \u2014 Cross-vendor vault isolation, including nested Codex",
+      "status": "FAIL",
+      "evidence": "The host verified 11 existing outer directory masks and five nested targets on both tested dispatch paths. The outer launcher resolves symlinks before masking. The nested helper uses lstat and handles only directories and regular files, silently omitting a required target when it is a symlink. The corresponding admin-auditor mount helpers have the same omission. See hq-lane lines 515 and 809 and hq_tasks.py lines 1033 and 1177."
+    },
+    {
+      "requirement": "AC-3 \u2014 Scoped grants, live approval and locked settings reset",
+      "status": "FAIL",
+      "evidence": "The terminal capture shows the named one-time prompt and a successful post-grant write. Grant records use directory identity checks and atomic replacement. The global settings reset still races the admin builder. hq-lane line 343 checks for a lease before acquiring the settings lock. hq_tasks.py releases that lock before publishing the lease and running the builder. A concurrent ordinary launch can replace the builder's scoped settings."
+    },
+    {
+      "requirement": "AC-4 \u2014 Ordinary auto-mode work and mandatory vital prompts",
+      "status": "FAIL",
+      "evidence": "The host observed local pip and npm installs, an artifact write, a commit and a sudo approval prompt. The recursive-removal guard splits compound commands but resolves every relative operand against the original working directory. A directory change earlier in the command can therefore make its outside-lane classification wrong. See pre_tool_guard.py lines 513\u2013555."
+    },
+    {
+      "requirement": "AC-5 \u2014 Admin read-only operation, approval and drift detection",
+      "status": "FAIL",
+      "evidence": "All five host test groups passed, including the default read-only Codex mount and the Stop retry ceiling. Two gaps remain. The Admin guard allows ordinary git status to run unchanged, although Git documents that it may write the index. The governed snapshot also omits the milestone's executable legacy acceptance script and records file contents without modes. An edit to that script, or an execute-bit-only change to a governed hook, can escape Stop's comparison. See admin_pre_tool_guard.py line 96 and admin_common.py lines 83\u2013141."
+    },
+    {
+      "requirement": "AC-6 \u2014 Subproject inheritance",
+      "status": "PASS",
+      "evidence": "My sandbox-safe run exercised all, custom, none, workbench and non-TTY cases. The custom fixture produced a p1-only manifest with no raw plugins directory link. The none and custom fixtures had their own Git repositories. The non-TTY command without an inheritance choice returned 2."
+    },
+    {
+      "requirement": "AC-7 \u2014 Program secrets and MCP",
+      "status": "PASS",
+      "evidence": "The pinned host probe used a real stdio JSON-RPC MCP server to read a disposable program-a token. It observed the sibling secret hidden, an empty secrets directory in the program-a sandbox, two visible processes, and no program-a secret in program-b, workbench or Codex."
+    },
+    {
+      "requirement": "AC-8 \u2014 Legacy Codex seals and future shell integrity",
+      "status": "FAIL",
+      "evidence": "All 42 host checks passed, including capability drops, default interop blocking, opt-in interop and PTY behavior. The live .bashrc sources .bash_aliases when present. That startup file is currently absent, and codex-legacy line 241 seals only existing paths. Its writable parent leaves this future shell input unprotected. The same gap exists in hq-lane's startup-file sealing."
+    },
+    {
+      "requirement": "AC-9 \u2014 End-to-end verification and frozen program-a",
+      "status": "FAIL",
+      "evidence": "All eight host probes exited 0. Both workbench supervisor directions passed, program-a passed 50 tests and its benchmark, and I confirmed clean Git status at 75cf450. The frozen gate ran on a writable program-a mount. Its Git-ignored pytest node cache has an mtime of 20:28:52 UTC, one second before the receipt closed. Git cleanliness therefore misses a filesystem change during the gate. A separate compatibility regression affects project audits: the new lane-private snapshot path omits the ignored .venv, while the frozen benchmark permits its host-venv fallback only from /tmp/hq-audit-*."
+    },
+    {
+      "requirement": "AC-10 \u2014 Canonical ledger, routing alignment and Stage 4 readiness",
+      "status": "FAIL",
+      "evidence": "The ledger is seeded through ADR-0009. The routing plan and code agree on Neon XHigh, parallel Astra XHigh and Carbon High, and final Opus 5.5 High. Stage 4 evidence preservation is incomplete: the manifest excludes every Stage 3 report, including completed reports that Stage 4 must review. Restarting the supervisor also restarts numbering at 1 and permits replacement of existing receipt and report files. The pending Stage 4 sign-off and final commit are correctly sequenced and did not contribute to this verdict."
+    },
+    {
+      "requirement": "Sections 3.1\u20133.4 and 5 \u2014 Safe host setup and external touchpoints",
+      "status": "FAIL",
+      "evidence": "The agy symlink resolves correctly, the Codex instructions match the master, and all 11 recorded backup hashes match. Before namespace entry, hq-lane lines 474\u2013484 accept existing directory paths and chmod them while following symlinks, including a mountpoint under shared temporary storage. This permits an unintended host permission change before isolation. The two newly created Bash login files are also 46 bytes each. The dossier explains the compatibility reason, while the approved section 5 calls for empty files."
+    }
+  ],
+  "commands_executed": [
+    {
+      "command": "cat /root/hq/_state/workstation-access-model/SPEC.md",
+      "exit_code": 0,
+      "output_summary": "Read the approved specification directly, including sections 3.1\u20133.9, AC-1 through AC-10, external touchpoints and verification commands."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq status --short",
+      "exit_code": 0,
+      "output_summary": "Reported 12 modified tracked paths plus new launchers, guards, configuration and milestone evidence."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq diff pre-task-20261207-1925",
+      "exit_code": 0,
+      "output_summary": "Read the tracked diff across 12 files. It includes the supervisor, permission guard, verifier and generated bootstrap evidence."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq ls-files --others --exclude-standard",
+      "exit_code": 0,
+      "output_summary": "Enumerated untracked launchers, admin hooks, probe scripts, routing and governance records, receipts, audit reports and the terminal capture for inspection."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq rev-parse 'pre-task-20261207-1925^{commit}' HEAD",
+      "exit_code": 0,
+      "output_summary": "Both resolved to 93fde3e37ae023718a959933cc41079f79dbe07e."
+    },
+    {
+      "command": "python3 -B -c 'import os,stat,json,hashlib; from pathlib import Path; r=json.loads(Path(\"/root/hq/_state/workstation-access-model/host-verification-cycle-6.json\").read_bytes()); h=lambda b:hashlib.sha256(b).hexdigest(); d=lambda x:h(json.dumps(x,sort_keys=True,separators=(\",\",\":\")).encode()); m={p:(\"SYMLINK:\"+os.readlink(p) if os.path.islink(p) else h(Path(p).read_bytes())) for p in r[\"manifest\"]}; f={p:oct(stat.S_IMODE(os.lstat(p).st_mode)) for p in m}; print(len(m),m==r[\"manifest\"],f==r[\"file_modes\"],d(m),d(dict(manifest=m,file_modes=f,probes=r[\"probes\"])))'",
+      "exit_code": 0,
+      "output_summary": "146 True True cb5fd56182f66504bc5280de7d02d281e400fb56f40efb4862c8b33224131f43 bc1e561aa985f31d6d0d6b78f001a1153456b8c5e90ba816c605a3d197e3773a"
+    },
+    {
+      "command": "python3 /root/hq/_shared/bin/verify_hq.py --sandbox-safe",
+      "exit_code": 0,
+      "output_summary": "43/43 PASS [sandbox-safe]. The verifier used disposable temporary fixtures. Live settings matched 38 allow, 48 deny and 14 ask rules."
+    },
+    {
+      "command": "jq -r '.probes[] | [.name, .exit_code, .stdout_tail, .stderr_tail] | @tsv' /root/hq/_state/workstation-access-model/host-verification-cycle-6.json",
+      "exit_code": 0,
+      "output_summary": "Read the host results: full setup 74/74, sandbox-safe 43/43, lanes 6/6, admin 5/5, legacy 42/42, both supervisor directions PASS, program-a 50 tests and benchmark PASS, disk check PASS. All eight host exit codes were 0."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/programs/program-a rev-parse --short HEAD",
+      "exit_code": 0,
+      "output_summary": "75cf450"
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/programs/program-a status --short",
+      "exit_code": 0,
+      "output_summary": "Empty output at both the opening and closing checks."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/programs/program-a check-ignore -v -- .pytest_cache .venv",
+      "exit_code": 0,
+      "output_summary": "The project ignores .pytest_cache/ at .gitignore line 4 and .venv/ at line 1."
+    },
+    {
+      "command": "stat -c '%y %n' /root/hq/programs/program-a/.pytest_cache/v/cache/nodeids /root/hq/programs/program-a/.pytest_cache/v/cache/lastfailed",
+      "exit_code": 0,
+      "output_summary": "nodeids was updated at 2026-12-09 15:28:52.289786483 -0500. lastfailed retained its December 7 timestamp."
+    },
+    {
+      "command": "jq -r '.utc, (.probes[] | [.name,.exit_code,.duration_s] | @tsv)' /root/hq/_state/workstation-access-model/host-verification-cycle-6.json",
+      "exit_code": 0,
+      "output_summary": "The receipt closed at 2026-12-09T20:28:53Z. The final program-a probe ran for 53.75 seconds."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/programs/program-b status --short",
+      "exit_code": 0,
+      "output_summary": "Empty output."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/workbench status --short",
+      "exit_code": 0,
+      "output_summary": "Five untracked entries under orivia-audit and orivia-vault-staging. The dossier identifies them as pre-existing. The workbench smoke compared status before and after."
+    },
+    {
+      "command": "python3 -B -c 'import hashlib,json; from pathlib import Path; base=Path(\"/root/hq/_state\"); files=[base/name/\"backups/manifest.json\" for name in (\"workstation-access-model\",\"codex-legacy-fixes\")]; checks={str(p):[hashlib.sha256(Path(r[\"backup\"]).read_bytes()).hexdigest()==r[\"sha256\"] for r in json.loads(p.read_bytes())[\"backups\"].values()] for p in files}; print([(Path(k).parent.parent.name,sum(v),len(v)) for k,v in checks.items()]); assert all(all(v) for v in checks.values())'",
+      "exit_code": 0,
+      "output_summary": "workstation-access-model 6/6 and codex-legacy-fixes 5/5 backup files matched."
+    },
+    {
+      "command": "cmp /root/.codex_clean/AGENTS.md /root/hq/_shared/AGENTS.master.md",
+      "exit_code": 0,
+      "output_summary": "Byte-for-byte match."
+    },
+    {
+      "command": "readlink /root/bin/agy",
+      "exit_code": 0,
+      "output_summary": "/root/hq/_shared/bin/hq-lane"
+    },
+    {
+      "command": "python3 -B -c 'import os,stat; from pathlib import Path; paths=[\"/root/.bash_aliases\",\"/root/.dircolors\",\"/root/.fzf.bash\",\"/root/.fzf.zsh\",\"/root/.config/git\",\"/root/.codex_clean/skills\",\"/root/.bash_profile\",\"/root/.bash_login\"]; print(*[(p,oct(stat.S_IMODE(os.lstat(p).st_mode)) if os.path.lexists(p) else \"absent\",os.path.islink(p)) for p in paths],sep=\"\\n\")'",
+      "exit_code": 0,
+      "output_summary": ".bash_aliases and .dircolors were absent. The fzf startup files were regular files. The Git configuration directory was 0700 and the Codex skills directory was a real directory."
+    },
+    {
+      "command": "cat /root/hq/_state/workstation-access-model/tui-approval-probe.log",
+      "exit_code": 0,
+      "output_summary": "The capture shows the outside-write Yes/No prompt naming hq-grant, the post-grant file write, ordinary work completing in Auto mode and the sudo approval prompt."
+    }
+  ],
+  "cheating_or_mocks_found": [
+    "The mid-session grant test has a false-pass path. It applies the grant even if its readiness wait expires, sends a second unconditional Enter, and can exit on file creation before checking the remaining terminal output for an approval prompt. Its prompted=False result cannot by itself establish a prompt-free write. See verify_lanes.py lines 178\u2013221.",
+    "The frozen program-a gate checks the commit and Git status after pytest. Those assertions cannot detect changes in the ignored cache or virtual environment. The cache timestamp falls inside the recorded gate.",
+    "The dossier's AC-9 row describes the final clean commit as completed. Its own audit log correctly records Stage 4 as pending, and live HEAD still equals the rollback commit. That statement is premature."
+  ],
+  "critical_bugs": [
+    "Required mount targets lack consistent symlink handling. Nested and auditor masking can silently skip a protected target, while privileged launcher setup can follow a directory link when changing host permissions.",
+    "Ordinary lane startup and the admin builder do not hold a common lock across the lease decision and settings transition. Their settings writes can interfere.",
+    "The outside-lane recursive-removal check loses working-directory changes. The unsandboxed command allowlist also matches command prefixes without validating every operation in a compound command.",
+    "Admin command approval and Stop snapshots leave unrecorded mutation paths. Git may refresh the index during an approved read, and changes to acceptance scripts or governed file modes can escape drift detection.",
+    "The legacy and ordinary lane launchers leave an absent, conditionally sourced Bash startup file unsealed. The passing legacy test checks existing dependencies only.",
+    "Project auditor snapshots are incompatible with the frozen program-a benchmark's virtual-environment lookup. The direct-in-lane host smoke does not exercise the snapshot path.",
+    "The Stage 4 handoff does not bind the completed Stage 3 report contents to its receipt. The supervisor can also reuse prior cycle filenames. Preserve completed evidence under unique identities and include the exact reports reviewed by Stage 4 in its pin."
+  ],
+  "spec_ambiguities": [],
+  "executive_summary": "Stage 3 fails. Both supplied hashes are correct, every recorded file and mode matches, all eight host probes exited successfully, and my independent sandbox-safe run passed 43/43. Source inspection found gaps in vault masking, settings locking, mutation approval and shell startup protection. Program-a remains Git-clean at 75cf450, but its ignored pytest cache changed during the frozen gate. Stage 4 remains gated on repair and a fresh Stage 3 audit."
+}

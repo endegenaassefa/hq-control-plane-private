@@ -1,0 +1,52 @@
+# HQ Workstation Architecture Decision Records (Append-Only)
+
+Every governed HQ change appends an entry using `## ADR-NNNN: <Title>` with required fields: `Date`, `Status`, `Context`, `Decision`, and `Impact / Rollback`.
+
+## ADR-0001: HQ Bootstrap, Clean Codex Profile & Dual-CLI Sandbox Isolation
+- **Date:** 2026-12-02
+- **Status:** ACCEPTED
+- **Context:** Establishing a governed WSL2 root workstation (`/root/hq`) with isolated clean Codex home (`/root/.codex_clean`), Antigravity shared rules/skills/hooks, headless Chromium MCP, and cross-vendor supervisor scripts without touching legacy history or personal vaults.
+- **Decision:** Created `/root/hq` with `_shared/{AGENTS.master.md,bin,hooks,rules,skills,templates}`, separate Git repos for `programs/program-a`, `programs/program-b`, and `workbench`, symlinked `~/.codex -> ~/.codex_clean`, pinned Chromium MCP, and verified 59/59 host checks (`verify-hq-setup.sh`).
+- **Impact / Rollback:** Baseline workstation commit `884e53d` (rollback tag `pre-task-20261202-1933`).
+
+## ADR-0002: Global Permission Refinement & Owner-Approved Project Host Mounts
+- **Date:** 2026-12-03
+- **Status:** ACCEPTED
+- **Context:** Routine local package installs (`pip`, `uv pip`, `npm`, `pnpm`) and approved project-scoped host folders caused unnecessary prompts, while global `settings.json` needed to remain strict.
+- **Decision:** Removed the 5 noisy local-install/Windows ask rules from `settings.json`, retained the 7 high-risk ask rules, introduced `hq-agy --approve-paths` with `(st_dev, st_ino)` host grant receipts and session-only `--settings` merges, and verified 63/63 host checks + Neon independent audit PASS.
+- **Impact / Rollback:** Commits `6a8ee42`, `db7d691`, `5033ae6` (rollback tag `pre-task-20261202-2241`).
+
+## ADR-0003: Control-Plane Hardening, Native CLI Policy & Strict Supervisor Isolation
+- **Date:** 2026-12-03
+- **Status:** ACCEPTED
+- **Context:** Needed clean separation between interactive native CLI policy and headless `HQ_STRICT_SANDBOX=1` supervisor runs, pinned `chrome-devtools-mcp@1.15.0`, unborn-repo anti-cheat scanning, and bounded auditor timeouts.
+- **Decision:** Moved 7 installer rules from `deny` to `ask`, enforced strict wrapper-only bypass under `HQ_STRICT_SANDBOX=1`, pinned MCP to `1.15.0`, hardened `hq_tasks.py` bounded subprocess groups and rollback checkpoints, and verified 66/66 host checks + both supervisor directions + Neon audit PASS.
+- **Impact / Rollback:** Commits `294fadf`, `957776f`, `93fde3e` (rollback tag `pre-task-20261203-2300`).
+
+## ADR-0004: Kernel-Sealed Legacy Codex Launcher (`/root/bin/codex-legacy`)
+- **Date:** 2026-12-07
+- **Status:** ACCEPTED
+- **Context:** Owner required interactive access to pre-HQ Codex sessions under `~/legacy_quarantine` without exposing `/root/hq`, HQ control files, dotfiles, or Windows `.exe` interop.
+- **Decision:** Built and hardened `/root/bin/codex-legacy` using private mount+PID namespaces, `CAP_SYS_ADMIN`/`CAP_SYS_MODULE`/`CAP_SYS_PTRACE`/`CAP_SYS_RAWIO`/`CAP_MKNOD` drop, `tmpfs ro` seals on `/root/hq`, `~/.gemini`, `/run/hq-admin-build`, `/root/.secrets`, and `/run/WSL` (`--win-interop` opt-in), private daemon sockets, and `ro` bind-mounts on shell dotfiles, `/root/bin`, and `/root/cli-separation`.
+- **Impact / Rollback:** Verified 32/32 PASS (`test_codex_legacy.sh`); backup recorded in `_state/workstation-access-model/backups/manifest.json`.
+
+## ADR-0005: Workstation Access Model — Kernel Lane Isolation, `hq-grant`, Admin Seat & Subproject Inheritance
+- **Date:** 2026-12-07
+- **Status:** ACCEPTED
+- **Context:** Multi-program workflows required kernel-level separation between `program-a`, `program-b`, `workbench`, `general`, and the `/root/hq` Admin Seat, zero-nagging `auto` operation inside lanes, persistent lane-scoped folder grants, customizable subproject inheritance, and self-maintaining Admin governance.
+- **Decision:** Converged via 5-round adversarial debate (`Neon XHigh` <-> `Carbon High`) on `/root/hq/_shared/bin/hq-lane` (mount+PID namespace, `mount --move` staging, capability drops, `.hq-settings.lock` atomic `settings.json` reset from `base-permissions.json`, nested `codex` userns masking), `/root/hq/_shared/bin/hq-grant`, hardened `pre_tool_guard.py`, `/root/hq` Admin Seat (`AGENTS.md`, `.agents/hooks.json`, `admin_{common,session_start,pre_tool_guard,stop_guard}.py`, `_state/workstation/`), and `--inherit {all|custom|none}` in `new-subproject.sh`.
+- **Impact / Rollback:** Rollback tag `pre-task-20261207-1925` in `/root/hq`; external backups in `_state/workstation-access-model/backups/manifest.json`; frozen `program-a` commit `75cf450` untouched.
+
+## ADR-0006: Owner Routing Amendment — Stage 3 Quota-Preserving Parallel Audits & Mandatory Stage 4 Opus Sign-Off
+- **Date:** 2026-12-07
+- **Status:** ACCEPTED
+- **Context:** Owner directed preserving Claude quota for `program-a` while retaining full independent cross-vendor and executive-grade verification of the `workstation-access-model` milestone.
+- **Decision:** Amended `SPEC.md` (Sections 1.8, 3.8, 4 AC-10, 6.6) and `DYNAMIC_ROUTING_PLAN.md` so Stage 3 parallel audits run `GPT-6.2 Astra (XHigh)` + `Gemini 4 Carbon (High)` with up to 2 automatic `Gemini 4 Neon (XHigh)` repair cycles, while Stage 4 mandatory final full end-to-end audit and sign-off remains strictly on `Claude Opus 5.5 (High)` covering every requirement, security invariant, host probe receipt, and `VERIFICATION_DOSSIER.md`.
+- **Impact / Rollback:** Applies to `hq_tasks.py` multi-auditor defaults and `workstation-access-model` verification; reversible via `SPEC.md` and `DYNAMIC_ROUTING_PLAN.md`.
+
+## ADR-0007: Owner Quota Addendum — Stage 3 Cycle 3 Astra XHigh & Stage 4 Opus 5.5 Sign-Off Under Gemini Weekly Exhaustion
+- **Date:** 2026-12-08
+- **Status:** ACCEPTED
+- **Context:** During Stage 3 Cycle 2, Gemini Models weekly quota reached 0% (0.15% remaining until 2026-12-13T18:47:09Z), causing `gemini-4-carbon` to exit 3 while `Claude & GPT` held 87% weekly / 100% 5h remaining and Repair Cycle 2 closed every `GPT-6.2 Astra (XHigh)` Cycle 2 finding.
+- **Decision:** Per explicit owner selection on 2026-12-08, complete Stage 2 Cycle 3 using `HQ_PROBE_AGY_MODEL=claude-sonnet-5-5` (low effort) for live `agy` host probes, run Stage 3 Cycle 3 on `GPT-6.2 Astra (XHigh)`, and run Stage 4 mandatory final full end-to-end audit and sign-off strictly on `Claude Opus 5.5 (High)`.
+- **Impact / Rollback:** Preserves dual opposite-vendor verification (`GPT-6.2 Astra XHigh` + `Claude Opus 5.5 High`) against `Gemini 4 Neon (XHigh)` implementation with minimal Claude spend; default probe model remains `gemini-4-hydrogen` once Gemini weekly quota resets.

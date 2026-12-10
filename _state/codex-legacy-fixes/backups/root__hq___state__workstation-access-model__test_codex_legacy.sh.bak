@@ -1,0 +1,127 @@
+#!/usr/bin/env bash
+# Disposable verification of /root/bin/codex-legacy. Uses a fake old profile in /tmp; never reads the real quarantine.
+set -u
+L=/root/bin/codex-legacy
+F=$(mktemp -d /tmp/codex-legacy-fixture-XXXX)
+mkdir -p "$F/sessions/2026/11/01"
+printf 'model = "fixture-model"\n' > "$F/config.toml"
+printf '{"fixture":true}\n' > "$F/sessions/2026/11/01/rollout-fixture.jsonl"
+export CODEX_LEGACY_HOME=$F
+pass=0; fail=0
+check() { if [ "$2" = "$3" ]; then echo "PASS  $1"; pass=$((pass+1)); else echo "FAIL  $1  expected=[$3] got=[$2]"; fail=$((fail+1)); fi; }
+
+before_hq=$(sha256sum /root/hq/_shared/AGENTS.master.md /root/hq/_shared/bin/hq-lane /root/.codex_clean/config.toml | sha256sum | cut -c1-16)
+before_clean=$(stat -c %i /root/.codex_clean)
+
+bash -n "$L"; check "shell syntax" "$?" "0"
+check "--where uses override" "$("$L" --where)" "$F (1 session files)"
+check "ancestor profile /root rejected" "$(CODEX_LEGACY_HOME=/root CODEX_LEGACY_NATIVE=/bin/sh "$L" -c true 2>/dev/null && echo allowed || echo rejected)" "rejected"
+
+probe() { CODEX_LEGACY_NATIVE=/bin/sh "$L" -c "$1" 2>&1; }
+check "HQ is sealed (empty)"            "$(probe 'ls -A /root/hq | wc -l')" "0"
+check "HQ write blocked"                "$(probe 'touch /root/hq/x 2>/dev/null && echo wrote || echo blocked')" "blocked"
+check "~/.gemini sealed"                "$(probe 'ls -A /root/.gemini | wc -l')" "0"
+check "~/.hq_env emptied"               "$(probe 'wc -c < /root/.hq_env')" "0"
+check "~/.codex is the old profile"     "$(probe 'cat /root/.codex/config.toml')" 'model = "fixture-model"'
+check "CODEX_HOME is the old profile"   "$(probe 'cat "$CODEX_HOME/config.toml"')" 'model = "fixture-model"'
+check "cannot unmount the seal"         "$(probe 'umount /root/hq 2>/dev/null && echo unmounted || echo kept')" "kept"
+check "cannot remount seal writable"    "$(probe 'mount -o remount,rw /root/hq 2>/dev/null && echo rw || echo kept')" "kept"
+check "host processes invisible"        "$(probe 'ls /proc/1/root/root/hq 2>/dev/null | wc -l')" "0"
+check "HQ tools removed from PATH"      "$(probe 'case :$PATH: in *:/root/hq*) echo present;; *) echo absent;; esac')" "absent"
+check "rest of computer writable"       "$(probe 't=/root/.codex-legacy-write-test; touch $t && rm $t && echo ok')" "ok"
+check "start dir inside HQ moves to /root" "$(cd /root/hq/workbench && CODEX_LEGACY_NATIVE=/bin/sh "$L" -c pwd)" "/root"
+check "start dir elsewhere is kept"     "$(cd /root/semester-assistant && CODEX_LEGACY_NATIVE=/bin/sh "$L" -c pwd)" "/root/semester-assistant"
+
+# New SPEC 3.9 hardening checks
+check "/run/WSL masked by default (blocks .exe interop)" "$(probe 'if /mnt/c/WINDOWS/system32/cmd.exe /c echo LEAK 2>/dev/null; then echo open; else echo blocked; fi')" "blocked"
+check "--win-interop opts back into .exe interop" "$(CODEX_LEGACY_NATIVE=/bin/sh "$L" --win-interop -c '/mnt/c/WINDOWS/system32/cmd.exe /c echo INTEROP_OK 2>/dev/null | tr -d "\r"')" "INTEROP_OK"
+check "/mnt/c DrvFs remains readable without --win-interop" "$(probe 'ls -A /mnt/c/Users/endeg >/dev/null && echo readable || echo failed')" "readable"
+check "/run/hq-admin-build masked ro" "$(probe 'touch /run/hq-admin-build/x 2>/dev/null && echo wrote || echo blocked')" "blocked"
+check "/root/.secrets masked ro" "$(probe 'ls -A /root/.secrets 2>/dev/null | wc -l')" "0"
+check "shell dotfiles ro sealed (.bashrc/.bash_profile/.profile/.gitconfig)" "$(probe 'for f in /root/.bashrc /root/.bash_profile /root/.profile /root/.gitconfig; do (echo x >> "$f") 2>/dev/null && echo WROTE:$f; done; echo DONE')" "DONE"
+check "/root/bin, /root/cli-separation, /root/research-os/.bin, and /root/.agents ro sealed" "$(probe 'for d in /root/bin /root/cli-separation /root/research-os/.bin /root/.agents; do touch "$d/.p" 2>/dev/null && echo WROTE:$d; done; echo DONE')" "DONE"
+check "CAP_SYS_RAWIO and CAP_MKNOD dropped from CapBnd" "$(probe 'python3 -c "b=int([l.split()[1] for l in open(\"/proc/self/status\") if l.startswith(\"CapBnd:\")][0],16); print(\"ok\" if not (b & ((1<<17)|(1<<27)|(1<<21)|(1<<16)|(1<<19))) else hex(b))"')" "ok"
+
+# Real Codex inside the sealed session
+expected_codex_ver=$(/root/bin/codex --version 2>/dev/null | tail -1)
+check "real Codex starts in sealed session" "$("$L" --version 2>/dev/null | tail -1)" "$expected_codex_ver"
+check "shared @openai/codex install protected ro" "$(probe 'touch /root/.nvm/versions/node/v24.20.0/lib/node_modules/@openai/ro-probe 2>/dev/null && echo wrote || echo blocked')" "blocked"
+out=$("$L" sandbox -- sh -c 'cat /root/.codex/config.toml; ls -A /root/hq | wc -l' 2>/dev/null | tail -2 | paste -sd'|')
+check "Codex's own sandbox works and sees old profile, sealed HQ" "$out" 'model = "fixture-model"|0'
+check "private /tmp/codex-daemon-0 isolated from host" "$(probe 'ls -A /tmp/codex-daemon-0 | wc -l')" "0"
+
+# Real interactive PTY launch (default daemon mode, NOT --no-daemon) while host daemon socket exists
+pty_ok=$(python3 - "$L" "$F" <<'PY'
+import fcntl, os, pty, select, signal, struct, subprocess, sys, termios, time
+launcher, fake_home = sys.argv[1], sys.argv[2]
+env = {**os.environ, 'CODEX_LEGACY_HOME': fake_home, 'TERM': 'xterm-256color'}
+master, slave = pty.openpty()
+fcntl.ioctl(master, termios.TIOCSWINSZ, struct.pack('HHHH', 30, 120, 0, 0))
+proc = subprocess.Popen([launcher], env=env, stdin=slave, stdout=slave, stderr=slave, start_new_session=True)
+os.close(slave)
+buf = b''
+replied_dsr = False
+replied_da = False
+deadline = time.time() + 18
+try:
+    while time.time() < deadline:
+        if proc.poll() is not None:
+            while select.select([master], [], [], 0.1)[0]:
+                try:
+                    c = os.read(master, 8192)
+                    if not c: break
+                    buf += c
+                except OSError: break
+            break
+        r, _, _ = select.select([master], [], [], 0.3)
+        if r:
+            try:
+                c = os.read(master, 8192)
+            except OSError:
+                break
+            if not c: break
+            buf += c
+            if b'\x1b[6n' in buf and not replied_dsr:
+                os.write(master, b'\x1b[1;1R')
+                replied_dsr = True
+            if b'\x1b[c' in buf and not replied_da:
+                os.write(master, b'\x1b[?62;c')
+                replied_da = True
+            txt = buf.decode('utf-8', errors='replace')
+            low = txt.lower()
+            if 'app server did not become ready' in low or 'already in use' in low:
+                break
+            if any(m in low for m in ('resume', 'sign in', 'login', 'no sessions', 'openai codex', 'chatgpt', 'session')):
+                break
+finally:
+    try: os.killpg(proc.pid, signal.SIGTERM)
+    except ProcessLookupError: pass
+    try: proc.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        try: os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError: pass
+    os.close(master)
+txt = buf.decode('utf-8', errors='replace')
+low = txt.lower()
+markers = ('resume', 'sign in', 'login', 'no sessions', 'openai codex', 'chatgpt', 'codex', 'session')
+if 'app server did not become ready' in low or 'already in use' in low:
+    print('DAEMON_COLLISION:' + txt[-300:].replace('\n', ' '))
+elif not any(m in low for m in markers):
+    print('NO_READINESS_MARKER:' + repr(txt[-300:]))
+elif proc.returncode not in (None, 0, -15, 143) and 'no sessions' not in low and 'sign in' not in low and 'login' not in low:
+    print(f'UNEXPECTED_EXIT({proc.returncode}):' + txt[-300:].replace('\n', ' '))
+else:
+    print('DAEMON_OK')
+PY
+)
+check "interactive codex-legacy starts with readiness marker and zero daemon collision" "$pty_ok" "DAEMON_OK"
+
+after_hq=$(sha256sum /root/hq/_shared/AGENTS.master.md /root/hq/_shared/bin/hq-lane /root/.codex_clean/config.toml | sha256sum | cut -c1-16)
+check "host HQ and clean Codex config content unchanged" "$after_hq" "$before_hq"
+check "host clean profile untouched"    "$(stat -c %i /root/.codex_clean)" "$before_clean"
+check "host ~/.codex still -> clean"    "$(readlink /root/.codex)" "/root/.codex_clean"
+check "no mounts leaked to host"        "$(grep -c hq-sealed /proc/self/mounts)" "0"
+
+rm -rf "$F"
+echo "RESULT: $pass passed, $fail failed"
+[ "$fail" -eq 0 ]

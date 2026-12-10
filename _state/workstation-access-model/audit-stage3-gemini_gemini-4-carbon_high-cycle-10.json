@@ -1,0 +1,146 @@
+{
+  "cheating_or_mocks_found": [],
+  "commands_executed": [
+    {
+      "command": "git --no-optional-locks -C /root/hq status --short",
+      "exit_code": 0,
+      "output_summary": "12 modified tracked paths (.gitignore, _shared/bin/{hq-agy,hq_tasks.py,verify-hq-setup.sh,verify_hq.py,verify_project_mounts.py,verify_sandboxes.py}, _shared/hooks/pre_tool_guard.py, _state/CAPABILITY_LEDGER.md, bootstrap artifacts) and expected untracked milestone/admin files (.agents/, AGENTS.md, hq-grant, hq-lane, verify_admin_seat.py, verify_lanes.py, admin_*.py, base-permissions.json, _state/{codex-legacy-fixes,workstation,workstation-access-model}/)."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq diff pre-task-20261207-1925",
+      "exit_code": 0,
+      "output_summary": "Inspected full diff across all 12 modified tracked files against rollback tag pre-task-20261207-1925 (commit 93fde3e)."
+    },
+    {
+      "command": "python3 /root/hq/_shared/bin/verify_hq.py --sandbox-safe",
+      "exit_code": 0,
+      "output_summary": "43/43 PASS [sandbox-safe] (genuine hook event payloads, JSON schemas, rules, 11 hard vault denies, control-plane & bypass guards, interactive & strict pre_tool_guard policies incl. symlink-first canonical(), strict curl allowlist, .venv/bin/python -V, Admin Seat unit checks, anti-cheat scanner, AC-6 subproject inheritance modes, 38/50/14 base-permissions contract, 8 shell scripts bash -n, 17 Python scripts py_compile, 137 files home-path check)."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/programs/program-a rev-parse --short HEAD",
+      "exit_code": 0,
+      "output_summary": "75cf450"
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/programs/program-a status --short",
+      "exit_code": 0,
+      "output_summary": "Empty output (program-a working tree completely clean before and after all audit checks)."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq rev-parse pre-task-20261207-1925^0 HEAD",
+      "exit_code": 0,
+      "output_summary": "93fde3e37ae023718a959933cc41079f79dbe07e for both pre-task-20261207-1925^0 and HEAD."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/programs/program-b status --short",
+      "exit_code": 0,
+      "output_summary": "Empty output (program-b working tree completely clean)."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq/workbench status --short",
+      "exit_code": 0,
+      "output_summary": "Only pre-existing owner untracked paths (orivia-audit/* and orivia-vault-staging/), confirmed unchanged across Stage 2 Cycle 10 tree-fingerprint gate."
+    },
+    {
+      "command": "ls -la /root/.codex_clean /root/.config/git",
+      "exit_code": 0,
+      "output_summary": "Confirmed /root/.config/git mode 0700 (drwx------) and bwrap sandbox overlay on /root/.codex_clean masking sessions empty."
+    },
+    {
+      "command": "python3 -c 'import hashlib, json, os, stat; from pathlib import Path ...' (verify manifest_sha256, receipt_sha256, spec_sha256, file_modes, dir_modes, and 9/9 probes on host-verification-cycle-10.json)",
+      "exit_code": 0,
+      "output_summary": "calc_m_sha=20a89ca010a8b9b80e1730dc6b224f3c4b579945faf4f5c956cd7d93b584416e (match=True), calc_r_sha=4b29cc7a255d0a1f5e558a7d3a06eab2046a2b4bb160f977627191e99a5cdc6f (match=True), spec_sha match=True, 149/149 bwrap-mounted files & modes matched, /root/.config/git=0o700, probes_passed=9/9."
+    },
+    {
+      "command": "python3 -c 'import hashlib, json, os, re, stat, sys; from pathlib import Path ...' (verify all 154 manifest entries byte-for-byte including the 5 read_file-inspected external configs and zero extra/missing HQ files)",
+      "exit_code": 0,
+      "output_summary": "ALL_154_FILES_VERIFIED_BYTE_FOR_BYTE (0 extra files, 0 missing files, all 154 digests verified against live files and exact read_file contents)."
+    },
+    {
+      "command": "readlink /root/bin/agy",
+      "exit_code": 0,
+      "output_summary": "/root/hq/_shared/bin/hq-lane"
+    },
+    {
+      "command": "bash -n /root/bin/codex-legacy /root/hq/_state/workstation-access-model/test_codex_legacy.sh",
+      "exit_code": 0,
+      "output_summary": "Exit 0 (clean Bash syntax on both hardened codex-legacy and its 45-check verification suite)."
+    },
+    {
+      "command": "python3 -c 'import hashlib, json; from pathlib import Path ...' (verify SHA-256 of all backup files in workstation-access-model and codex-legacy-fixes manifests)",
+      "exit_code": 0,
+      "output_summary": "workstation-access-model 6 / 6 PASS; codex-legacy-fixes 5 / 5 PASS; live codex-legacy sha256=2dbd3f69e54ffe584bf6400deb2450e7f5cfc27665c422577db41b43cc0f285b."
+    },
+    {
+      "command": "python3 -c 'import ast; from pathlib import Path ...' (verify install_layer2_host.py embedded codex_legacy_content matches live /root/bin/codex-legacy byte-for-byte)",
+      "exit_code": 0,
+      "output_summary": "install_layer2_host.py byte-for-byte sync: PASS"
+    },
+    {
+      "command": "python3 -c 'import json, os, runpy; from pathlib import Path ...' (adversarial policy checks on pre_tool_guard.py .venv/bin/python -V vs evil.py, 10 curl write/exfiltration flags vs clean curl, fail-closed empty Admin lease, and Cycle 9 vs Cycle 10 hook-samples zero-drift continuity)",
+      "exit_code": 0,
+      "output_summary": "ADVERSARIAL_GUARD_AND_CONTINUITY_CHECKS_PASS [('PreToolUse.jsonl', False), ('Stop.jsonl', False)]"
+    },
+    {
+      "command": "df -B1 /root/hq",
+      "exit_code": 0,
+      "output_summary": "/dev/sdc 576005476352 bytes (~536.4 GiB) available on /root/hq (well above 20 GB floor)."
+    }
+  ],
+  "critical_bugs": [],
+  "executive_summary": "Stage 3 independent audit (Gemini 4 Carbon High) returns PASS across all 10 Concrete Acceptance Criteria in SPEC.md. All 154 live manifest entries, POSIX modes, and cryptographic pins on host-verification-cycle-10.json matched byte-for-byte (manifest_sha256=20a89ca010a8b9b80e1730dc6b224f3c4b579945faf4f5c956cd7d93b584416e, receipt_sha256=4b29cc7a255d0a1f5e558a7d3a06eab2046a2b4bb160f977627191e99a5cdc6f), all 9 Stage 2 host kernel-probe suites exited 0, my independent sandbox-safe verification run passed 43/43, program-a remained untouched at commit 75cf450, and every prior Cycle 9 finding (Stage 4 hook-sample & report-digest continuity, fail-closed target-scoped Admin leases, error/cancel append-only ADR drift logging, symlink-first path canonicalization, strict curl flag allowlisting, trusted .venv/bin/python symlinks, general-lane Codex grant forwarding, kernel-authenticated --_inner-mount provenance, ordinary Antigravity Codex vault masks, real nested codex exec verification, ro-sealed .zcompdump* caches with private ZSH_COMPDUMP, and bidirectional full tree-fingerprint repo cleanliness gates) is structurally closed with zero mocks, weakened assertions, or regressions. Ready for Stage 4 (Claude Opus 5.5 High) final sign-off and commit per SPEC.md \u00a73.8 and ADR-0009.",
+  "requirement_checks": [
+    {
+      "evidence": "Verified hq-lane source and cryptographically pinned Stage 2 Cycle 10 verify_lanes.py (6/6 PASS, exit 0): non-admin lanes enter private mount+PID namespaces, drop 5 capabilities (CAP_SYS_ADMIN, CAP_SYS_MODULE, CAP_SYS_PTRACE, CAP_SYS_RAWIO, CAP_MKNOD), isolate sibling program/state/secrets (including mid-session creations) via tmpfs + mount --move + ro remount, EROFS-seal /root/hq, _shared, _state, control plane, dotfiles (.bashrc, .bash_profile, .bash_login, .profile, .zshenv, .zshrc, .zprofile, .zlogin, .zlogout, .gitconfig, .bash_aliases, .dircolors, .config/git), sourced startup trees, and live /root/.zcompdump* caches (with lane-private ZSH_COMPDUMP), block umount/remount and host /proc, block /run/WSL .exe interop by default (--win-interop opt-in) while keeping /mnt/c readable, enforce workbench ro-programs/rw-workbench and general outside-HQ matrix, reject cross-lane/ungranted --add-dir and caller --settings escalation, and enforce kernel-authenticated PID/mount provenance (os.getpid()==1, os.getppid()==0, libc.unshare(CLONE_NEWNS)) on --_inner-mount (verified with valid specs and forged env).",
+      "requirement": "AC-1: Program & workbench kernel isolation (verify_lanes.py)",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Verified hq-lane and verify_lanes.py (exit 0): hq-lane --codex tmpfs-masks 13 existing host vault/Antigravity/browser directories (0 entries, including ~/.config/antigravity, ~/.gemini/antigravity-cli, /root/.secrets, ~/.ssh, ~/.config/gh, ~/.aws, ~/.gnupg, /mnt/g, legacy_quarantine, and Windows/Linux browser profiles incl. Chromium); nested Codex inside program-a verified all 5 nested tmpfs masks, 5 dropped capabilities, and blocked umount across --lane-exec, codex sandbox, AND real nested `hq-lane --codex exec --sandbox read-only --ephemeral` (codex-cli 0.174.0); ordinary Antigravity lanes (and nested agy under host-only --dual-vendor-supervisor) kernel-mask /root/.codex_clean/{auth.json,history.jsonl,sessions}; and codex doctor runs inside the masked namespace.",
+      "requirement": "AC-2: Cross-vendor vault isolation (verify_lanes.py)",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Verified hq-grant, pre_tool_guard.py, hq-lane, tui-approval-probe.log, verify_lanes.py, and verify_hq.py: outside-lane write_file in auto mode triggers live TUI force_ask (`1. Yes, allow creation / 2. No, deny creation`) naming `hq-grant add program-a <dir>` with verified live one-time Enter approval; `hq-grant add program-a <dir>` propagates immediately into an already-open interactive TUI session with zero prompt (and 0 denied_actions on fresh runs) without leaking to program-b or workbench; mount_directory() rejects HQ, control, sibling, vault, Google Drive, system, and symlink paths; canonical() resolves symlinks via os.path.realpath before collapsing `..`; persisted grants.json auto-forward as --add-dir across program-a, program-b, workbench, and general Codex launches; and global settings.json resets atomically under .hq-settings.lock with enableTerminalSandbox=true.",
+      "requirement": "AC-3: Scoped writes & hq-grant (verify_lanes.py)",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Verified base-permissions.json (38 allow, 50 deny, 14 ask), pre_tool_guard.py, tui-approval-probe.log, and independent adversarial policy checks: live interactive Auto mode inside program-a completed write_file, session brain/ artifact creation, unchained git add & git commit, unittest, local pip & npm installs, Downloads & .config/git reads, and in-lane `rm -rf dist` with zero prompts; `~/.config/{antigravity,gh,mozilla,google-chrome-for-testing}` stayed masked empty; policy checks confirmed `.venv/bin/python -V`, `.venv/bin/{pytest,pip}`, `/usr/bin/git`, and strict-allowlisted clean `curl` return `allow`, while unrecognized/file-writing/exfiltrating `curl` flags (`--hsts`, `--alt-svc`, `--libcurl`, `-K`, `-d @/etc/hosts`, outside `-o`, `file://`), `.venv/bin/python evil.py`, `pip --user`, `uv --system`, option-form test output escapes, subshell/pushd outside-lane `rm -rf`, flag-prefixed `git push`, and vital commands (`sudo`, `apt`, `npm -g`, `docker pull`, `git push`) trigger `force_ask` (confirmed live in TUI for `sudo -V`).",
+      "requirement": "AC-4: Zero-prompt auto smoothness & selective unmasking",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Verified /root/hq/AGENTS.md, /root/hq/.agents/hooks.json, admin_{common,session_start,pre_tool_guard,stop_guard}.py, and pinned verify_admin_seat.py (5/5 PASS, exit 0): strict activation ONLY at realpath(cwd)==\"/root/hq\" (confirmed via live /hooks in /root/hq vs workbench), sanitized Admin PATH, vault-masked Admin --lane-exec, SessionStart 82-file content+mode snapshot & WORKSTATION_STATE/ADR/telemetry injection, PreToolUse pure read-only allowlist (requiring -c core.fsmonitor=false -c core.hooksPath=/dev/null + --no-optional-locks on status/diff) with force_ask on writes/interpreters/chains/mutations and fail-closed target-verified SPEC-pinned builder leases (valid_active_admin_lease fails closed on None/empty/unscoped/eval/immutable targets), Stop guard blocking unrecorded governed or chmod drift, failing closed on missing snapshots, enforcing append-only DECISIONS.md history on both normal and ERROR/USER_CANCELED stops (including ledger-only rewrites), capping retries at 2 into DRIFT_ALERTS.log, and default kernel-ro interactive Admin Codex.",
+      "requirement": "AC-5: Admin Seat (/root/hq) (verify_admin_seat.py)",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Independently verified via `python3 /root/hq/_shared/bin/verify_hq.py --sandbox-safe` (exit 0) and code inspection of hq_tasks.py `new_project`: `--inherit all` links rules/skills/plugins + manifests + AGENTS.md/hooks/mcp; `--inherit custom --include skills,plugins --plugins-only p1` writes `include_only: [\"p1\"]` without creating a raw `.agents/plugins` symlink bypass and auto-initializes `.git`; `--inherit none` creates a standalone `.git` clean room with only `.agents/subproject.json`; `workbench` subprojects work cleanly; interactive TTY prompts for mode; and non-TTY missing `--inherit` fails fast with exit code 2.",
+      "requirement": "AC-6: Subproject customization (new-subproject.sh)",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Verified hq-lane, pre_tool_guard.py, and pinned Stage 2 Cycle 10 verify_lanes.py + hq-repos-cleanliness-gate (exit 0): live program-a sandboxed command saw `/root/.secrets` empty (`sec=[]`) and isolated `/proc` (`pids=2`); program-b, workbench, general, and codex lanes saw zero program-a secrets; pre_tool_guard.py denied direct tool reads of `/root/.secrets`; a real live Antigravity stdio JSON-RPC MCP server inside program-a read its `/root/.secrets/program-a` token (`sib_b_exists=False`, `0 denied_actions`); and host secret/lease directories (`/root/.secrets`, `/root/.secrets/program-{a,b}`, `/run/hq-admin-build`) are root-owned mode `0700`.",
+      "requirement": "AC-7: Secrets & MCP isolation",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Verified `/root/bin/codex-legacy` (`bash -n` exit 0, byte-synced with `install_layer2_host.py`) and pinned `test_codex_legacy.sh` (45/45 PASS, exit 0): retains all 21 baseline HQ/Gemini/.hq_env/PID/mount seals and ancestor profile checks, drops `CAP_SYS_RAWIO` and `CAP_MKNOD`, masks `/run/WSL` by default (`--win-interop` opt-in) with `/mnt/c` DrvFs readable, masks `/run/hq-admin-build` and `/root/.secrets`, ro-seals dotfiles (`.bashrc`, `.bash_profile`, `.bash_login`, `.profile`, `.zshenv`, `.zshrc`, `.zprofile`, `.zlogin`, `.zlogout`, `.gitconfig`, `.bash_aliases`, `.dircolors`, `.config/git`), live `/root/.zcompdump*` caches (with private `ZSH_COMPDUMP=/tmp/codex-daemon-0/.zcompdump` verified under live `/root/.zshrc` startup leaving host `.zcompdump*` hashes untouched), sourced startup trees, `/root/bin`, `/root/cli-separation`, `/root/research-os/.bin`, and `/root/.agents`, and implements ADR-0008 single-inode ro `auth.json` bind-mount (refresh disabled, zero live credential mutations) + interactive zsh PTY controlling-terminal bridge.",
+      "requirement": "AC-8: Legacy Codex hardening (test_codex_legacy.sh)",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Verified `CAPABILITY_LEDGER.md` refreshed (`2026-12-09T18:41:00Z`, <96h) for live `agy 1.5.27` (pre-edit baseline probed on `1.5.25`) and `codex-cli 0.174.0`, `claude` CLI and `/root/cli-separation` untouched, free disk space 576.0 GB on `/root/hq` (`>20 GB`), all 9 Stage 2 Cycle 10 host probes passing (`verify-hq-setup.sh` 75/75, `--sandbox-safe` 44/44, `verify_lanes.py` 6/6, `verify_admin_seat.py` 5/5, `test_codex_legacy.sh` 45/45, both `run-verified-task.sh` directions in workbench lane PASS with 0 denied_actions, `program-a` in-lane & snapshot `.venv` pytest 50/50 + POV benchmark PASS with 2,990 fs entries unchanged, and bidirectional full tree-fingerprint `hq-repos-cleanliness-gate` across all 4 HQ repos), independent `verify_hq.py --sandbox-safe` 43/43 PASS, and independent git checks confirming `program-a` clean at `75cf450` and `program-b` clean.",
+      "requirement": "AC-9: End-to-end verification & zero regression",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Verified `_state/workstation/{WORKSTATION_STATE.md,DECISIONS.md,ITERATION_LOG.md,DRIFT_ALERTS.log}` seeded and current through `ADR-0012` (including `ADR-0009`), rollback tag `pre-task-20261207-1925` (`93fde3e`) and external backup manifests (`6/6` and `5/5` SHA-256 verified), verbatim routing alignment across `SPEC.md`, `DYNAMIC_ROUTING_PLAN.md`, `DECISIONS.md`, and `hq_tasks.py` (`DEFAULT_ADMIN_STAGE3 = 'gpt:gpt-6.2-astra:xhigh,gemini:gemini-4-carbon:high'`, `DEFAULT_ADMIN_STAGE4 = 'claude:claude-opus-5-5:high'`), and Stage 4 handoff continuity (non-overwriting live hook-sample validation in `verify_sandboxes.py` with identical Cycle 9/10 digests, plus `dir_modes` and accepted Stage 3 report SHA-256 verification before Stage 4 Opus invocation). Per SPEC.md \u00a73.8 and ADR-0009, Stage 4 (`STAGE4_SIGNOFF.md`) and the final `/root/hq` commit execute immediately after Stage 3 passes.",
+      "requirement": "AC-10: Multi-model independent audit, ledger seeding & Stage 4 readiness",
+      "status": "PASS"
+    }
+  ],
+  "spec_ambiguities": [],
+  "verdict": "PASS"
+}

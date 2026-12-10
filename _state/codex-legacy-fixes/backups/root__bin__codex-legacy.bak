@@ -1,0 +1,168 @@
+#!/usr/bin/env bash
+# codex-legacy: open the pre-HQ Codex profile with all of its history,
+# with the HQ workstation sealed off at the kernel level.
+#
+#   codex-legacy                  open the picker of ALL old sessions (any folder)
+#   codex-legacy <args...>        pass arguments straight to Codex (e.g. "exec ...", "resume --last")
+#   codex-legacy --new            start a fresh session in the old profile
+#   codex-legacy --win-interop    opt-in to /run/WSL Windows .exe interop (blocked by default)
+#   codex-legacy --where          show which old profile is used, then exit
+#   codex-legacy --choose         pick the old profile again
+#
+# Inside this session /root/hq, ~/.gemini, ~/.hq_env, /run/hq-admin-build, /root/.secrets,
+# and /run/WSL (unless --win-interop) are sealed; shell dotfiles, /root/bin, and
+# /root/cli-separation are read-only; ~/.codex points at the old profile, and the clean
+# HQ Codex profile is unreachable.
+set -euo pipefail
+
+QUARANTINE=/root/legacy_quarantine
+STATE_DIR=/root/.local/state/codex-legacy
+CHOICE_FILE=$STATE_DIR/home
+ROUTES=/root/cli-separation/native-binaries.json
+FALLBACK=/root/.nvm/versions/node/v24.20.0/bin/codex
+SEALED=(/root/hq /root/.gemini)
+WIN_INTEROP=0
+
+die() { printf 'codex-legacy: %s\n' "$*" >&2; exit 1; }
+
+[ "$(id -u)" = 0 ] || die "run this as root from your normal WSL terminal"
+
+native=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["codex"])' "$ROUTES" 2>/dev/null || true)
+[ -x "${native:-}" ] || native=$FALLBACK
+# Diagnostic only: CODEX_LEGACY_NATIVE runs another program inside the same sealed session.
+[ -z "${CODEX_LEGACY_NATIVE:-}" ] || native=$CODEX_LEGACY_NATIVE
+[ -x "$native" ] || die "native Codex executable not found"
+
+session_count() { find "$1" -type f -name '*.jsonl' -path '*sessions*' 2>/dev/null | wc -l; }
+
+candidates() {
+  find "$QUARANTINE" -mindepth 1 -maxdepth 4 -type f -name config.toml -printf '%h\n' 2>/dev/null |
+    while IFS= read -r dir; do
+      if [ -d "$dir/sessions" ] || [ -d "$dir/archived_sessions" ] || [ -f "$dir/history.jsonl" ]; then
+        printf '%s\n' "$dir"
+      fi
+    done | sort -u
+}
+
+choose_home() {
+  mapfile -t found < <(candidates)
+  [ "${#found[@]}" -gt 0 ] || die "no old Codex profile (config.toml + sessions) found under $QUARANTINE; set CODEX_LEGACY_HOME=/path/to/old/codex/home"
+  local pick=0
+  if [ "${#found[@]}" -gt 1 ]; then
+    echo "Several old Codex profiles were found:" >&2
+    for i in "${!found[@]}"; do
+      printf '  %d) %s  (%s session files)\n' "$((i + 1))" "${found[$i]}" "$(session_count "${found[$i]}")" >&2
+    done
+    read -r -p "Which one is your old Codex? [1-${#found[@]}] " answer
+    [[ "$answer" =~ ^[0-9]+$ ]] && [ "$answer" -ge 1 ] && [ "$answer" -le "${#found[@]}" ] || die "no valid choice made"
+    pick=$((answer - 1))
+  fi
+  mkdir -p "$STATE_DIR"
+  printf '%s\n' "${found[$pick]}" > "$CHOICE_FILE"
+  printf '%s\n' "${found[$pick]}"
+}
+
+resolve_home() {
+  if [ -n "${CODEX_LEGACY_HOME:-}" ]; then printf '%s\n' "$CODEX_LEGACY_HOME"; return; fi
+  if [ -s "$CHOICE_FILE" ] && [ -d "$(cat "$CHOICE_FILE")" ]; then cat "$CHOICE_FILE"; return; fi
+  choose_home
+}
+
+# Parse codex-legacy wrapper flags before forwarding
+filtered_args=()
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --win-interop) WIN_INTEROP=1; shift ;;
+    --) filtered_args+=("$@"); break ;;
+    *) filtered_args+=("$1"); shift ;;
+  esac
+done
+set -- "${filtered_args[@]}"
+
+case "${1:-}" in
+  --choose) rm -f "$CHOICE_FILE"; home=$(choose_home); echo "Old Codex profile set to: $home"; exit 0 ;;
+  --where)  home=$(resolve_home); echo "$home ($(session_count "$home") session files)"; exit 0 ;;
+esac
+
+home=$(readlink -f -- "$(resolve_home)")
+[ -d "$home" ] || die "old Codex profile not found: $home"
+for forbidden in /root/hq /root/.gemini /root/.codex_clean /root/.secrets /run/hq-admin-build /root/bin /root/cli-separation /root/research-os /root/.agents; do
+  case "$home" in
+    "$forbidden"|"$forbidden"/*) die "refusing to use a protected HQ/control directory as the old profile: $home" ;;
+  esac
+  case "$forbidden" in
+    "$home"/*) die "refusing to use an ancestor of protected directory $forbidden as the old profile: $home" ;;
+  esac
+done
+[ "$home" != "/" ] || die "refusing to use / as the old profile"
+
+if [ "$#" -eq 0 ]; then
+  set -- resume --all
+elif [ "$1" = --new ]; then
+  shift
+fi
+
+extra_args=()
+if [ -z "${CODEX_LEGACY_NATIVE:-}" ]; then
+  case "${1:-}" in
+    -V|--version|-h|--help|help) ;;
+    *) extra_args=(-c check_for_update_on_startup=false) ;;
+  esac
+fi
+
+# Start in the same folder unless it is inside a sealed area.
+start_dir=$PWD
+for sealed in "${SEALED[@]}" /root/.codex_clean; do
+  case "$start_dir/" in "$sealed"/*) start_dir=/root ;; esac
+done
+
+# Ensure host mountpoints exist before entering private namespace.
+mkdir -p /run/hq-admin-build /root/.secrets /root/.config/git
+chmod 0700 /run/hq-admin-build /root/.secrets /root/.config/git 2>/dev/null || true
+for rc in /root/.bash_profile /root/.bash_login; do
+  [ -e "$rc" ] || { printf '[ -f "$HOME/.profile" ] && . "$HOME/.profile"\n' > "$rc"; chmod 0600 "$rc"; }
+done
+for rc in /root/.bashrc /root/.profile /root/.zshenv /root/.zshrc /root/.zprofile /root/.gitconfig; do
+  [ -e "$rc" ] || { : > "$rc"; chmod 0600 "$rc"; }
+done
+
+# Private mount + PID namespaces: mounts below exist only for this session and
+# host processes are invisible, so /proc cannot be used to reach the real HQ.
+# Capabilities (CAP_SYS_ADMIN, CAP_SYS_MODULE, CAP_SYS_PTRACE, CAP_SYS_RAWIO, CAP_MKNOD)
+# are dropped before Codex starts, so nothing inside can unmount or bypass the seals.
+exec unshare --mount --propagation private --pid --fork --mount-proc -- \
+  /bin/bash -euc '
+    home=$1 native=$2 start_dir=$3 win_interop=$4; shift 4
+    cd /
+    mkdir -p /tmp/codex-daemon-0 "$home/app-server-control" "$home/app-server-daemon"
+    mount --bind "$home" /root/.codex_clean
+    mount -t tmpfs -o size=16m,mode=0700 codex-daemon-iso /tmp/codex-daemon-0
+    mount -t tmpfs -o size=16m,mode=0700 codex-ctl-iso /root/.codex_clean/app-server-control
+    mount -t tmpfs -o size=16m,mode=0700 codex-dmn-iso /root/.codex_clean/app-server-daemon
+    for dir in /root/hq /root/.gemini /run/hq-admin-build /root/.secrets; do
+      [ -d "$dir" ] && mount -t tmpfs -o size=4k,mode=0555,ro hq-sealed "$dir"
+    done
+    if [ "$win_interop" -eq 0 ] && [ -d /run/WSL ]; then
+      mount -t tmpfs -o size=4k,mode=0555,ro wsl-sealed /run/WSL
+    fi
+    mount --bind /dev/null /root/.hq_env
+    mount -o remount,ro,bind /root/.hq_env
+    for ro_path in \
+      /root/bin /root/cli-separation /root/research-os/.bin /root/.agents /root/.config/git \
+      /root/.bashrc /root/.bash_profile /root/.bash_login /root/.profile \
+      /root/.zshenv /root/.zshrc /root/.zprofile /root/.gitconfig; do
+      if [ -e "$ro_path" ]; then
+        mount --bind "$ro_path" "$ro_path"
+        mount -o remount,ro,bind "$ro_path"
+      fi
+    done
+    if [ -d /root/.nvm/versions/node/v24.20.0/lib/node_modules/@openai ]; then
+      mount --bind /root/.nvm/versions/node/v24.20.0/lib/node_modules/@openai /root/.nvm/versions/node/v24.20.0/lib/node_modules/@openai
+      mount -o remount,ro,bind /root/.nvm/versions/node/v24.20.0/lib/node_modules/@openai
+    fi
+    cd "$start_dir"
+    export CODEX_HOME=/root/.codex_clean CODEX_LEGACY_SESSION=1
+    unset HQ_STRICT_SANDBOX
+    PATH=$(printf %s "$PATH" | tr : "\n" | grep -v "^/root/hq" | paste -sd:)
+    exec setpriv --bounding-set -sys_admin,-sys_module,-sys_ptrace,-sys_rawio,-mknod --inh-caps -all -- "$native" "$@"
+  ' codex-legacy "$home" "$native" "$start_dir" "$WIN_INTEROP" "${extra_args[@]}" "$@"
