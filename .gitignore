@@ -10,3 +10,4 @@ __pycache__/
 /_state/lanes/
 /_state/workstation/.session-snapshots/
 /_state/workstation-access-model/backups/
+/_state/codex-cli-upgrade/backups/

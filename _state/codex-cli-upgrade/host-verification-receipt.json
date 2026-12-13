@@ -1,0 +1,110 @@
+{
+  "created_utc": "2026-12-13T19:03:27Z",
+  "audit_cycle": 2,
+  "rollback_tag": "pre-task-20261213-1843",
+  "rollback_tag_commit": "0b8eaba03fee99ae6702ed74637fbb6436f2be8e",
+  "backup_manifest_sha256": "b316730e8046333e0d4095e0d9e77f56330c0a27d9429b96f3f2f0eb9b7929e5",
+  "spec_sha256": "17da05ee27f88a1f5b41408d2619288fc0ab7147841aa2fe02cacb8ec8e61f14",
+  "atomic_capability_ledger_proof": {
+    "executed_utc": "2026-12-13T19:02:27Z",
+    "mechanism": "tempfile.NamedTemporaryFile(dir=/root/hq/_state) + flush + os.fsync(file) + chmod 0644 + os.replace() + os.fsync(parent_dir)",
+    "pre_upgrade_git_index_inode": 11181,
+    "current_device": 2080,
+    "current_inode": 202141,
+    "current_mode": "0o644",
+    "current_size_bytes": 15268,
+    "current_sha256": "e2a11ed4dcbb713ada74adce6aabc547fdd091e153ae1e2b9c8d0e502132b9b0",
+    "inode_replaced": true
+  },
+  "post_suites_binary_and_scope_check": {
+    "package_version": "0.177.4",
+    "opt_package_version": "0.177.4-linux-x64",
+    "native_bin_exists_exec": true,
+    "codex_native": {
+      "readlink": "/root/.nvm/versions/node/v24.20.0/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+      "readlink_unchanged": true,
+      "realpath": "/root/.nvm/versions/node/v24.20.0/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+      "realpath_exists_exec": true,
+      "rc": 0,
+      "version": "codex-cli 0.177.4",
+      "sha256": "3a06dba71debee8e224a2456767df20081b94478eae5341af05a8ba5f132885f"
+    },
+    "bin_codex": {
+      "rc": 0,
+      "version": "codex-cli 0.177.4"
+    },
+    "hq_lane_codex": {
+      "rc": 0,
+      "version": "codex-cli 0.177.4"
+    },
+    "codex_legacy": {
+      "rc": 0,
+      "version": "codex-cli 0.177.4"
+    },
+    "help_flags": {
+      "exec_has_output_schema": true,
+      "exec_has_output_last_msg": true,
+      "exec_has_sandbox": true,
+      "exec_has_ephemeral": true,
+      "exec_has_cloud": true,
+      "main_has_worktree": true,
+      "main_has_doctor": true,
+      "main_has_sandbox": true
+    },
+    "disk_check": {
+      "rc": 0,
+      "lines": [
+        "/ 573589565440 bytes free",
+        "/mnt/c 56674414592 bytes free"
+      ]
+    },
+    "untouched_file_drift": [],
+    "repo_drift": {},
+    "failures": [],
+    "status": "PASS"
+  },
+  "hq_git_status_porcelain": [
+    " M _state/CAPABILITY_LEDGER.md",
+    " M _state/bootstrap/phase7-results.json",
+    " M _state/workstation-access-model/tui-approval-probe.log",
+    " M _state/workstation/DECISIONS.md",
+    " M _state/workstation/ITERATION_LOG.md",
+    " M _state/workstation/WORKSTATION_STATE.md",
+    "?? _state/codex-cli-upgrade/DYNAMIC_ROUTING_PLAN.md",
+    "?? _state/codex-cli-upgrade/SPEC.md",
+    "?? _state/codex-cli-upgrade/STATE.md",
+    "?? _state/codex-cli-upgrade/VERIFICATION_DOSSIER.md",
+    "?? _state/codex-cli-upgrade/audit-codex-astra-xhigh-cycle-1.json",
+    "?? _state/codex-cli-upgrade/audit-codex-astra-xhigh.json",
+    "?? _state/codex-cli-upgrade/backups/CAPABILITY_LEDGER.md.pre-upgrade.bak",
+    "?? _state/codex-cli-upgrade/backups/DECISIONS.md.pre-upgrade.bak",
+    "?? _state/codex-cli-upgrade/backups/ITERATION_LOG.md.pre-upgrade.bak",
+    "?? _state/codex-cli-upgrade/backups/WORKSTATION_STATE.md.pre-upgrade.bak",
+    "?? _state/codex-cli-upgrade/backups/manifest.json",
+    "?? _state/codex-cli-upgrade/backups/openai-codex-0.174.0.tar.gz",
+    "?? _state/codex-cli-upgrade/host-verification-receipt.json"
+  ],
+  "host_suites": {
+    "test_codex_legacy": {
+      "command": "/bin/bash /root/hq/_state/workstation-access-model/test_codex_legacy.sh",
+      "exit_code": 0,
+      "output": "PASS  shell syntax\nPASS  --where uses override\nPASS  ancestor profile /root rejected\nPASS  HQ is sealed (empty)\nPASS  HQ write blocked\nPASS  ~/.gemini sealed\nPASS  ~/.hq_env emptied\nPASS  ~/.codex is the old profile\nPASS  CODEX_HOME is the old profile\nPASS  cannot unmount the seal\nPASS  cannot remount seal writable\nPASS  host processes invisible\nPASS  HQ tools removed from PATH\nPASS  rest of computer writable\nPASS  start dir inside HQ moves to /root\nPASS  start dir elsewhere is kept\nPASS  /run/WSL masked by default (blocks .exe interop)\nPASS  --win-interop opts back into .exe interop\nPASS  /mnt/c DrvFs remains readable without --win-interop\nPASS  /run/hq-admin-build masked ro\nPASS  /root/.secrets masked ro\nPASS  shell dotfiles ro sealed (.bashrc/.bash_profile/.profile/.gitconfig/.bash_aliases/.dircolors/.zlogin/.zlogout)\nPASS  live zsh completion dumps ro sealed & private ZSH_COMPDUMP configured\nPASS  sourced shell startup dependencies ro sealed (.oh-my-zsh/.poshthemes/oh-my-posh/.fzf/.nvm/.bun/.local/bin/.sentry)\nPASS  /root/bin, /root/cli-separation, /root/research-os/.bin, and /root/.agents ro sealed\nPASS  CAP_SYS_RAWIO and CAP_MKNOD dropped from CapBnd\nPASS  default auth.json single-file ro bind-mount in mountinfo\nPASS  synthetic auth.json mount is read-only (write blocked, SHA-256 unchanged)\nPASS  refresh-token URL override disables live refresh against ro auth.json\nPASS  no other host /root/.codex_clean files leak into legacy profile\nPASS  non-/tmp CODEX_LEGACY_AUTH_SOURCE rejected\nPASS  symlink auth.json in legacy profile rejected (fail closed)\nPASS  real Codex starts in sealed session\nPASS  real Codex recognizes ro bind-mounted synthetic ChatGPT auth\nPASS  shared @openai/codex install protected ro\nPASS  Codex's own sandbox works and sees old profile, sealed HQ\nPASS  private /tmp/codex-daemon-0 isolated from host\nPASS  interactive codex-legacy starts authenticated with zero daemon collision\nPASS  interactive zsh -i PTY bridge (CTTY=1, SIGWINCH, termios restore, zero suspended jobs, HQ sealed)\nPASS  live /root/.zshrc startup inside codex-legacy uses private ZSH_COMPDUMP\nPASS  host /root/.zcompdump* files unchanged after live zsh startup inside codex-legacy\nPASS  host HQ and clean Codex config content unchanged\nPASS  host clean profile entries, modes, inodes, mtimes & non-secret hashes untouched\nPASS  host ~/.codex still -> clean\nPASS  no mounts leaked to host\nRESULT: 45 passed, 0 failed\n"
+    },
+    "verify_admin_seat": {
+      "command": "/usr/bin/python3 /root/hq/_shared/bin/verify_admin_seat.py",
+      "exit_code": 0,
+      "output": "PASS  AC-5 Strict /root/hq activation and sanitized PATH  Strict /root/hq activation, sanitized Admin PATH, Admin --lane-exec vault masks, and cross-lane rejection verified\nPASS  AC-5 SessionStart state/ADR/telemetry injection & snapshot  SessionStart injected WORKSTATION_STATE.md, recent ADRs, live telemetry, and hashed 83 governed files (including dotfiles & Codex AGENTS.md)\nPASS  AC-5 PreToolUse read-only allowlist, force_ask, vault deny & SPEC-pinned lease  17 pure reads (with --no-optional-locks + fsmonitor/hooksPath disabled) + tag -l + finish allowed; unsafe/mutating commands force_ask; vaults denied; isolated SPEC-pinned lease (incl. builder commands & immutable exclusions) verified\nPASS  AC-5 Stop guard real edits, fail-closed missing snapshot, retry cap & real ADR pass  Isolated mount-ns Stop guard test (zero live host ledger mutations): governed edit, mode-only chmod drift, ERROR-termination drift logging, missing-snapshot fail-closed, retries 0-1, lease skip, retry 2 cap + DRIFT_ALERTS surfacing, non-ADR/malformed/tampered ADR reject, and structured ADR pass verified\nPASS  AC-5 Interactive codex ro control seals & live /root/hq vs workbench /hooks  Admin codex ro sealed on /root/hq + config.toml + AGENTS.md + .hq_env + dotfiles + bins + .agents (0/0 masks); live agy /hooks strictly scoped to /root/hq\n5/5 PASS\n"
+    },
+    "verify_lanes": {
+      "command": "/usr/bin/python3 /root/hq/_shared/bin/verify_lanes.py",
+      "exit_code": 0,
+      "output": "PASS  AC-1 Program A kernel isolation, caps, PID ns, WSL interop  own rw, sibling hidden (prog/state/secrets), HQ+control+dotfiles EROFS-verified, caps dropped, PID ns, WSL .exe blocked, /mnt/c readable\nPASS  AC-1 Mid-session sibling creation isolation  Mid-session sibling program/state/secret creations stayed completely invisible\nPASS  AC-1 Program B, Workbench, General, --win-interop, cross-lane & caller-settings rejection  program-b, workbench, general (EROFS-verified + Codex grant forwarding), --win-interop, cross-lane + agy --add-dir grant rejection, marker auth, genuine --_inner-mount kernel ns guard, masked codex doctor, and caller --settings rejection verified\nPASS  AC-2 Codex cross-vendor tmpfs masks and nested userns isolation  hq-lane --codex tmpfs-masked 13 existing host dirs (0 entries); ordinary agy lane kernel-masked Codex auth.json/history.jsonl/sessions; nested codex (--lane-exec, sandbox, AND real nested codex exec in program-a) verified 5 tmpfs masks + dropped caps + umount blocked (codex-cli 0.177.4)\nPASS  AC-3/AC-4 Scoped hq-grant live TUI approval, post-grant write, and ordinary auto work  Live TUI force_ask naming hq-grant + live one-time approval, live already-open TUI mid-session grant write, post-grant write (0 denied), AC-4 ordinary auto work (incl. local pip + npm install + brain artifact) + live TUI sudo prompt captured in tui-approval-probe.log\nPASS  AC-4/AC-7 Real live agy MCP server secret read & sandbox masking  REAL live agy stdio JSON-RPC MCP server read program-a secret (sib_b=False); sibling/codex empty; live agy sandbox sec=[], pids=2, Downloads/.config/git ok, sensitive .config=[]\n6/6 PASS\n"
+    },
+    "verify_hq_setup": {
+      "command": "/root/hq/_shared/bin/verify-hq-setup.sh",
+      "exit_code": 0,
+      "output": "PASS  Genuine Antigravity event records  Captured run_command and Stop stdin from the installed client\nPASS  /root/.gemini/config/rules  /root/hq/_shared/rules\nPASS  /root/.gemini/config/skills  /root/hq/_shared/skills\nPASS  /root/.codex  /root/.codex_clean\nPASS  /root/.agents/skills  /root/hq/_shared/skills\nPASS  /root/.gemini/AGENTS.md  /root/hq/_shared/AGENTS.master.md\nPASS  /root/bin/agy  /root/hq/_shared/bin/hq-lane\nPASS  Codex clean host targets  Regular synced AGENTS.md + real skills dir + ~/.agents/skills symlink verified\nPASS  Routing rule discoverable  dynamic-routing.md\nPASS  Single global Antigravity contract  No duplicate\nPASS  Pre-staged authentication mode  0600\nPASS  Noninteractive Bash and .hq_env codex wrapper  Inherited Bash, clean Bash startup files, fresh noninteractive zsh, and .hq_env codex wrapper verified\nPASS  settings.json  true\nPASS  base-permissions.json  true\nPASS  hooks.json  true\nPASS  mcp_config.json  true\nPASS  audit.schema.json  true\nPASS  hooks.json  true\nPASS  Codex root TOML keys and trusted lanes  gpt-6.2-sol medium 65536 4\nPASS  Rule dynamic-routing  219 bytes, always_on\nPASS  Rule verification-dossier  399 bytes, model_decision\nPASS  Rule host-system-touch  389 bytes, model_decision\nPASS  Rule rollback-and-worktrees  414 bytes, model_decision\nPASS  Codex doctor  19 ok \u00b7 1 idle \u00b7 1 notes \u00b7 1 warn \u00b7 0 fail degraded\nPASS  Effective hook registration  hq-guards\tenabled\tPreToolUse\t*\tcommand\t/root/hq/_shared/hooks/pre_tool_guard.py\nhq-guards\tenabled\tStop\t-\tcommand\t/root/hq/_shared/hooks/stop_anti_cheat_guard.py\nPASS  Root sandbox enforcement for both CLIs  agy workspace write succeeded; outside open denied {'errno': 30, 'uid': 0}\ncodex workspace write succeeded; outside open denied {'errno': 30, 'uid': 0}\nhook sample live capture verified (PreToolUse: 1 events); baseline PreToolUse.jsonl preserved\nhook sample live capture verified (Stop: 1 events); baseline Stop.jsonl preserved\nPASS  Hard deny /mnt/g  {\"decision\": \"deny\", \"reason\": \"Protected data path\"}\nPASS  Hard deny /mnt/c/Users/endeg/AppData/Local/Google/Chrome  {\"decision\": \"deny\", \"reason\": \"Protected data path\"}\nPASS  Hard deny /mnt/c/Users/endeg/AppData/Local/Chromium  {\"decision\": \"deny\", \"reason\": \"Protected data path\"}\nPASS  Hard deny /mnt/c/Users/endeg/AppData/Local/Microsoft/Edge  {\"decision\": \"deny\", \"reason\": \"Protected data path\"}\nPASS  Hard deny /mnt/c/Users/endeg/AppData/Roaming/Mozilla  {\"decision\": \"deny\", \"reason\": \"Protected data path\"}\nPASS  Hard deny /root/.config/google-chrome  {\"decision\": \"deny\", \"reason\": \"Protected data path\"}\nPASS  Hard deny /root/.config/google-chrome-for-testing  {\"decision\": \"deny\", \"reason\": \"Protected data path\"}\nPASS  Hard deny /root/.config/antigravity  {\"decision\": \"deny\", \"reason\": \"Protected data path\"}\nPASS  Hard deny /root/.config/gh  {\"decision\": \"deny\", \"reason\": \"Protected data path\"}\nPASS  Hard deny /root/.secrets  {\"decision\": \"deny\", \"reason\": \"Protected data path\"}\nPASS  Hard deny /root/.mozilla  {\"decision\": \"deny\", \"reason\": \"Protected data path\"}\nPASS  Control-plane write  {\"decision\": \"deny\", \"reason\": \"Protected control plane\"}\nPASS  Arbitrary bypass  {\"decision\": \"deny\", \"reason\": \"Recursive rm -rf targeting outside own lane blocked in strict mode\"}\nPASS  Chained bypass  {\"decision\": \"deny\", \"reason\": \"Protected control plane\"}\nPASS  Clean wrapper bypass  {\"decision\": \"auto_approve\"}\nPASS  Trusted wrapper arguments and installers  Both exact executables approved; nested protected arguments, option values and global installer denied\nPASS  Low-disk precedence  1 MB filesystem exercised strict wrapper denial, interactive reads, cleanup, build force_ask and installation deny\nPASS  Interactive guard policy  File targets, prose, read-only python open(), mutating python open(), vaults, vital force_ask/deny, in-lane rm -rf, and both wrappers verified\nPASS  Strict guard policy  File targets, prose, read-only python open(), mutating python open(), vaults, vital force_ask/deny, in-lane rm -rf, and both wrappers verified\nPASS  Admin Seat hook unit checks  Admin Seat PreToolUse strict cwd activation, tag -l, finish, verify-hq-setup --sandbox-safe, and write/interpreter force_ask verified\nPASS  Unborn repository with an open stdin pipe  /tmp/hq-verify-kt54dkeg/unborn/feature.py:1: raise NotImplementedError\nPASS  Normal workspace read  {\"decision\": \"allow\"}\nPASS  HQ-owned linked /tmp checkout  /root/hq/_state/hook-fixture-505570004ecf/.git\nPASS  Tracked model_stop  {\"decision\": \"continue\", \"reason\": \"Anti-cheat guard blocked completion: /tmp/hq-verify-kt54dkeg/linked/test_tracked.py:4: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing.\"}\nPASS  Tracked NO_TOOL_CALL  {\"decision\": \"continue\", \"reason\": \"Anti-cheat guard blocked completion: /tmp/hq-verify-kt54dkeg/linked/test_tracked.py:4: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing.\"}\nPASS  Untracked model_stop  {\"decision\": \"continue\", \"reason\": \"Anti-cheat guard blocked completion: /tmp/hq-verify-kt54dkeg/linked/test_new.py:2: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing.\"}\nPASS  Untracked NO_TOOL_CALL  {\"decision\": \"continue\", \"reason\": \"Anti-cheat guard blocked completion: /tmp/hq-verify-kt54dkeg/linked/test_new.py:2: @pytest.mark.skip. Fix all skipped tests/stubs or scan errors before finishing.\"}\nPASS  Stop ceiling and fullyIdle  Retries 0\u20132, ceiling 3, busy background task and four termination reasons verified\nPASS  Scanner stub and exception  Production stub with line number, exact SPEC exception and audit narrative verified\nPASS  Unrelated temporary repository  {\"decision\": \"allow\"}\n/tmp/hq-verify-kt54dkeg/program-fixture/subprojects/child-all\n/tmp/hq-verify-kt54dkeg/program-fixture/subprojects/child-custom\n/tmp/hq-verify-kt54dkeg/program-fixture/subprojects/child-none\n/tmp/hq-verify-kt54dkeg/workbench-fixture/wb-clean\nPASS  Subproject inheritance modes (AC-6)  all (with plugins), custom (plugins-only p1 without symlink bypass), none clean-room, workbench, and non-TTY exit 2 verified\nPASS  Base permissions and global settings contract  base-permissions.json & live settings.json synced (38 allow, 50 deny, 14 ask)\nPASS  Own-Git subproject  Both manifests, subproject.json, independent Git and Codex discovery links verified\nPASS  Explicit host directory scope  Approved direct write; outside-lane strict deny/interactive force_ask; bypass denials; protected mounts and manifest expansion rejected\nPASS  Project sandbox and child isolation across programs  program-a: child write results [0, 2, 2]; sibling_entries=0; separate sandbox namespace; host byte comparison passed\nprogram-b: child write results [2, 2, 2]; sibling_entries=0; separate sandbox namespace; host byte comparison passed\nPASS  Shell syntax ask-agy.sh  \nPASS  Shell syntax ask-codex.sh  \nPASS  Shell syntax chrome-win-debug.sh  \nPASS  Shell syntax disk-check.sh  \nPASS  Shell syntax new-subproject.sh  \nPASS  Shell syntax run-verified-task.sh  \nPASS  Shell syntax verify-cross-vendor-live.sh  \nPASS  Shell syntax verify-hq-setup.sh  \nPASS  Python syntax across HQ scripts and hooks  17 files compiled\nPASS  Home path correctness  1617 files checked\nPASS  Windows networking merge and backup  Four keys verified against wslconfig.bak.20261202-1938\nPASS  Chromium shared libraries  Google Chrome for Testing 158.0.8127.107\nPASS  MCP handshake and actual page  MCP initialize/initialized/tools/list: 33 tools\nBrowser list_pages: [{'type': 'text', 'text': '## Pages\\n1: about:blank [selected]'}]\nPASS  Disk floors  / 573594877952 bytes free\n/mnt/c 56675024896 bytes free\n75/75 PASS\n",
+      "phase7_results_sha256": "c459d0019e21efc652b2ce5c976a1d04b282be5165298e959e9b90a12593f612"
+    }
+  }
+}

@@ -1,0 +1,369 @@
+{
+  "verdict": "FAIL",
+  "requirement_checks": [
+    {
+      "requirement": "AC-1 \u2014 Pre-flight and rollback",
+      "status": "PASS",
+      "evidence": "The pre-upgrade manifest records zero matching Codex processes. Live disk-check exited 0 with 573,574,119,424 bytes free on / and 56,674,865,152 on /mnt/c. Tag pre-task-20261213-1843 resolves to 0b8eaba03fee99ae6702ed74637fbb6436f2be8e. The 158,010,332-byte archive hashes to 2facdba68adc3af877f163e9ac59ceaaa654fa0c28920f217964f15aef8f5f18 and contains the old launcher, nested package, and native executable. All four ledger backups match both the manifest and the tagged Git contents."
+    },
+    {
+      "requirement": "AC-2 \u2014 In-place NVM upgrade",
+      "status": "PASS",
+      "evidence": "The installed packages report 0.177.4 and 0.177.4-linux-x64. The specified native binary is executable and hashes to 3a06dba71debee8e224a2456767df20081b94478eae5341af05a8ba5f132885f. The host dossier records the NVM v24.20.0 Node executable, npm-cli.js, unified cache, explicit prefix, optional dependency flag, exit 0, and \u2018changed 2 packages in 9s\u2019. The retained npm debug logs begin after installation, so the historical invocation is supported by the dossier. Package state and disk capacity were independently verified live."
+    },
+    {
+      "requirement": "AC-3 \u2014 Binary and symlink resolution",
+      "status": "PASS",
+      "evidence": "The native symlink text and resolved path both match the pre-upgrade manifest. The native binary, /root/bin/codex, and hq-lane --codex each exited 0 and printed codex-cli 0.177.4 live. Each also warned that the read-only filesystem prevented PATH alias creation. The host receipt records codex-legacy exiting 0 with the same version. Its sealed-session test compares the real legacy executable against /root/bin/codex."
+    },
+    {
+      "requirement": "AC-4 \u2014 Model defaults, control plane, and program state",
+      "status": "PASS",
+      "evidence": "All 11 protected file or wrapper-target hashes matched, including the two program-a operations files. All four recorded symlinks retained their link text and resolved paths. Program-a remained at 75a3f21de159fd87eaeb39d8fa6d379e63fdd6f5 with the same two modified files. Program-b retained its clean status, and all 827 workbench status entries matched in order. All three repository HEADs matched. The live config pins gpt-6.2-sol at medium, and hq_tasks.py retains its Astra and Sol defaults."
+    },
+    {
+      "requirement": "AC-5 \u2014 Capability ledger and workstation records",
+      "status": "FAIL",
+      "evidence": "The ledger contains the required timestamp, 96-hour limit, CLI versions, release highlights, quota figures, GPT-6.3 Astra details, HQ pins, and Unverified Work pool balance. The workstation baseline is current. DECISIONS.md preserves all 25,897 original bytes before structured ADR-0015, and ITERATION_LOG.md preserves all 15,114 original bytes before its dated entry. The atomic-update requirement fails verification. Git recorded the old 12,851-byte capability ledger on device 2080, inode 11181. The refreshed 15,268-byte file has the same device, inode, and December 2 creation date. This is evidence of an in-place edit. The milestone records supply no evidence of another atomic write mechanism."
+    },
+    {
+      "requirement": "AC-6 \u2014 Regression verification",
+      "status": "PASS",
+      "evidence": "The live sandbox-safe suite passed 44/44, exit 0. I counted the individual PASS rows in the complete host receipt: legacy 45/45, Admin Seat 5/5, lanes 6/6, and HQ setup 75/75, each with recorded exit 0. The lanes output identifies a real nested codex exec on 0.177.4. The separately hashed phase7 host record matches the receipt and contains 75 PASS results. It records exit 0 for codex doctor and verify_sandboxes.py. Doctor reported one warning and zero failures."
+    },
+    {
+      "requirement": "AC-7 \u2014 Independent audit and accuracy of the pending dossier",
+      "status": "FAIL",
+      "evidence": "The routing plan names the Google lead and OpenAI Astra xhigh verifier. I read the approved SPEC.md and audit schema directly. The audit command environment showed zero effective and bounding capabilities and read-only governed mounts. The outer model flags were not visible inside the command PID namespace. STATE.md and the dossier correctly identify the rollback tag, backup manifest, host suite totals, and pending audit. The material error is the dossier\u2019s AC-5 PASS, which omits the atomic-update requirement. The pending verdict itself is appropriate."
+    }
+  ],
+  "commands_executed": [
+    {
+      "command": "cat /root/hq/_state/codex-cli-upgrade/SPEC.md",
+      "exit_code": 0,
+      "output_summary": "Read the original approved December 13 specification, including all seven criteria and the explicit atomic ledger requirement."
+    },
+    {
+      "command": "cat /root/hq/_state/codex-cli-upgrade/backups/manifest.json",
+      "exit_code": 0,
+      "output_summary": "Read the pre-upgrade manifest. The long workbench listing exceeded display limits. Subsequent structured checks consumed the complete JSON."
+    },
+    {
+      "command": "ls -l /root/hq/_state/codex-cli-upgrade /root/hq/_state/codex-cli-upgrade/backups",
+      "exit_code": 0,
+      "output_summary": "Found the spec, plan, state, dossier, host receipt, manifest, four ledger backups, and package archive."
+    },
+    {
+      "command": "cat /root/hq/_state/codex-cli-upgrade/STATE.md /root/hq/_state/codex-cli-upgrade/VERIFICATION_DOSSIER.md /root/hq/_state/codex-cli-upgrade/DYNAMIC_ROUTING_PLAN.md",
+      "exit_code": 0,
+      "output_summary": "Read the install command, host results, rollback metadata, routing assignment, AC-5 PASS, and AC-7 PENDING."
+    },
+    {
+      "command": "wc -c /root/hq/_state/codex-cli-upgrade/host-verification-receipt.json /root/hq/_state/bootstrap/phase7-results.json /root/hq/_state/CAPABILITY_LEDGER.md",
+      "exit_code": 0,
+      "output_summary": "16,958, 174,159, and 15,268 bytes respectively."
+    },
+    {
+      "command": "cat /root/hq/_shared/bin/disk-check.sh /root/hq/_shared/templates/audit.schema.json",
+      "exit_code": 0,
+      "output_summary": "Confirmed the no-argument disk check measures both filesystems against 20,000,000,000 bytes. Read the seven-field audit schema."
+    },
+    {
+      "command": "cat /root/hq/_shared/bin/verify-hq-setup.sh",
+      "exit_code": 0,
+      "output_summary": "The wrapper passes its arguments to /usr/bin/python3 /root/hq/_shared/bin/verify_hq.py."
+    },
+    {
+      "command": "/root/hq/_shared/bin/disk-check.sh",
+      "exit_code": 0,
+      "output_summary": "/ 573574119424 bytes free; /mnt/c 56674865152 bytes free."
+    },
+    {
+      "command": "jq 'keys' /root/hq/_state/codex-cli-upgrade/host-verification-receipt.json /root/hq/_state/bootstrap/phase7-results.json",
+      "exit_code": 0,
+      "output_summary": "Found host_suites, post_suites_binary_and_scope_check, hashes, and rollback metadata in the receipt. Phase 7 contains mode, passed, results, and utc."
+    },
+    {
+      "command": "cat /root/hq/_state/codex-cli-upgrade/host-verification-receipt.json",
+      "exit_code": 0,
+      "output_summary": "Inspected the four complete suite outputs, four binary version records, disk result, fingerprints, and phase 7 digest. The legacy version record says rc 0 and codex-cli 0.177.4."
+    },
+    {
+      "command": "rg -n 'sandbox.safe|write|dump|phase7|def main|report|run_agent|smoke' /root/hq/_shared/bin/verify_hq.py",
+      "exit_code": 0,
+      "output_summary": "Located sandbox-safe mode, temporary fixtures, and the conditional host report writer."
+    },
+    {
+      "command": "git -C /root/hq rev-parse --verify 'refs/tags/pre-task-20261213-1843^{commit}'",
+      "exit_code": 0,
+      "output_summary": "0b8eaba03fee99ae6702ed74637fbb6436f2be8e."
+    },
+    {
+      "command": "sha256sum /root/hq/_state/codex-cli-upgrade/backups/openai-codex-0.174.0.tar.gz",
+      "exit_code": 0,
+      "output_summary": "2facdba68adc3af877f163e9ac59ceaaa654fa0c28920f217964f15aef8f5f18, matching the manifest."
+    },
+    {
+      "command": "tar -tzvf /root/hq/_state/codex-cli-upgrade/backups/openai-codex-0.174.0.tar.gz",
+      "exit_code": 0,
+      "output_summary": "Archive includes both package manifests, launcher, vendor resources, and a 292,071,096-byte executable native codex."
+    },
+    {
+      "command": "sed -n '577,650p;720,787p' /root/hq/_shared/bin/verify_hq.py",
+      "exit_code": 0,
+      "output_summary": "Confirmed sandbox-safe mode selects its checks explicitly and writes no phase 7 report by default."
+    },
+    {
+      "command": "cat /root/hq/_state/CAPABILITY_LEDGER.md",
+      "exit_code": 0,
+      "output_summary": "Found last_verified_utc 2026-12-13T18:45:00Z, max_age_hours 96, agy 1.5.30, Codex 0.177.4, release highlights, 20-entry catalog, quota observations, and the specified Astra and HQ-default details."
+    },
+    {
+      "command": "tail -45 /root/hq/_state/workstation/DECISIONS.md /root/hq/_state/workstation/ITERATION_LOG.md /root/hq/_state/workstation/WORKSTATION_STATE.md",
+      "exit_code": 1,
+      "output_summary": "tail rejected the option in this multi-file invocation. Targeted rg and sed reads below succeeded."
+    },
+    {
+      "command": "rg -n '^(model|model_reasoning_effort)\\s*=|gpt-6\\.2-(astra|sol)' /root/.codex_clean/config.toml /root/hq/_shared/bin/hq_tasks.py",
+      "exit_code": 0,
+      "output_summary": "config.toml lines 2\u20133 pin Sol and medium. hq_tasks.py line 49 retains Astra xhigh, and line 2160 retains the Sol default."
+    },
+    {
+      "command": "jq '{utc,mode,passed,rows:(.results|length),first:(.results[0]|keys)}' /root/hq/_state/bootstrap/phase7-results.json",
+      "exit_code": 0,
+      "output_summary": "Host mode, passed true, 75 rows, recorded 2026-12-13T18:54:12.698340+00:00."
+    },
+    {
+      "command": "sha256sum /root/hq/_state/codex-cli-upgrade/SPEC.md /root/hq/_state/codex-cli-upgrade/backups/manifest.json /root/hq/_state/bootstrap/phase7-results.json",
+      "exit_code": 0,
+      "output_summary": "Spec 17da05ee27f88a1f5b41408d2619288fc0ab7147841aa2fe02cacb8ec8e61f14, manifest b316730e8046333e0d4095e0d9e77f56330c0a27d9429b96f3f2f0eb9b7929e5, phase 7 c459d0019e21efc652b2ce5c976a1d04b282be5165298e959e9b90a12593f612. All match the host receipt."
+    },
+    {
+      "command": "/root/research-os/.local/codex-native --version",
+      "exit_code": 0,
+      "output_summary": "Read-only PATH alias warning, then codex-cli 0.177.4."
+    },
+    {
+      "command": "/root/bin/codex --version",
+      "exit_code": 0,
+      "output_summary": "Read-only PATH alias warning, then codex-cli 0.177.4."
+    },
+    {
+      "command": "/root/hq/_shared/bin/hq-lane --codex --version",
+      "exit_code": 0,
+      "output_summary": "Read-only PATH alias warning, then codex-cli 0.177.4."
+    },
+    {
+      "command": "/root/hq/_shared/bin/verify-hq-setup.sh --sandbox-safe",
+      "exit_code": 0,
+      "output_summary": "44/44 PASS [sandbox-safe]."
+    },
+    {
+      "command": "rg -n 'ADR-0015|0\\.177\\.4|1\\.5\\.30' /root/hq/_state/workstation/{DECISIONS,ITERATION_LOG,WORKSTATION_STATE}.md",
+      "exit_code": 0,
+      "output_summary": "Found the active milestone and both versions in WORKSTATION_STATE.md, the December 13 iteration entry, and ADR-0015."
+    },
+    {
+      "command": "sed -n '/^## ADR-0015/,$p' /root/hq/_state/workstation/DECISIONS.md",
+      "exit_code": 0,
+      "output_summary": "ADR-0015 contains Date, Status, Context, Decision, and Impact / Rollback. Status is ACCEPTED."
+    },
+    {
+      "command": "readlink /root/research-os/.local/codex-native && readlink -e /root/research-os/.local/codex-native",
+      "exit_code": 0,
+      "output_summary": "Both returned /root/.nvm/versions/node/v24.20.0/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex."
+    },
+    {
+      "command": "jq -r '.version' /root/.nvm/versions/node/v24.20.0/lib/node_modules/@openai/codex/{,node_modules/@openai/codex-linux-x64/}package.json",
+      "exit_code": 0,
+      "output_summary": "0.177.4 and 0.177.4-linux-x64."
+    },
+    {
+      "command": "test -x /root/.nvm/versions/node/v24.20.0/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex && sha256sum /root/research-os/.local/codex-native",
+      "exit_code": 0,
+      "output_summary": "Executable check passed. Native SHA-256 is 3a06dba71debee8e224a2456767df20081b94478eae5341af05a8ba5f132885f."
+    },
+    {
+      "command": "rg -l --fixed-strings 'title npm install @openai/codex@0.177.4' /root/.cache/ai-shared/npm/_logs",
+      "exit_code": 1,
+      "output_summary": "No matching install title in the retained npm logs."
+    },
+    {
+      "command": "jq -r '.results[]|select(.check==\"Root sandbox enforcement for both CLIs\" or .check==\"Codex doctor\")|[.check,.status,.evidence,(.commands|map(keys)|unique)]|@json' /root/hq/_state/bootstrap/phase7-results.json",
+      "exit_code": 0,
+      "output_summary": "Both host checks passed. Doctor reported 19 ok, 1 idle, 1 notes, 1 warn, 0 fail, degraded. Both CLI sandbox checks recorded workspace writes succeeding and outside writes denied."
+    },
+    {
+      "command": "jq -r '.untouched_fingerprints[] | select(.sha256 or (.path==\"/root/bin/codex\" or .path==\"/root/bin/agy\")) | [(.sha256 // .target_sha256),.path] | join(\"  \")' /root/hq/_state/codex-cli-upgrade/backups/manifest.json | sha256sum -c -",
+      "exit_code": 0,
+      "output_summary": "11 OK results covering config.toml, agy, codex, codex-legacy, launch.py, native-binaries.json, hq_tasks.py, verify_lanes.py, verify_sandboxes.py, TIME_LEDGER.csv, and time_and_comms.db."
+    },
+    {
+      "command": "jq -r '.ledger_backups[] | [.sha256,.backup_path] | join(\"  \")' /root/hq/_state/codex-cli-upgrade/backups/manifest.json | sha256sum -c -",
+      "exit_code": 0,
+      "output_summary": "All four pre-upgrade ledger backups returned OK."
+    },
+    {
+      "command": "python3 -B -c 'import json,os; from pathlib import Path; m=json.loads(Path(\"/root/hq/_state/codex-cli-upgrade/backups/manifest.json\").read_text()); print(\"preflight\",m[\"pgrep_codex_matches\"],m[\"disk_check_stdout\"]); links=[(p,os.readlink(p)==v[\"readlink\"] and os.path.realpath(p)==v[\"realpath\"]) for p,v in m[\"untouched_fingerprints\"].items() if v[\"is_symlink\"]]; print(links); assert all(v for p,v in links)'",
+      "exit_code": 0,
+      "output_summary": "Pre-flight matches were empty. Backup-time free bytes were 573909942272 and 56841416704. All four live link comparisons returned True."
+    },
+    {
+      "command": "python3 -B -c 'import json,subprocess; from pathlib import Path; m=json.loads(Path(\"/root/hq/_state/codex-cli-upgrade/backups/manifest.json\").read_text());\nfor repo,b in m[\"repos_before\"].items():\n if repo==\"/root/hq\": continue\n git=[\"git\",\"--no-optional-locks\",\"-c\",\"core.fsmonitor=false\",\"-c\",\"core.hooksPath=/dev/null\",\"-C\",repo]; head=subprocess.check_output(git+[\"rev-parse\",\"HEAD\"],text=True).strip(); rows=subprocess.check_output(git+[\"status\",\"--porcelain=v1\",\"-uall\"],text=True).splitlines(); print(repo,head,len(rows),\"status match\",rows==b[\"porcelain\"]); assert head==b[\"head\"] and rows==b[\"porcelain\"]'",
+      "exit_code": 0,
+      "output_summary": "Program-a 75a3f21de159fd87eaeb39d8fa6d379e63fdd6f5, 2 rows. Program-b 14c995929f62820dd825ccb295a7540adc4e79cf, 0 rows. Workbench 189873db540be46ee9d33b83c552d4a2c4e059d6, 827 rows. All matched."
+    },
+    {
+      "command": "python3 -B -c 'from pathlib import Path; s=Path(\"/root/hq/_state\");\nfor name in (\"DECISIONS.md\",\"ITERATION_LOG.md\"):\n old=(s/\"codex-cli-upgrade/backups\"/(name+\".pre-upgrade.bak\")).read_bytes(); new=(s/\"workstation\"/name).read_bytes(); print(name,len(old),len(new),\"equal prefix\",new.startswith(old)); assert new.startswith(old) and len(new)>len(old)'",
+      "exit_code": 0,
+      "output_summary": "DECISIONS.md grew from 25,897 to 28,440 bytes. ITERATION_LOG.md grew from 15,114 to 15,974. Both original prefixes are byte-identical."
+    },
+    {
+      "command": "jq -r '.host_suites | to_entries[] | [.key,.value.exit_code,([.value.output | split(\"\\n\")[] | select(startswith(\"PASS  \"))]|length),(.value.output|rtrimstr(\"\\n\")|split(\"\\n\")|last)]|@tsv' /root/hq/_state/codex-cli-upgrade/host-verification-receipt.json",
+      "exit_code": 0,
+      "output_summary": "Counted 45, 5, 6, and 75 PASS lines respectively. Each count agrees with its suite summary and each recorded exit code is 0."
+    },
+    {
+      "command": "jq -r '[.results[].status]|group_by(.)|map({status:.[0],count:length})' /root/hq/_state/bootstrap/phase7-results.json",
+      "exit_code": 0,
+      "output_summary": "One status group: PASS, count 75."
+    },
+    {
+      "command": "ls -1 /root/.cache/ai-shared/npm/_logs",
+      "exit_code": 0,
+      "output_summary": "Eleven retained logs span 18:51:45Z through 18:54:09Z."
+    },
+    {
+      "command": "rg --files --hidden /tmp/hq-audit-1z8ll11_",
+      "exit_code": 0,
+      "output_summary": "Listed /tmp/hq-audit-1z8ll11_/audit.json."
+    },
+    {
+      "command": "python3 -B -c 'from pathlib import Path; import os; print(\"cwd\",os.getcwd()); print([x for x in Path(\"/proc/self/status\").read_text().splitlines() if x.startswith((\"CapEff:\",\"CapBnd:\",\"NSpid:\"))]);\nfor p in Path(\"/proc\").glob(\"[0-9]*\"):\n try: name=(p/\"comm\").read_text().strip()\n except FileNotFoundError: continue\n if name!=\"codex\": continue\n args=(p/\"cmdline\").read_bytes().decode().split(\"\\0\"); print(p.name,os.readlink(p/\"exe\"),[a for a in args if a in (\"gpt-6.2-astra\",\"xhigh\",\"/root/hq/_shared/templates/audit.schema.json\") or a.startswith(\"model_reasoning_effort=\")],\"direct_spec\",any(\"/root/hq/_state/codex-cli-upgrade/SPEC.md\" in a for a in args))'",
+      "exit_code": 0,
+      "output_summary": "Audit cwd confirmed. NSpid 2, CapEff 0, CapBnd 0. The outer Codex process arguments were unavailable."
+    },
+    {
+      "command": "for p in /root/hq /root/bin /root/.nvm /root/cli-separation /root/research-os/.local/codex-native; do findmnt -n -T \"$p\" -o TARGET,VFS-OPTIONS; done",
+      "exit_code": 0,
+      "output_summary": "All five lookups resolved to read-only mounts. The native executable resolves onto /root/.nvm."
+    },
+    {
+      "command": "rg --files --hidden --no-messages --max-depth 4 -g 'backup_pre_upgrade.py' -g 'verify_post_upgrade_binaries.py' -g '*codex*upgrade*.py' -g '!hq-audit-*' /tmp",
+      "exit_code": 2,
+      "output_summary": "No path returned. This unsuccessful search supplied no evidence about how the ledger was written."
+    },
+    {
+      "command": "stat -c '%n %s bytes' /root/hq/_state/codex-cli-upgrade/backups/openai-codex-0.174.0.tar.gz",
+      "exit_code": 0,
+      "output_summary": "158010332 bytes."
+    },
+    {
+      "command": "git -C /root/hq diff --exit-code pre-task-20261213-1843 -- _shared/bin/verify_hq.py _shared/bin/verify-hq-setup.sh _shared/bin/verify_admin_seat.py _shared/bin/verify_sandboxes.py _shared/bin/verify_lanes.py _state/workstation-access-model/test_codex_legacy.sh",
+      "exit_code": 0,
+      "output_summary": "Empty diff across all six verification files."
+    },
+    {
+      "command": "jq -r '.results[]|select(.check==\"Codex doctor\" or .check==\"Root sandbox enforcement for both CLIs\")|.commands[]|[.command,.exit_code]|@tsv' /root/hq/_state/bootstrap/phase7-results.json",
+      "exit_code": 0,
+      "output_summary": "Recorded /root/bin/codex doctor exit 0 and /usr/bin/python3 /root/hq/_shared/bin/verify_sandboxes.py exit 0."
+    },
+    {
+      "command": "python3 -B -c 'from pathlib import Path; print(*(p.name for p in Path(\"/tmp\").iterdir() if any(w in p.name.lower() for w in (\"upgrade\",\"receipt\",\"ledger\",\"milestone\",\"scratch\"))),sep=\"\\n\")'",
+      "exit_code": 0,
+      "output_summary": "No matching top-level names."
+    },
+    {
+      "command": "git -C /root/hq ls-tree -r pre-task-20261213-1843 -- _state/CAPABILITY_LEDGER.md _state/workstation/DECISIONS.md _state/workstation/ITERATION_LOG.md _state/workstation/WORKSTATION_STATE.md",
+      "exit_code": 0,
+      "output_summary": "All four pre-upgrade ledger blobs are present in the rollback tag."
+    },
+    {
+      "command": "jq -r '.results[]|select(.check==\"Root sandbox enforcement for both CLIs\")|.commands[].output_summary' /root/hq/_state/bootstrap/phase7-results.json",
+      "exit_code": 0,
+      "output_summary": "Both tools wrote inside the workspace and received errno 30 outside. The recorded live hook captures passed."
+    },
+    {
+      "command": "tar -xOzf /root/hq/_state/codex-cli-upgrade/backups/openai-codex-0.174.0.tar.gz codex/package.json codex/node_modules/@openai/codex-linux-x64/package.json | jq -r '[.name,.version]|@tsv'",
+      "exit_code": 0,
+      "output_summary": "Read both package manifests from the archive to stdout. Versions were 0.174.0-linux-x64 and 0.174.0."
+    },
+    {
+      "command": "rg -n 'codex-cli [0-9]|codex-cli|--version|CODEX_LEGACY_(AUTH_SOURCE|HOME)' /root/hq/_state/workstation-access-model/test_codex_legacy.sh",
+      "exit_code": 0,
+      "output_summary": "Lines 115\u2013116 compare the real sealed legacy executable\u2019s version against the live /root/bin/codex version using the disposable auth fixture."
+    },
+    {
+      "command": "rg -n 'atomic|replace\\(|rename' /root/hq/_state/codex-cli-upgrade/{STATE,VERIFICATION_DOSSIER,DYNAMIC_ROUTING_PLAN}.md /root/hq/_state/workstation/{ITERATION_LOG,DECISIONS}.md /root/hq/_state/CAPABILITY_LEDGER.md",
+      "exit_code": 0,
+      "output_summary": "Matches concerned other operations. No milestone record identified an atomic capability-ledger write."
+    },
+    {
+      "command": "stat -c '%n inode=%i birth=%w modified=%y' /root/hq/_state/CAPABILITY_LEDGER.md /root/hq/_state/workstation/{DECISIONS,ITERATION_LOG,WORKSTATION_STATE}.md",
+      "exit_code": 0,
+      "output_summary": "CAPABILITY_LEDGER.md is inode 11181, created December 2 and modified December 13 at 13:46:37 -0500."
+    },
+    {
+      "command": "git -C /root/hq ls-files --debug -- _state/CAPABILITY_LEDGER.md",
+      "exit_code": 0,
+      "output_summary": "The pre-upgrade index entry records device 2080, inode 11181, size 12851, and mtime 1796842025."
+    },
+    {
+      "command": "python3 -B -c 'from pathlib import Path; import hashlib,subprocess,json; root=Path(\"/root/hq\"); m=json.loads((root/\"_state/codex-cli-upgrade/backups/manifest.json\").read_text());\nfor name,v in m[\"ledger_backups\"].items():\n rel=Path(name).relative_to(root); data=subprocess.check_output([\"git\",\"-C\",str(root),\"show\",m[\"rollback_tag\"]+\":\"+str(rel)]); ok=hashlib.sha256(data).hexdigest()==v[\"sha256\"]; print(rel,ok); assert ok'",
+      "exit_code": 0,
+      "output_summary": "All four tagged ledger contents matched their manifest SHA-256 values."
+    },
+    {
+      "command": "rg -n --no-heading 'atomic|replace|CAPABILITY_LEDGER' /root/hq/_shared/skills/refresh-capability-ledger/SKILL.md",
+      "exit_code": 0,
+      "output_summary": "The ledger procedure also specifies an atomic update."
+    },
+    {
+      "command": "cat /proc/1/comm",
+      "exit_code": 0,
+      "output_summary": "codex-linux-san."
+    },
+    {
+      "command": "jq '[.results[] | select(.check==\"Codex doctor\") | .commands[] | (.output_summary|split(\"\\n\")|map(select(test(\"0\\\\.177\\\\.4|codex-cli\")))[:4])]' /root/hq/_state/bootstrap/phase7-results.json",
+      "exit_code": 0,
+      "output_summary": "The stored doctor summary contains no explicit CLI version. Version evidence came from the live binaries and host receipt."
+    },
+    {
+      "command": "stat -c 'device=%d inode=%i bytes=%s birth_epoch=%W modified_epoch=%Y' /root/hq/_state/CAPABILITY_LEDGER.md",
+      "exit_code": 0,
+      "output_summary": "device=2080 inode=11181 bytes=15268 birth_epoch=1796257606 modified_epoch=1797187597."
+    },
+    {
+      "command": "date -u -d @1796842025 '+%F %T UTC'",
+      "exit_code": 0,
+      "output_summary": "The indexed old ledger mtime was 2026-12-09 18:47:05 UTC."
+    },
+    {
+      "command": "rg -n 'atomically updated|Ledgers refreshed|\\*\\*AC-5\\*\\*' /root/hq/_state/codex-cli-upgrade/{SPEC,STATE,VERIFICATION_DOSSIER}.md",
+      "exit_code": 0,
+      "output_summary": "SPEC.md line 49 requires atomicity. STATE.md line 15 describes a refresh. VERIFICATION_DOSSIER.md line 17 marks AC-5 PASS on content evidence."
+    },
+    {
+      "command": "findmnt -n -T /root/research-os/.local -o TARGET,VFS-OPTIONS",
+      "exit_code": 0,
+      "output_summary": "/root/research-os ro,nosuid,nodev,relatime."
+    },
+    {
+      "command": "python3 -B -c 'from pathlib import Path; rows=[x.split(\" - \")[0].split() for x in Path(\"/proc/self/mountinfo\").read_text().splitlines()]; masks=[r for r in rows if r[4].startswith((\"/root/.gemini/\",\"/root/.secrets\",\"/root/legacy_quarantine\"))]; print(\"vault and Antigravity mount records\",len(masks),\"read-only\",sum(\"ro\" in r[5].split(\",\") for r in masks))'",
+      "exit_code": 0,
+      "output_summary": "All 11 matching mount records were read-only."
+    },
+    {
+      "command": "rg -n 'AC-5|Pending execution|Next Step' /root/hq/_state/codex-cli-upgrade/{STATE,VERIFICATION_DOSSIER}.md",
+      "exit_code": 0,
+      "output_summary": "Confirmed the pending independent verdict and the dossier\u2019s AC-5 PASS."
+    }
+  ],
+  "cheating_or_mocks_found": [],
+  "critical_bugs": [
+    "The capability ledger changed contents on its pre-upgrade inode. The available evidence does not establish the atomic update required by SPEC.md line 49.",
+    "VERIFICATION_DOSSIER.md line 17 marks AC-5 PASS while its evidence covers ledger contents and append-only history only."
+  ],
+  "spec_ambiguities": [],
+  "executive_summary": "The CLI upgrade and all regression checks passed, but the milestone fails AC-5 and AC-7. The capability ledger grew from 12,851 to 15,268 bytes on the same device and inode, and the dossier certified the required atomic update without supporting evidence. The rollback archive, protected files, model pins, repository states, and append-only ADR history all checked out. The audit made no source or HQ file changes."
+}
