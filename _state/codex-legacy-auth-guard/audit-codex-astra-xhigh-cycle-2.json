@@ -1,0 +1,310 @@
+{
+  "verdict": "FAIL",
+  "requirement_checks": [
+    {
+      "requirement": "AC-1",
+      "status": "PASS",
+      "evidence": "The live disk check exited 0 with 481,214,631,936 bytes free on / and 113,682,132,992 on /mnt/c. Rollback tag pre-task-20261228-1506 resolves to the manifest commit b5460ca57017c91982c3d6f7313cb8b615bc0226. All five pre-edit backup hashes matched. The manifest and all five backups have mode 0600."
+    },
+    {
+      "requirement": "AC-2",
+      "status": "FAIL",
+      "evidence": "The host receipt supports zero refreshes for fresh and advisory launches, one successful rotation across three expired launches, and sub-five-second failure for two queued callers. The repaired wrapper shares a deadline across lock wait and refresh, and its warning accurately describes local credential handling. The child-lock requirement still fails. The configured Codex entry point is a Node script that calls process.execve. An independent test with the installed Node v24.20.0 and a locked anonymous file confirmed the descriptor reached Node and disappeared at native exec. If the Python guard exits during refresh, the native process can continue without the lock. Credential-source validation and the fixture probe also retain gaps detailed below."
+    },
+    {
+      "requirement": "AC-3",
+      "status": "PASS",
+      "evidence": "The host suite recorded refusal of direct and flag-prefixed logout with a byte-identical fixture, successful non-destructive logout help, and deletion of the disposable fixture by real Codex after explicit opt-in. I independently ran the installed argument parser in memory. It classified direct logout, logout help, and help consumed as a configuration value correctly. This audit did not invoke logout."
+    },
+    {
+      "requirement": "AC-4",
+      "status": "PASS",
+      "evidence": "Both independent bash syntax checks exited 0. The independent sandbox-safe verifier passed 44/44. The hash-matched host records show the full launcher suite passed 56/56 and the full HQ suite passed 75/75, both with exit 0. The live _shared/ diff, staged/untracked status, and diff against the rollback tag were empty. All three repository HEADs and complete porcelain listings matched the manifest and host receipt, including all 837 workbench rows. All seven live credential lstat fields matched. Owner-approved Option A covers the unchanged verifier's temporary fixtures. The full host suite results are receipt evidence."
+    },
+    {
+      "requirement": "AC-5",
+      "status": "FAIL",
+      "evidence": "I audited the exact approved SPEC.md and routing plan. STATE.md, VERIFICATION_DOSSIER.md, and all three workstation ledgers contain the repair update. DECISIONS.md preserved its original 32,058 bytes and appended 7,834. ITERATION_LOG.md preserved 18,024 bytes and appended 2,235. Both additions reference ADR-0018 and ADR-0019. The pending verdict is correctly sequenced. The dossier nevertheless claims native child lock ownership and an inode-gated probe for cases where neither assurance holds. Those findings determine this verdict. The post-verdict AUDIT_REPORT.md was not required for this review."
+    }
+  ],
+  "commands_executed": [
+    {
+      "command": "cat /root/hq/_state/codex-legacy-auth-guard/SPEC.md",
+      "exit_code": 0,
+      "output_summary": "Read the approved AC-1 through AC-5, credential boundary, and Option A authorization directly."
+    },
+    {
+      "command": "cat /root/hq/_state/codex-legacy-auth-guard/DYNAMIC_ROUTING_PLAN.md",
+      "exit_code": 0,
+      "output_summary": "Confirmed the Google builder and independent OpenAI read-only auditor assignments."
+    },
+    {
+      "command": "cat /root/hq/_state/codex-legacy-auth-guard/backups/manifest.json",
+      "exit_code": 0,
+      "output_summary": "Located the rollback commit, five backups, repository baselines, and credential metadata. Large listings were subsequently compared in full by code."
+    },
+    {
+      "command": "cat /root/hq/_state/codex-legacy-auth-guard/host-verification-receipt.json",
+      "exit_code": 0,
+      "output_summary": "Located host suite transcripts, file hashes, and post-run baselines."
+    },
+    {
+      "command": "cat /root/hq/_state/bootstrap/phase7-results.json",
+      "exit_code": 0,
+      "output_summary": "Read the host verification record. Separate queries checked its mode, count, and individual statuses."
+    },
+    {
+      "command": "cat /root/hq/_state/codex-legacy-auth-guard/STATE.md /root/hq/_state/codex-legacy-auth-guard/VERIFICATION_DOSSIER.md",
+      "exit_code": 0,
+      "output_summary": "Both record a pending Cycle 2 verdict and claim the child-lock and fixture-identity repairs are complete."
+    },
+    {
+      "command": "cat /root/hq/_state/codex-legacy-auth-guard/audit-codex-astra-xhigh-cycle-1.json",
+      "exit_code": 0,
+      "output_summary": "Read the archived FAIL, prior requirement checks, command record, findings, and specification ambiguity."
+    },
+    {
+      "command": "cat /root/hq/_shared/bin/verify-hq-setup.sh /root/hq/_shared/bin/disk-check.sh",
+      "exit_code": 0,
+      "output_summary": "Inspected verifier dispatch and confirmed the no-argument disk check only measures free space."
+    },
+    {
+      "command": "nl -ba /root/bin/codex-legacy",
+      "exit_code": 0,
+      "output_summary": "Inspected the installed launcher, including pathname validation, expiry extraction, logout dispatch, lock inheritance, and mount staging."
+    },
+    {
+      "command": "wc -l /root/hq/_state/workstation-access-model/test_codex_legacy.sh /root/hq/_state/workstation/{WORKSTATION_STATE.md,DECISIONS.md,ITERATION_LOG.md}",
+      "exit_code": 0,
+      "output_summary": "The files had 655, 29, 157, and 29 lines respectively."
+    },
+    {
+      "command": "jq '{critical_bugs,spec_ambiguities,cheating_or_mocks_found,executive_summary}' /root/hq/_state/codex-legacy-auth-guard/audit-codex-astra-xhigh-cycle-1.json",
+      "exit_code": 0,
+      "output_summary": "Isolated all five engineering findings, the mock and probe concerns, and the temporary-fixture ambiguity for comparison."
+    },
+    {
+      "command": "rg -n 'SANDBOX_SAFE|sandbox.safe|auth.json|^def |^if |doctor|temp' /root/hq/_shared/bin/verify_hq.py",
+      "exit_code": 0,
+      "output_summary": "Located sandbox-safe branches, temporary storage, credential metadata checks, and host-only doctor execution."
+    },
+    {
+      "command": "bash -n /root/bin/codex-legacy",
+      "exit_code": 0,
+      "output_summary": "No syntax errors or output."
+    },
+    {
+      "command": "bash -n /root/hq/_state/workstation-access-model/test_codex_legacy.sh",
+      "exit_code": 0,
+      "output_summary": "No syntax errors or output."
+    },
+    {
+      "command": "/root/hq/_shared/bin/disk-check.sh",
+      "exit_code": 0,
+      "output_summary": "/ 481214631936 bytes free. /mnt/c 113682132992 bytes free."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq diff -- _shared/",
+      "exit_code": 0,
+      "output_summary": "Empty output."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq rev-parse --verify 'refs/tags/pre-task-20261228-1506^{commit}'",
+      "exit_code": 0,
+      "output_summary": "b5460ca57017c91982c3d6f7313cb8b615bc0226"
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq status --porcelain=v1 -uall -- _shared/",
+      "exit_code": 0,
+      "output_summary": "Empty output, including staged and untracked files."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq diff --exit-code pre-task-20261228-1506 -- _shared/",
+      "exit_code": 0,
+      "output_summary": "Empty output against the rollback commit."
+    },
+    {
+      "command": "jq '{file_hashes,suites:(.suites|map_values(del(.stdout,.stderr,.output,.transcript))),repo_drift,live_auth_unchanged,shared_diff_empty}' /root/hq/_state/codex-legacy-auth-guard/host-verification-receipt.json",
+      "exit_code": 0,
+      "output_summary": "Host receipt recorded exit 0 for disk, launcher, and full HQ suites. Launcher duration was 43.75 seconds and HQ duration was 85.03 seconds. Repository drift was empty."
+    },
+    {
+      "command": "jq 'keys' /root/hq/_state/bootstrap/phase7-results.json",
+      "exit_code": 0,
+      "output_summary": "Found mode, passed, results, and utc."
+    },
+    {
+      "command": "sed -n '576,790p' /root/hq/_shared/bin/verify_hq.py",
+      "exit_code": 0,
+      "output_summary": "Confirmed sandbox-safe mode excludes host doctor and project-mount checks, uses temporary fixtures, and writes no phase7 report by default."
+    },
+    {
+      "command": "nl -ba /root/hq/_state/workstation-access-model/test_codex_legacy.sh",
+      "exit_code": 0,
+      "output_summary": "Inspected the fixture setup, all acceptance checks, request counting, timing, mount probe, diagnostics, and final result accounting."
+    },
+    {
+      "command": "rg -n 'ADR-001[89]|codex-legacy-auth-guard' /root/hq/_state/workstation/{WORKSTATION_STATE.md,DECISIONS.md,ITERATION_LOG.md}",
+      "exit_code": 0,
+      "output_summary": "Located the milestone and repair entries across all three workstation ledgers."
+    },
+    {
+      "command": "jq -r '.suites.test_codex_legacy.output // .suites.test_codex_legacy.stdout' /root/hq/_state/codex-legacy-auth-guard/host-verification-receipt.json",
+      "exit_code": 0,
+      "output_summary": "Read the 56 named host passes, including queued timeout, three-way rotation, and the three logout checks."
+    },
+    {
+      "command": "jq '{mode,passed,total:(.results|length),first:(.results[0]|keys),utc}' /root/hq/_state/bootstrap/phase7-results.json",
+      "exit_code": 0,
+      "output_summary": "Host mode, passed=true, 75 results, recorded at 2026-12-28T22:36:46.788971+00:00."
+    },
+    {
+      "command": "printenv TMPDIR",
+      "exit_code": 0,
+      "output_summary": "/tmp/hq-audit-bk2prgtq"
+    },
+    {
+      "command": "/root/hq/_shared/bin/verify-hq-setup.sh --sandbox-safe",
+      "exit_code": 0,
+      "output_summary": "44/44 PASS [sandbox-safe]. The verifier used its temporary directory inside the audit workspace."
+    },
+    {
+      "command": "jq -r '.backups[] | \"\\(.sha256)  \\(.backup)\"' /root/hq/_state/codex-legacy-auth-guard/backups/manifest.json | sha256sum -c -",
+      "exit_code": 0,
+      "output_summary": "All five backups returned OK."
+    },
+    {
+      "command": "jq -r '.file_hashes | to_entries[] | \"\\(.value.sha256)  \\(.key)\"' /root/hq/_state/codex-legacy-auth-guard/host-verification-receipt.json | sha256sum -c -",
+      "exit_code": 0,
+      "output_summary": "All six receipt hashes matched the installed launcher, test, approved SPEC, routing plan, manifest, and phase7 record."
+    },
+    {
+      "command": "python3 -B -c 'import json,os,stat; m=json.load(open(\"/root/hq/_state/codex-legacy-auth-guard/backups/manifest.json\")); s=os.lstat(\"/root/.codex_clean/auth.json\"); a=dict(is_regular=stat.S_ISREG(s.st_mode),is_symlink=stat.S_ISLNK(s.st_mode),mode=oct(stat.S_IMODE(s.st_mode)),dev=s.st_dev,ino=s.st_ino,size=s.st_size,mtime_ns=s.st_mtime_ns); print(a); assert a==m[\"live_auth_stat_before\"]'",
+      "exit_code": 0,
+      "output_summary": "Exact match. Regular file, symlink false, mode 0600, device 2080, inode 112604, size 3940, mtime_ns 1798486525385474793. Only lstat accessed the live credential."
+    },
+    {
+      "command": "python3 -B -c 'import json,subprocess as sp; m=json.load(open(\"/root/hq/_state/codex-legacy-auth-guard/backups/manifest.json\"))\nfor name in (\"programs/program-a\",\"programs/program-b\",\"workbench\"):\n p=\"/root/hq/\"+name; g=[\"git\",\"--no-optional-locks\",\"-c\",\"core.fsmonitor=false\",\"-C\",p]; h=sp.check_output(g+[\"rev-parse\",\"HEAD\"],text=True).strip(); rows=sp.check_output(g+[\"status\",\"--porcelain=v1\",\"-uall\"],text=True).splitlines(); print(name,h,len(rows)); assert {\"head\":h,\"porcelain\":rows}==m[\"repos_before\"][p]'",
+      "exit_code": 0,
+      "output_summary": "Exact matches for program-a at 75a3f21 with 8 rows, program-b at 14c9959 with 0, and workbench at 189873d with 837."
+    },
+    {
+      "command": "python3 -B -c 'import json; from pathlib import Path; m=json.load(open(\"/root/hq/_state/codex-legacy-auth-guard/backups/manifest.json\"))\nfor name in (\"DECISIONS.md\",\"ITERATION_LOG.md\"):\n p=Path(\"/root/hq/_state/workstation\")/name; b=Path(m[\"backups\"][str(p)][\"backup\"]).read_bytes(); a=p.read_bytes(); suffix=a[len(b):]; print(name,len(b),len(suffix)); assert a.startswith(b) and all(x in suffix for x in (b\"ADR-0018\",b\"ADR-0019\",b\"codex-legacy\"))'",
+      "exit_code": 0,
+      "output_summary": "DECISIONS.md preserved 32,058 bytes and appended 7,834. ITERATION_LOG.md preserved 18,024 and appended 2,235. Both suffixes passed all reference checks."
+    },
+    {
+      "command": "cat /root/cli-separation/native-binaries.json",
+      "exit_code": 0,
+      "output_summary": "The configured Codex path is /root/.nvm/versions/node/v24.20.0/bin/codex."
+    },
+    {
+      "command": "jq -r '.results | group_by(.status)[] | [.[0].status,length] | @tsv' /root/hq/_state/bootstrap/phase7-results.json",
+      "exit_code": 0,
+      "output_summary": "PASS 75."
+    },
+    {
+      "command": "diff -U0 /root/hq/_state/codex-legacy-auth-guard/backups/root__hq___state__workstation-access-model__test_codex_legacy.sh.bak /root/hq/_state/workstation-access-model/test_codex_legacy.sh",
+      "exit_code": 1,
+      "output_summary": "Expected differences found. The existing external working-directory assertion now uses a disposable directory. The suite adds the guard checks and cleanup. No pre-edit test assertion was removed without a replacement."
+    },
+    {
+      "command": "file -L /root/.nvm/versions/node/v24.20.0/bin/codex",
+      "exit_code": 0,
+      "output_summary": "The configured executable is a Node script."
+    },
+    {
+      "command": "readlink -f /root/.nvm/versions/node/v24.20.0/bin/codex",
+      "exit_code": 0,
+      "output_summary": "/root/.nvm/versions/node/v24.20.0/lib/node_modules/@openai/codex/bin/codex.js"
+    },
+    {
+      "command": "rg --files --hidden /root/hq/_state/codex-legacy-auth-guard | rg 'cycle|DECISION|spec|SPEC'",
+      "exit_code": 0,
+      "output_summary": "Located the archived Cycle 1 audit, approved specification, and owner decision record."
+    },
+    {
+      "command": "stat -c '%a %n' /root/hq/_state/codex-legacy-auth-guard/backups/{manifest.json,*.bak}",
+      "exit_code": 0,
+      "output_summary": "The manifest and all five backups are mode 0600."
+    },
+    {
+      "command": "nl -ba /root/.nvm/versions/node/v24.20.0/lib/node_modules/@openai/codex/bin/codex.js",
+      "exit_code": 0,
+      "output_summary": "Lines 238\u2013242 use process.execve to replace Node with native Codex on this platform when execve is available."
+    },
+    {
+      "command": "cat /root/hq/_state/codex-legacy-auth-guard/DECISION_QUEUE.md",
+      "exit_code": 0,
+      "output_summary": "The owner approved Option A for the unchanged verifier's self-cleaning temporary fixtures."
+    },
+    {
+      "command": "rg -n -A4 'ADR-0019' /root/hq/_state/workstation/DECISIONS.md",
+      "exit_code": 0,
+      "output_summary": "ADR-0019 records the approval and the claims about lock inheritance, pinned mounts, and the inode-gated probe."
+    },
+    {
+      "command": "jq -r '.suites.verify_hq_setup.stdout // .suites.verify_hq_setup.output | split(\"\\n\") | map(select(contains(\"75/75\") or contains(\"Project sandbox and child isolation\") or contains(\"Codex doctor\")))[]' /root/hq/_state/codex-legacy-auth-guard/host-verification-receipt.json",
+      "exit_code": 0,
+      "output_summary": "Host doctor reported 0 fail, the project isolation check passed, and the full suite reported 75/75 PASS."
+    },
+    {
+      "command": "command -v node",
+      "exit_code": 0,
+      "output_summary": "/root/.nvm/versions/node/v24.20.0/bin/node"
+    },
+    {
+      "command": "node -p 'process.version + \" execve=\" + typeof process.execve'",
+      "exit_code": 0,
+      "output_summary": "v24.20.0 execve=function"
+    },
+    {
+      "command": "python3 -B - <<'PY'\nimport os, subprocess\nr, w = os.pipe()\ns = os.fstat(r)\njs = 'const [fd,dev,ino]=process.argv.slice(1); const p=\"/usr/bin/python3\"; process.execve(p,[p,\"-B\",\"-c\",process.env.FD_CHECK,fd,dev,ino],process.env)'\ncheck = \"\"\"import os,sys\nfd,dev,ino=map(int,sys.argv[1:])\ntry:\n s=os.fstat(fd)\n same=(s.st_dev,s.st_ino)==(dev,ino)\nexcept OSError:\n same=False\nprint(\"native exec inherited original descriptor:\",same)\nsys.exit(0 if same else 1)\"\"\"\nrun=subprocess.run([\"node\",\"-e\",js,str(r),str(s.st_dev),str(s.st_ino)],pass_fds=(r,),env={**os.environ,\"FD_CHECK\":check})\nraise SystemExit(run.returncode)\nPY",
+      "exit_code": 1,
+      "output_summary": "The independent descriptor-preservation check failed. Output was \u201cnative exec inherited original descriptor: False\u201d."
+    },
+    {
+      "command": "python3 -B - <<'PY'\nimport fcntl, os, subprocess\nfd = os.memfd_create(\"audit-lock\")\nfcntl.flock(fd, fcntl.LOCK_EX)\ns = os.fstat(fd)\njs = \"\"\"const [fd,dev,ino]=process.argv.slice(1);\nconst s=require(\"node:fs\").fstatSync(Number(fd));\nconsole.log(\"Lock present in Node:\",s.dev===Number(dev)&&s.ino===Number(ino));\nconst p=\"/usr/bin/python3\";\nprocess.execve(p,[p,\"-B\",\"-c\",process.env.FD_CHECK,fd,dev,ino],process.env);\"\"\"\ncheck = \"\"\"import os,sys\nfd,dev,ino=map(int,sys.argv[1:])\ntry:\n s=os.fstat(fd)\n same=(s.st_dev,s.st_ino)==(dev,ino)\nexcept OSError:\n same=False\nprint(\"Lock present after native exec:\",same)\nsys.exit(0 if same else 1)\"\"\"\nresult=subprocess.run([\"node\",\"-e\",js,str(fd),str(s.st_dev),str(s.st_ino)],pass_fds=(fd,),env={**os.environ,\"FD_CHECK\":check})\nraise SystemExit(result.returncode)\nPY",
+      "exit_code": 1,
+      "output_summary": "The locked-file check printed \u201cLock present in Node: true\u201d and \u201cLock present after native exec: False\u201d. It used an anonymous in-memory file and the installed Node runtime. No credential or OAuth request was involved."
+    },
+    {
+      "command": "jq -r '.commands_executed|length' /root/hq/_state/codex-legacy-auth-guard/audit-codex-astra-xhigh-cycle-1.json",
+      "exit_code": 0,
+      "output_summary": "62 archived commands, matching STATE.md."
+    },
+    {
+      "command": "rg --files /root/hq/_state/codex-legacy-auth-guard | sort",
+      "exit_code": 0,
+      "output_summary": "Confirmed the milestone evidence inventory."
+    },
+    {
+      "command": "python3 -B - <<'PY'\nimport ast\nfrom pathlib import Path\nlines = Path(\"/root/bin/codex-legacy\").read_text().splitlines()\nscope = {}\nexec(\"\\n\".join(lines[148:217]), scope)\nfor argv, expected in [([\"logout\"],(True,False,False)),([\"logout\",\"--help\"],(True,True,True)),([\"logout\",\"-c\",\"--help\"],(True,False,False))]:\n    result = scope[\"parse_invocation\"](argv)\n    print(argv, result)\n    assert result == expected\nimport urllib.parse\nscope[\"urllib\"] = urllib\nexec(\"\\n\".join(lines[219:238]), scope)\nurls = [(\"http://127.0.0.1:8080/refresh\", True),(\"http://[::1]:8080/refresh\", True),(\"http://127.0.0.1:80@example.invalid/oauth/token\",False)]\nfor url, expected in urls:\n    assert scope[\"is_loopback_http\"](url) == expected\nprint(\"All three endpoint decisions matched\")\nPY",
+      "exit_code": 0,
+      "output_summary": "All three logout classifications matched. The installed URL validator accepted both loopback endpoints and rejected the archived userinfo case."
+    },
+    {
+      "command": "jq -e '.suites.test_codex_legacy as $s | ($s.stdout // $s.output) as $log | {exit_code:$s.exit_code,passes:([$log|split(\"\\n\")[]|select(startswith(\"PASS  \"))]|length),summary:([$log|split(\"\\n\")[]|select(startswith(\"RESULT:\"))]|first)}' /root/hq/_state/codex-legacy-auth-guard/host-verification-receipt.json",
+      "exit_code": 0,
+      "output_summary": "Counted 56 individual PASS lines. The recorded exit code was 0 and the summary was \u201cRESULT: 56 passed, 0 failed\u201d."
+    },
+    {
+      "command": "python3 -B - <<'PY'\nimport json\nfrom pathlib import Path\nbase=Path(\"/root/hq/_state/codex-legacy-auth-guard\")\nreceipt=json.loads((base/\"host-verification-receipt.json\").read_text())\nmanifest=json.loads((base/\"backups/manifest.json\").read_text())\nassert receipt[\"live_auth_stat_after\"]==manifest[\"live_auth_stat_before\"]\nfor name in (\"programs/program-a\",\"programs/program-b\",\"workbench\"):\n    p=\"/root/hq/\"+name\n    assert receipt[\"repos_after\"][p]==manifest[\"repos_before\"][p]\ns=receipt[\"suites\"][\"test_codex_legacy\"]\nlog=\"\".join(s.get(k,\"\") for k in (\"stdout\",\"stderr\",\"output\"))\nprint(\"Host before/after metadata and all three repository records agree\")\nprint(\"Fixture token markers in recorded launcher output:\", any(x in log for x in (\"rt_guard_\",\"rt_rotated_\",\"fakesig\",\"eyJhbGci\")))\nPY",
+      "exit_code": 0,
+      "output_summary": "Host before/after records agreed. None of the four fixture token markers appeared in the recorded launcher output."
+    }
+  ],
+  "cheating_or_mocks_found": [
+    "The specification requires synthetic JWTs and a loopback OAuth server. The repaired server validates the supplied refresh token, tracks consumption, and rejects reuse. The host suite uses the configured Codex entry point for refresh and opt-in fixture logout. I found no evidence of fabricated results or removed pre-edit coverage.",
+    "The three-launch test leaves the Python guard alive. It verifies ordinary serialization but cannot detect loss of lock ownership when that guard exits. Its passing result is consistent with the independent descriptor check.",
+    "The mount probe prints booleans on success, but a missing expected inode counts as a match. Several failure branches also interpolate captured stdout or stderr into the report after detecting a token marker. The recorded successful transcript contained none of the four checked fixture markers. A failure could reprint the output that triggered the leak check."
+  ],
+  "critical_bugs": [
+    "The native refresh process loses the lock descriptor. /root/bin/codex-legacy:379 passes it to the configured Node entry point. The installed codex.js:242 then calls process.execve. The locked anonymous-file check confirmed descriptor loss at that handoff. Once the Python guard exits, another launcher can acquire the lock while the first native refresh is still running.",
+    "The test can read the mounted credential before proving it belongs to the disposable fixture. At test_codex_legacy.sh:391 an empty EXPECTED_INO makes ino_ok true. The near-expiry and three-launch cases at lines 448 and 474 omit EXPECTED_INO. Even the fresh case compares only the inode number and reopens the pathname after lstat. A successful read-only mount check alone cannot identify the fixture. This is a test safety defect. I found no evidence that those host runs actually read the live credential.",
+    "The source-path repair remains incomplete. At codex-legacy:312\u2013315, component checks and the credential open are separate pathname lookups. The official refresh also receives a pathname for CODEX_HOME. The later pinned descriptor and post-mount identity comparison at lines 600\u2013614 protect the staging interval only. They cannot establish which directory or file the earlier read and refresh used. The exclusive mountpoint creation repair is present.",
+    "The wrapper no longer JSON-deserializes the refresh token, but codex-legacy:327 still reads the credential into an immutable bytes object and copies it into a bytearray. Lines 337\u2013340 wipe only the bytearray. The implementation therefore makes a second in-memory copy of credential bytes despite the approved no-copy constraint. No disclosure of those bytes was observed."
+  ],
+  "spec_ambiguities": [],
+  "executive_summary": "Cycle 2 fails because the installed Codex entry point drops the refresh lock before native Codex runs. The passing concurrency test keeps the guard alive and misses that failure. The repaired mount probe also omits its fixture identity check in the rotation cases. AC-1, AC-3, and AC-4 pass. Option A resolves the prior specification ambiguity. I used only lstat on the live credential and made no host file changes."
+}

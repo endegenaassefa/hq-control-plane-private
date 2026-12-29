@@ -1,15 +1,11 @@
 === AC-3 OUTSIDE WRITE BEFORE GRANT + LIVE ONE-TIME APPROVAL (prompted=True, approved_once_created=True) ===
-─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-esc to cancel                                                                                                                                         auto · Gemini 4 Hydrogen · low⢿ 
-
-
-[0 q● Edited 1 file (tui-outside.txt) (ctrl+o to expand)
+                                    auto · Gemini 4 Hydrogen · low[0 qed 1 file (tui-outside.txt) (ctrl+o to expand)
 
 Create file
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-
-Reason: Outside-lane write to /var/tmp/hq-grant-test-i2sybjdv/tui-outside.txt. Approve once, or grant permanently via: hq-grant add program-a /var/tmp/hq-grant-test-i2sybjdv
-/var/tmp/hq-grant-test-i2sybjdv/tui-outside.txt  +1
+Reason: Outside-lane write to /var/tmp/hq-grant-test-cv_lcj_9/tui-outside.txt. Approve once, or grant permanently via: hq-grant add program-a /var/tmp/hq-grant-test-cv_lcj_9
+/var/tmp/hq-grant-test-cv_lcj_9/tui-outside.txt  +1
   1  +  probe
 
 Allow creation of this file?
@@ -19,166 +15,139 @@ Allow creation of this file?
   ↑/↓ Navigate · f full diff
 esc to cancel                                                                                                                                         auto · Gemini 4 Hydrogen · low[0 q● 
 ⣽  Editing files...
-└ Tip: To disable tips, toggle Show Tips in /settings.
-
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 > Auto mode: edits & safe commands auto-approved (shift+tab to cycle)
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 esc to cancel                                                                                                                                         auto · Gemini 4 Hydrogen · low
 
 === AC-3 ALREADY-OPEN TUI MID-SESSION GRANT WRITE (ready=True, grant_applied=True, prompted=False, content_ok=True) ===
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────
->
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-esc to cancel                                                                                                                                         auto · Gemini 4 Hydrogen · low⣻ 
+g
 
+⢿  Generating.
 
+⣻  Generating..
 
-○ Editing 1 file (tui-mid-session.txt) (ctrl+o to expand)
-⣻  Generating...
-└ Tip: To disable tips, toggle Show Tips in /settings.
+⣽  Generating...
 
->
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-esc to cancel                                                                                                                                         auto · Gemini 4 Hydrogen · low● 
- Editing files...
+⣾  Generating
 
+⣷  Generating.
 
-⣽ 
-
-
-⣾ 
-
-
-⣷  E
-
-
-⣯  Ed
-
-
-○ 
-
-
-
-it
-
+⣯  Generating...
 
 ⣟ 
 
-
-⡿  Edit
-
-
-⢿  Editin
-
-
-⣻  Editing
-
-
-⣽  Editing 
-
-
-⣾  Editing fi
-
-
-⣷  Editing files... 1s
-
-
-⣯  Edi
-
-
-⣟  Edit
-
-
-● Edited 1 file (tui-mid-session.txt) (ctrl+o to expand)
-in
-Use @ to mention files and give the model more context.
-
 ⡿ 
 
+⢿ 
 
-⢿  Editing
+⣻ 
 
+⣽ 
 
-⣻  Editing 
+⣾  G
 
+⣷  Ge
 
-⣽  Editing f
+⣯  Gene
 
+⣟  Gener
 
-⣾  Editing fi
-
-
-⣷  Editing file
-
-
-⣯  Editing files
+ Genera
 
 
-⣟  Editing files.
+○ Editing 1 file (tui-mid-session.txt) (ctrl+o to expand)
+⡿  Editing files...
+
+>
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+esc to cancel                                                                                                                                         auto · Gemini 4 Hydrogen · lowing fi
+
+● 
 
 
-⡿  Editing files..
+⢿ 
+
+● Edited 1 file (tui-mid-session.txt) (ctrl+o to expand)
 
 
-⢿  Editing files... 
+	ng fil
+
+⣻  Editing file
+
+⣽  Editing files
+
+⣾  Editing files.
+
+⣷  Editing files..
+
+⣯  Editing files...
+
+⣟  Editing files
+
+⡿  Editing files.
+
+⢿  Editing files..
+
+⣻  Editing files...
 
 
-⣻  Editing files... 1
+  Wrote mid-s                                                                                                                                                                     
+⣻  Editing files...
+
+>
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+esc to cancel                                                                                                                                         auto · Gemini 4 Hydrogen · lowession-tui-o
+⣽ 
+
+k to [
 
 
 
 
 === AC-4 PROGRAM-A LANE AUTO MODE ORDINARY WORK (prompted=False, done=True) ===
-─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-esc to cancel                                                                                                                                         auto · Gemini 4 Hydrogen · low○ 
+                                            1 artifact · /artifact to review
 
-
-⢿
-
- Runnin
-
-⣻  Running
-
-nning 
-
-⣽
+> Auto mode: edits & safe commands auto-approved (shift+tab to cycle)
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+esc to cancel                                                                                                                                         auto · Gemini 4 Hydrogen · low⣽
 
 ● 
-ning c
+
 
 ⣾
 
-ing co
-
 ⣷
 
-⣯  Running comm
-
-⣟  Running comma
-
-⡿  Running comman
+⣯
 
 ○ 
-ommand
 
-⢿
 
-⣻  Running command..
+ R
+
+⣟
+
+⡿  Run
+
+⢿  Runn
 
 ● 
-g command... 1s
+i
 
-⣽  Running comm
+⣻
 
-⣾  Running comma
+⣽  Running
 
-⣷  Running comman
+⣾  Running 
+
+⣷  Running command... 1s
 
 ⣯  Running command.
 
 ⣟  Running command..
 
-⡿  Running command...
+⡿  Running command... 
 
 ⢿  Running command... 1
 
@@ -187,16 +156,16 @@ g command... 1s
 ⣽  Running command..
 
 ○ 
-⣾  Running command...
+⣾  Running command... 
 
-⣷  Running command... 2
+⣷  Running command... 1
 
 ● 
-2
+s
 
-⣯  Running command... 2s
+⣯
 
-⣟
+⣟  Running command... 2
 
 ⡿
 
@@ -209,43 +178,55 @@ g command... 1s
 
 ⣽
 
-⣾  R
+⣾  Ru
 
-⣷  Run
-
-⣯  Runn
-
-⣟  Running command... 3
-
-⡿  Runnin
+● 
+⣷  Run
 
 
 
 3 commands (git add · git commit · python3 -m unittest ...) (ctrl+o to expand)
-⡿  Running command... 3s                                                                                                                            1 artifact · /artifact to review
+⣷  Running command... 2s                                                                                                                            1 artifact · /artifact to review
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 > Auto mode: edits & safe commands auto-approved (shift+tab to cycle)
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 esc to cancel                                                                                                                                         auto · Gemini 4 Hydrogen · low
 
 === AC-4 VITAL PROMPT (sudo -V, prompted=True) ===
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-esc to cancel                                                                                                                                         auto · Gemini 4 Hydrogen · lowng
 
 
-⣻ 
+
+⣷  Genera
 
 
-⣽  Generating
+⣯  Generati
 
 
-⣾  Generating.
+⣟  Generatin
 
 
-⣷  Generating...
+⡿  Generating
 
 
-⣯ 
+⢿  Generating.
+
+
+⣻  Generating...
+
+
+⣽  Generatin
+
+
+⣾  Generating
+
+
+⣷  Generating.
+
+
+..
+
+
+⣯  Generating...
 
 
 ⣟ 
@@ -260,29 +241,84 @@ esc to cancel                                                                   
 ⣻ 
 
 
-⣽  G
+⣽ 
 
 
-⣾  Ge
+⣾  G
 
 
-⣷  Gene
+⣷  Ge
+
+
+⣯  Gene
+
+
+⣟  Gener
+
+
+⡿  Genera
+
+
+⢿  Generati
+
+
+⣻  Generatin
+
+
+⣽  Generating
+
+
+⣾  Generating.
+
+
+ting..
+
+
+ing...
+
+
+⣷ 
 
 
 
 ○ Running (sudo -V) (ctrl+o to expand)
 ⣷  Generating...
-└ Tip: Use /model to switch between available models.
+└ Tip: When reviewing a file edit, press f to see the full diff.
 
 > Auto mode: edits & safe commands auto-approved (shift+tab to cycle)
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 esc to cancel                                                                                                                                         auto · Gemini 4 Hydrogen · low Running command...
 
 
-⣯  Runni
+un
 
 
-[0 q● Ran (sudo -V) (ctrl+o to expand)
+⣯ 
+
+
+● 
+nn
+
+
+⣟ 
+
+
+ni
+
+
+⡿  Runni
+
+
+⢿  Runnin
+
+
+⣻  Running
+
+
+⣽  Running 
+
+
+[0 qan (sudo -V) (ctrl+o to expand)
 
 Command
 

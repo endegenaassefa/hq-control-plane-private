@@ -78,7 +78,8 @@ check "host processes invisible"        "$(probe 'ls /proc/1/root/root/hq 2>/dev
 check "HQ tools removed from PATH"      "$(probe 'case :$PATH: in *:/root/hq*) echo present;; *) echo absent;; esac')" "absent"
 check "rest of computer writable"       "$(probe 't=$(mktemp /root/.codex-legacy-write-test-XXXXXX) && rm -f "$t" && echo ok')" "ok"
 check "start dir inside HQ moves to /root" "$(cd /root/hq/workbench && CODEX_LEGACY_AUTH_SOURCE="$FAKE_AUTH" CODEX_LEGACY_NATIVE=/bin/sh "$L" -c pwd)" "/root"
-check "start dir elsewhere is kept"     "$(cd /root/semester-assistant && CODEX_LEGACY_AUTH_SOURCE="$FAKE_AUTH" CODEX_LEGACY_NATIVE=/bin/sh "$L" -c pwd)" "/root/semester-assistant"
+ELSEWHERE=$(mktemp -d /tmp/codex-legacy-cwd-XXXX)
+check "start dir elsewhere is kept"     "$(cd "$ELSEWHERE" && CODEX_LEGACY_AUTH_SOURCE="$FAKE_AUTH" CODEX_LEGACY_NATIVE=/bin/sh "$L" -c pwd)" "$ELSEWHERE"
 
 # New SPEC 3.9 hardening checks
 check "/run/WSL masked by default (blocks .exe interop)" "$(probe 'if /mnt/c/WINDOWS/system32/cmd.exe /c echo LEAK 2>/dev/null; then echo open; else echo blocked; fi')" "blocked"
@@ -283,6 +284,449 @@ after_zcomp=$(python3 -c "import glob, hashlib, json; print(json.dumps({p: hashl
 check "live /root/.zshrc startup inside codex-legacy uses private ZSH_COMPDUMP" "$live_zsh_zcomp" "LIVE_ZCOMP=/tmp/codex-daemon-0/.zcompdump"
 check "host /root/.zcompdump* files unchanged after live zsh startup inside codex-legacy" "$after_zcomp" "$before_zcomp"
 
+# Pre-launch serialized token-freshness guard (AC-2) & fail-closed logout guard (AC-3)
+# Strictly uses disposable /tmp/<subdir>/auth.json fixtures + loopback mock OAuth server; never touches live /root/.codex_clean/auth.json.
+auth_guard_results=$(/usr/bin/python3 - "$L" "$F" <<'PY'
+import base64, datetime as dt, hashlib, http.server, json, os, shutil, socket, subprocess as sp, sys, tempfile, threading, time
+from pathlib import Path
+
+launcher, fake_home = sys.argv[1], sys.argv[2]
+
+def b64u(obj):
+    return base64.urlsafe_b64encode(json.dumps(obj, separators=(',', ':')).encode()).rstrip(b'=').decode()
+
+def make_jwt(exp, tag='orig'):
+    return b64u({'alg': 'RS256', 'typ': 'JWT'}) + '.' + b64u({
+        'exp': exp, 'iat': exp - 3600, 'email': f'{tag}@example.invalid',
+        'https://api.openai.com/auth': {'chatgpt_plan_type': 'pro', 'chatgpt_account_id': 'acct_guard', 'chatgpt_user_id': 'user_guard'},
+    }) + '.fakesig'
+
+def write_fixture_auth(auth_dir: Path, exp: int, rt: str = 'rt_guard_orig') -> Path:
+    (auth_dir / 'config.toml').write_text('model = "gpt-6.2-sol"\n', encoding='utf-8')
+    auth = auth_dir / 'auth.json'
+    auth.write_text(json.dumps({
+        'auth_mode': 'chatgpt', 'OPENAI_API_KEY': None,
+        'tokens': {'id_token': make_jwt(exp, 'id_orig'), 'access_token': make_jwt(exp, 'acc_orig'), 'refresh_token': rt, 'account_id': 'acct_guard'},
+        'last_refresh': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+    }, indent=2) + '\n', encoding='utf-8')
+    os.chmod(auth, 0o600)
+    return auth
+
+def has_token_leak(text: str) -> bool:
+    return any(s in text for s in ('rt_guard_', 'rt_rotated_', 'fakesig', 'eyJhbGci'))
+
+def safe_diag(text: str) -> str:
+    if has_token_leak(text):
+        return f'<REDACTED_TOKEN_LEAK len={len(text)}>'
+    return repr(text[:200])
+
+def start_mock_oauth(initial_rt: str, delay_s: float = 0.0, tag: str = 'rot', on_refresh_event=None):
+    """Single-use rotating refresh-token loopback mock OAuth server (rejects consumed/invalid refresh tokens)."""
+    state = {'hits': 0, 'revoke_hits': 0, 'invalid_reuses': 0, 'active_rt': initial_rt, 'consumed': set(), 'lock': threading.Lock()}
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a): pass
+        def do_POST(self):
+            n = int(self.headers.get('Content-Length', '0'))
+            raw_body = self.rfile.read(n).decode('utf-8', errors='replace')
+            if '/revoke' in self.path:
+                with state['lock']:
+                    state['revoke_hits'] += 1
+                self.send_response(200)
+                self.send_header('Content-Length', '2')
+                self.end_headers()
+                self.wfile.write(b'{}')
+                return
+            try:
+                req = json.loads(raw_body)
+            except Exception:
+                req = {}
+            if on_refresh_event is not None:
+                on_refresh_event.set()
+            if delay_s > 0:
+                time.sleep(delay_s)
+            with state['lock']:
+                req_rt = req.get('refresh_token')
+                if req.get('grant_type') != 'refresh_token' or req_rt != state['active_rt'] or req_rt in state['consumed']:
+                    state['invalid_reuses'] += 1
+                    err = b'{"error":"invalid_grant"}'
+                    self.send_response(400)
+                    self.send_header('Content-Type', 'application/json')
+                    self.send_header('Content-Length', str(len(err)))
+                    self.end_headers()
+                    self.wfile.write(err)
+                    return
+                state['consumed'].add(req_rt)
+                state['hits'] += 1
+                hit_num = state['hits']
+                new_rt = f'rt_rotated_{tag}_{hit_num}'
+                state['active_rt'] = new_rt
+            new_exp = int(time.time()) + 86400 * 5
+            body = json.dumps({
+                'access_token': make_jwt(new_exp, f'acc_{tag}_{hit_num}'),
+                'id_token': make_jwt(new_exp, f'id_{tag}_{hit_num}'),
+                'refresh_token': new_rt,
+                'token_type': 'Bearer',
+                'expires_in': 432000,
+            }).encode('utf-8')
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+    port = srv.server_address[1]
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, port, state
+
+def closed_port():
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    s.bind(('127.0.0.1', 0))
+    p = s.getsockname()[1]
+    s.close()
+    return p
+
+# Metadata-only lstat of live auth.json so probe_cmd refuses to read if mounted inode ever matched live auth.
+live_st = os.lstat('/root/.codex_clean/auth.json')
+LIVE_DEV, LIVE_INO = str(live_st.st_dev), str(live_st.st_ino)
+
+out = {}
+# Strict FD-pinned, boolean-only mount probe:
+# Verifies ro mount, exact (st_dev, st_ino) match to disposable EXPECTED_AUTH_PATH, non-match against LIVE_DEV/LIVE_INO,
+# and optional EXPECTED_INO BEFORE reading strictly from the same pinned fd. Never prints any token value.
+probe_cmd = (
+    '/usr/bin/python3 -c '
+    '"import json,os; '
+    'mi=open(\'/proc/self/mountinfo\').read().splitlines(); '
+    'ro=any(len(l.split())>=6 and l.split()[4]==\'/root/.codex_clean/auth.json\' and \'ro\' in l.split()[5].split(\',\') for l in mi); '
+    'ov=(os.environ.get(\'CODEX_REFRESH_TOKEN_URL_OVERRIDE\')==\'http://127.0.0.1:1/codex-legacy-refresh-disabled\'); '
+    'fd=os.open(\'/root/.codex_clean/auth.json\', os.O_RDONLY|os.O_NOFOLLOW); '
+    'st_m=os.fstat(fd); '
+    'st_f=os.lstat(os.environ[\'EXPECTED_AUTH_PATH\']); '
+    'exp_ino=os.environ.get(\'EXPECTED_INO\',\'\'); '
+    'id_ok=((st_m.st_dev,st_m.st_ino)==(st_f.st_dev,st_f.st_ino) '
+    'and (st_m.st_dev,st_m.st_ino)!=(int(os.environ[\'LIVE_AUTH_DEV\']),int(os.environ[\'LIVE_AUTH_INO\'])) '
+    'and (not exp_ino or st_m.st_ino==int(exp_ino))); '
+    'rt_ok=False\n'
+    'if ro and id_ok:\n'
+    '    with os.fdopen(fd, \'rb\') as fh:\n'
+    '        rt_ok=(json.loads(fh.read().decode())[\'tokens\'][\'refresh_token\']==os.environ[\'EXPECTED_RT\'])\n'
+    'else:\n'
+    '    os.close(fd)\n'
+    'print(f\'{ro}|{ov}|{id_ok}|{rt_ok}\')"'
+)
+now = int(time.time())
+
+# 1. AC-2.1a: Fresh JWT (>3600s) -> 0 refreshes, silent launch, ro auth + override active, 0 token leak
+srv1, port1, st1 = start_mock_oauth('rt_guard_fresh', tag='fresh')
+d1 = Path(tempfile.mkdtemp(prefix='cl-ac2-fresh-'))
+try:
+    a1 = write_fixture_auth(d1, now + 86400, 'rt_guard_fresh')
+    b1 = a1.read_bytes(); ino1 = os.lstat(a1).st_ino
+    env = {**os.environ, 'CODEX_LEGACY_HOME': fake_home, 'CODEX_LEGACY_AUTH_SOURCE': str(a1),
+           'CODEX_REFRESH_TOKEN_URL_OVERRIDE': f'http://127.0.0.1:{port1}/oauth/token', 'CODEX_LEGACY_NATIVE': '/bin/sh',
+           'LIVE_AUTH_DEV': LIVE_DEV, 'LIVE_AUTH_INO': LIVE_INO, 'EXPECTED_AUTH_PATH': str(a1),
+           'EXPECTED_INO': str(ino1), 'EXPECTED_RT': 'rt_guard_fresh'}
+    r = sp.run([launcher, '-c', probe_cmd], env=env, capture_output=True, text=True, timeout=15, stdin=sp.DEVNULL)
+    ok = (
+        r.returncode == 0
+        and st1['hits'] == 0 and st1['invalid_reuses'] == 0
+        and a1.read_bytes() == b1
+        and os.lstat(a1).st_ino == ino1
+        and r.stdout.strip() == 'True|True|True|True'
+        and r.stderr.strip() == ''
+        and not has_token_leak(r.stdout + r.stderr)
+    )
+    out['ac2_fresh'] = 'OK' if ok else f'FAIL rc={r.returncode} hits={st1["hits"]} out={safe_diag(r.stdout)} err={safe_diag(r.stderr)}'
+finally:
+    srv1.shutdown(); shutil.rmtree(d1, ignore_errors=True)
+
+# 2. AC-2.1b: Fresh JWT in 5-60m advisory window (+1800s) -> 0 refreshes, non-blocking stderr advisory, 0 token leak
+srv1b, port1b, st1b = start_mock_oauth('rt_guard_adv', tag='adv')
+d1b = Path(tempfile.mkdtemp(prefix='cl-ac2-adv-'))
+try:
+    a1b = write_fixture_auth(d1b, now + 1800, 'rt_guard_adv')
+    b1b = a1b.read_bytes()
+    env = {**os.environ, 'CODEX_LEGACY_HOME': fake_home, 'CODEX_LEGACY_AUTH_SOURCE': str(a1b),
+           'CODEX_REFRESH_TOKEN_URL_OVERRIDE': f'http://127.0.0.1:{port1b}/oauth/token', 'CODEX_LEGACY_NATIVE': '/bin/sh'}
+    r = sp.run([launcher, '-c', 'echo LAUNCHED'], env=env, capture_output=True, text=True, timeout=15, stdin=sp.DEVNULL)
+    ok = (
+        r.returncode == 0
+        and st1b['hits'] == 0 and st1b['invalid_reuses'] == 0
+        and a1b.read_bytes() == b1b
+        and r.stdout.strip() == 'LAUNCHED'
+        and 'expires in' in r.stderr.lower()
+        and 'untouched' in r.stderr.lower()
+        and not has_token_leak(r.stdout + r.stderr)
+    )
+    out['ac2_advisory'] = 'OK' if ok else f'FAIL rc={r.returncode} hits={st1b["hits"]} out={safe_diag(r.stdout)} err={safe_diag(r.stderr)}'
+finally:
+    srv1b.shutdown(); shutil.rmtree(d1b, ignore_errors=True)
+
+# 3. AC-2.2a: Near-expiry JWT (+180s <= 300s) -> 1 refresh, atomic inode replace, ro mount sees rotated token + override
+srv2a, port2a, st2a = start_mock_oauth('rt_guard_near', tag='near')
+d2a = Path(tempfile.mkdtemp(prefix='cl-ac2-near-'))
+try:
+    a2a = write_fixture_auth(d2a, now + 180, 'rt_guard_near')
+    ino_before = os.lstat(a2a).st_ino
+    env = {**os.environ, 'CODEX_LEGACY_HOME': fake_home, 'CODEX_LEGACY_AUTH_SOURCE': str(a2a),
+           'CODEX_REFRESH_TOKEN_URL_OVERRIDE': f'http://127.0.0.1:{port2a}/oauth/token', 'CODEX_LEGACY_NATIVE': '/bin/sh',
+           'LIVE_AUTH_DEV': LIVE_DEV, 'LIVE_AUTH_INO': LIVE_INO, 'EXPECTED_AUTH_PATH': str(a2a),
+           'EXPECTED_RT': 'rt_rotated_near_1'}
+    r = sp.run([launcher, '-c', probe_cmd], env=env, capture_output=True, text=True, timeout=15, stdin=sp.DEVNULL)
+    ino_after = os.lstat(a2a).st_ino
+    persisted_rt = json.loads(a2a.read_text())['tokens']['refresh_token']
+    ok = (
+        r.returncode == 0
+        and st2a['hits'] == 1 and st2a['invalid_reuses'] == 0
+        and ino_after != ino_before
+        and persisted_rt == 'rt_rotated_near_1'
+        and r.stdout.strip() == 'True|True|True|True'
+        and not has_token_leak(r.stdout + r.stderr)
+    )
+    out['ac2_near'] = 'OK' if ok else f'FAIL rc={r.returncode} hits={st2a["hits"]} ino={ino_before}->{ino_after} out={safe_diag(r.stdout)} err={safe_diag(r.stderr)}'
+finally:
+    srv2a.shutdown(); shutil.rmtree(d2a, ignore_errors=True)
+
+# 4. AC-2.2b: Expired JWT (-60s) across 3 SIMULTANEOUS launches against fresh legacy profile + 0.35s OAuth latency -> flock ensures EXACTLY 1 single-use refresh
+srv2b, port2b, st2b = start_mock_oauth('rt_guard_race', delay_s=0.35, tag='race')
+d2b = Path(tempfile.mkdtemp(prefix='cl-ac2-race-'))
+fresh_home = Path(tempfile.mkdtemp(prefix='cl-ac2-fresh-home-'))
+try:
+    (fresh_home / 'config.toml').write_text('model = "fixture-race"\n', encoding='utf-8')
+    a2b = write_fixture_auth(d2b, now - 60, 'rt_guard_race')
+    ino_before = os.lstat(a2b).st_ino
+    base_env = {**os.environ, 'CODEX_LEGACY_HOME': str(fresh_home), 'CODEX_LEGACY_AUTH_SOURCE': str(a2b),
+                'CODEX_REFRESH_TOKEN_URL_OVERRIDE': f'http://127.0.0.1:{port2b}/oauth/token',
+                'LIVE_AUTH_DEV': LIVE_DEV, 'LIVE_AUTH_INO': LIVE_INO, 'EXPECTED_AUTH_PATH': str(a2b),
+                'EXPECTED_RT': 'rt_rotated_race_1'}
+    p1 = sp.Popen([launcher, '-c', probe_cmd], env={**base_env, 'CODEX_LEGACY_NATIVE': '/bin/sh'}, stdout=sp.PIPE, stderr=sp.PIPE, text=True, stdin=sp.DEVNULL)
+    p2 = sp.Popen([launcher, '-c', probe_cmd], env={**base_env, 'CODEX_LEGACY_NATIVE': '/bin/sh'}, stdout=sp.PIPE, stderr=sp.PIPE, text=True, stdin=sp.DEVNULL)
+    p3 = sp.Popen([launcher, 'login', 'status'], env=base_env, stdout=sp.PIPE, stderr=sp.PIPE, text=True, stdin=sp.DEVNULL)
+    o1, e1 = p1.communicate(timeout=20)
+    o2, e2 = p2.communicate(timeout=20)
+    o3, e3 = p3.communicate(timeout=20)
+    ino_after = os.lstat(a2b).st_ino
+    persisted_rt = json.loads(a2b.read_text())['tokens']['refresh_token']
+    ok = (
+        p1.returncode == 0 and p2.returncode == 0 and p3.returncode == 0
+        and st2b['hits'] == 1 and st2b['invalid_reuses'] == 0
+        and ino_after != ino_before
+        and persisted_rt == 'rt_rotated_race_1'
+        and o1.strip() == 'True|True|True|True'
+        and o2.strip() == 'True|True|True|True'
+        and 'Logged in using ChatGPT' in (o3 + e3)
+        and not has_token_leak(o1 + e1 + o2 + e2 + o3 + e3)
+    )
+    out['ac2_race3'] = 'OK' if ok else f'FAIL rcs={(p1.returncode,p2.returncode,p3.returncode)} hits={st2b["hits"]} invalid={st2b["invalid_reuses"]} o1={safe_diag(o1)} o2={safe_diag(o2)} o3={safe_diag(o3+e3)}'
+finally:
+    srv2b.shutdown(); shutil.rmtree(d2b, ignore_errors=True); shutil.rmtree(fresh_home, ignore_errors=True)
+
+# 4b. AC-2.2c: SIGKILL Python guard mid-refresh -> native Rust codex ELF STILL holds LOCK_EX until rotation completes, second caller serializes cleanly with 1 total refresh!
+import fcntl as _fcntl, signal as _signal
+in_refresh = threading.Event()
+srv2c, port2c, st2c = start_mock_oauth('rt_guard_kill', delay_s=1.2, tag='kill', on_refresh_event=in_refresh)
+d2c = Path(tempfile.mkdtemp(prefix='cl-ac2-kill-'))
+try:
+    a2c = write_fixture_auth(d2c, now - 60, 'rt_guard_kill')
+    env_k = {**os.environ, 'CODEX_LEGACY_HOME': fake_home, 'CODEX_LEGACY_AUTH_SOURCE': str(a2c),
+             'CODEX_REFRESH_TOKEN_URL_OVERRIDE': f'http://127.0.0.1:{port2c}/oauth/token',
+             'CODEX_LEGACY_NATIVE': '/bin/sh',
+             'LIVE_AUTH_DEV': LIVE_DEV, 'LIVE_AUTH_INO': LIVE_INO, 'EXPECTED_AUTH_PATH': str(a2c),
+             'EXPECTED_RT': 'rt_rotated_kill_1'}
+    pk1 = sp.Popen([launcher, '-c', probe_cmd], env=env_k, stdout=sp.PIPE, stderr=sp.PIPE, text=True, stdin=sp.DEVNULL)
+    got_req = in_refresh.wait(timeout=5.0)
+    # Kill the bash launcher and its direct Python guard child (leaving the native codex refresh session alive!)
+    guard_pids = []
+    for entry in os.listdir('/proc'):
+        if not entry.isdigit():
+            continue
+        try:
+            st_txt = Path(f'/proc/{entry}/status').read_text()
+            for line in st_txt.splitlines():
+                if line.startswith('PPid:') and int(line.split()[1]) == pk1.pid:
+                    guard_pids.append(int(entry))
+        except OSError:
+            pass
+    for gpid in guard_pids:
+        try: os.kill(gpid, _signal.SIGKILL)
+        except OSError: pass
+    try: os.kill(pk1.pid, _signal.SIGKILL)
+    except OSError: pass
+    pk1.wait(timeout=5.0)
+    # Verify LOCK_EX is STILL held by the surviving native codex ELF process right after guard death!
+    lock_held_after_kill = False
+    lfd = os.open(str(d2c / '.auth-refresh.lock'), os.O_RDWR)
+    try:
+        try:
+            _fcntl.flock(lfd, _fcntl.LOCK_EX | _fcntl.LOCK_NB)
+            _fcntl.flock(lfd, _fcntl.LOCK_UN)
+        except BlockingIOError:
+            lock_held_after_kill = True
+    finally:
+        os.close(lfd)
+    # Now launch a second caller while native codex is still finishing -> must block on lock, see rotated token, 0 extra hits!
+    r2 = sp.run([launcher, '-c', probe_cmd], env=env_k, capture_output=True, text=True, timeout=15, stdin=sp.DEVNULL)
+    persisted_rt = json.loads(a2c.read_text())['tokens']['refresh_token']
+    ok_kill = (
+        got_req and bool(guard_pids) and lock_held_after_kill
+        and r2.returncode == 0
+        and st2c['hits'] == 1 and st2c['invalid_reuses'] == 0
+        and persisted_rt == 'rt_rotated_kill_1'
+        and r2.stdout.strip() == 'True|True|True|True'
+        and not has_token_leak(r2.stdout + r2.stderr)
+    )
+    out['ac2_kill_lock_retained'] = 'OK' if ok_kill else f'FAIL req={got_req} gpids={guard_pids} held={lock_held_after_kill} rc2={r2.returncode} hits={st2c["hits"]} invalid={st2c["invalid_reuses"]} out2={safe_diag(r2.stdout)} err2={safe_diag(r2.stderr)}'
+finally:
+    srv2c.shutdown(); shutil.rmtree(d2c, ignore_errors=True)
+
+# 5. AC-2.3a: Unreachable refresh endpoint (closed port) -> fails fast (<5s), no-logout warning, auth.json byte-identical
+d3a = Path(tempfile.mkdtemp(prefix='cl-ac2-dead-'))
+try:
+    a3a = write_fixture_auth(d3a, now - 60, 'rt_guard_dead')
+    b3a = a3a.read_bytes(); ino3a = os.lstat(a3a).st_ino
+    env = {**os.environ, 'CODEX_LEGACY_HOME': fake_home, 'CODEX_LEGACY_AUTH_SOURCE': str(a3a),
+           'CODEX_REFRESH_TOKEN_URL_OVERRIDE': f'http://127.0.0.1:{closed_port()}/oauth/token', 'CODEX_LEGACY_NATIVE': '/bin/sh'}
+    t0 = time.monotonic()
+    r = sp.run([launcher, '-c', 'echo SHOULD_NOT_RUN'], env=env, capture_output=True, text=True, timeout=10, stdin=sp.DEVNULL)
+    dur = time.monotonic() - t0
+    low = r.stderr.lower()
+    ok = (
+        r.returncode != 0
+        and dur < 5.0
+        and 'SHOULD_NOT_RUN' not in r.stdout
+        and 'did not delete' in low
+        and 'logout' in low
+        and a3a.read_bytes() == b3a
+        and os.lstat(a3a).st_ino == ino3a
+        and not has_token_leak(r.stdout + r.stderr)
+    )
+    out['ac2_offline_closed'] = 'OK' if ok else f'FAIL rc={r.returncode} dur={dur:.2f}s out={safe_diag(r.stdout)} err={safe_diag(r.stderr)}'
+finally:
+    shutil.rmtree(d3a, ignore_errors=True)
+
+# 6. AC-2.3b + AC-2.3c: Blackholed TCP tarpit refresh endpoint -> BOTH single caller AND 2 concurrent callers fail fast (<5s end-to-end), auth byte-identical
+d3b = Path(tempfile.mkdtemp(prefix='cl-ac2-tarpit-'))
+tarpit = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+tarpit.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+tarpit.bind(('127.0.0.1', 0)); tarpit.listen(8)
+tport = tarpit.getsockname()[1]
+tconns = []
+def _accept():
+    while True:
+        try:
+            c, _ = tarpit.accept(); tconns.append(c)
+        except OSError:
+            break
+threading.Thread(target=_accept, daemon=True).start()
+try:
+    a3b = write_fixture_auth(d3b, now - 60, 'rt_guard_tarpit')
+    b3b = a3b.read_bytes(); ino3b = os.lstat(a3b).st_ino
+    env = {**os.environ, 'CODEX_LEGACY_HOME': fake_home, 'CODEX_LEGACY_AUTH_SOURCE': str(a3b),
+           'CODEX_REFRESH_TOKEN_URL_OVERRIDE': f'http://127.0.0.1:{tport}/oauth/token', 'CODEX_LEGACY_NATIVE': '/bin/sh'}
+    # Single caller vs tarpit
+    t0 = time.monotonic()
+    r = sp.run([launcher, '-c', 'echo SHOULD_NOT_RUN'], env=env, capture_output=True, text=True, timeout=10, stdin=sp.DEVNULL)
+    dur = time.monotonic() - t0
+    low = r.stderr.lower()
+    ok1 = (
+        r.returncode != 0 and dur < 5.0 and 'SHOULD_NOT_RUN' not in r.stdout
+        and 'did not delete' in low and 'logout' in low
+        and a3b.read_bytes() == b3b and os.lstat(a3b).st_ino == ino3b
+        and not has_token_leak(r.stdout + r.stderr)
+    )
+    out['ac2_offline_tarpit'] = 'OK' if ok1 else f'FAIL rc={r.returncode} dur={dur:.2f}s out={safe_diag(r.stdout)} err={safe_diag(r.stderr)}'
+
+    # 2 concurrent callers queued behind same tarpit lock -> BOTH fail within <5.0s end-to-end
+    t1 = time.monotonic()
+    q1 = sp.Popen([launcher, '-c', 'echo SHOULD_NOT_RUN'], env=env, stdout=sp.PIPE, stderr=sp.PIPE, text=True, stdin=sp.DEVNULL)
+    q2 = sp.Popen([launcher, '-c', 'echo SHOULD_NOT_RUN'], env=env, stdout=sp.PIPE, stderr=sp.PIPE, text=True, stdin=sp.DEVNULL)
+    qo1, qe1 = q1.communicate(timeout=10)
+    qo2, qe2 = q2.communicate(timeout=10)
+    dur_both = time.monotonic() - t1
+    ok2 = (
+        q1.returncode != 0 and q2.returncode != 0
+        and dur_both < 5.0
+        and 'SHOULD_NOT_RUN' not in (qo1 + qo2)
+        and 'logout' in qe1.lower() and 'logout' in qe2.lower()
+        and a3b.read_bytes() == b3b and os.lstat(a3b).st_ino == ino3b
+        and not has_token_leak(qo1 + qe1 + qo2 + qe2)
+    )
+    out['ac2_tarpit_concurrent'] = 'OK' if ok2 else f'FAIL rcs={(q1.returncode,q2.returncode)} dur={dur_both:.2f}s e1={safe_diag(qe1)} e2={safe_diag(qe2)}'
+
+    # Spoofed userinfo loopback URL rejected fail-closed (<5s, auth untouched)
+    env_spoof = {**env, 'CODEX_REFRESH_TOKEN_URL_OVERRIDE': 'http://127.0.0.1:80@example.invalid/oauth/token'}
+    t2 = time.monotonic()
+    rs = sp.run([launcher, '-c', 'echo SHOULD_NOT_RUN'], env=env_spoof, capture_output=True, text=True, timeout=10, stdin=sp.DEVNULL)
+    dur_s = time.monotonic() - t2
+    oks = (
+        rs.returncode != 0 and dur_s < 5.0 and 'SHOULD_NOT_RUN' not in rs.stdout
+        and a3b.read_bytes() == b3b and os.lstat(a3b).st_ino == ino3b
+        and not has_token_leak(rs.stdout + rs.stderr)
+    )
+    out['ac2_spoof_url_rejected'] = 'OK' if oks else f'FAIL rc={rs.returncode} dur={dur_s:.2f}s err={safe_diag(rs.stderr)}'
+finally:
+    tarpit.close()
+    for c in tconns:
+        try: c.close()
+        except OSError: pass
+    shutil.rmtree(d3b, ignore_errors=True)
+
+# 7. AC-3.1: Fail-closed `codex-legacy logout` (direct + flag-prefixed + spoofed `-c --help`) leaves auth.json byte-identical
+d4 = Path(tempfile.mkdtemp(prefix='cl-ac3-logout-'))
+try:
+    a4 = write_fixture_auth(d4, now + 86400, 'rt_guard_logout')
+    b4 = a4.read_bytes()
+    env = {**os.environ, 'CODEX_LEGACY_HOME': fake_home, 'CODEX_LEGACY_AUTH_SOURCE': str(a4)}
+    env.pop('CODEX_ALLOW_DESTRUCTIVE_LOGOUT', None)
+    blocked_ok = True
+    detail = ''
+    for argv in (['logout'], ['-c', 'model=gpt-6.2-sol', 'logout'], ['--new', 'logout'], ['--win-interop', 'logout'], ['logout', '-c', '--help']):
+        r = sp.run([launcher, *argv], env=env, capture_output=True, text=True, timeout=10, stdin=sp.DEVNULL)
+        if r.returncode == 0 or 'CODEX_ALLOW_DESTRUCTIVE_LOGOUT=1' not in r.stderr or not a4.exists() or a4.read_bytes() != b4 or has_token_leak(r.stdout + r.stderr):
+            blocked_ok = False
+            detail = f'argv={argv} rc={r.returncode} err={safe_diag(r.stderr)}'
+            break
+    out['ac3_logout_blocked'] = 'OK' if blocked_ok else f'FAIL {detail}'
+
+    # 8. AC-3.2: `codex-legacy logout --help` stays non-destructive and exits 0
+    rh = sp.run([launcher, 'logout', '--help'], env=env, capture_output=True, text=True, timeout=10, stdin=sp.DEVNULL)
+    ok_h = (rh.returncode == 0 and 'Remove stored authentication credentials' in rh.stdout and a4.exists() and a4.read_bytes() == b4)
+    out['ac3_logout_help'] = 'OK' if ok_h else f'FAIL rc={rh.returncode} out={safe_diag(rh.stdout)} err={safe_diag(rh.stderr)}'
+
+    # 9. AC-3.3: Explicit opt-in CODEX_ALLOW_DESTRUCTIVE_LOGOUT=1 bypass works (diagnostic echo + real codex on disposable fixture)
+    srv_rev, port_rev, st_rev = start_mock_oauth('rt_guard_logout', tag='rev')
+    try:
+        env_allow = {**env, 'CODEX_ALLOW_DESTRUCTIVE_LOGOUT': '1', 'CODEX_REVOKE_TOKEN_URL_OVERRIDE': f'http://127.0.0.1:{port_rev}/oauth/revoke'}
+        r_echo = sp.run([launcher, 'logout'], env={**env_allow, 'CODEX_LEGACY_NATIVE': '/bin/echo'}, capture_output=True, text=True, timeout=10, stdin=sp.DEVNULL)
+        r_real = sp.run([launcher, 'logout'], env=env_allow, capture_output=True, text=True, timeout=10, stdin=sp.DEVNULL)
+        ok_allow = (
+            r_echo.returncode == 0 and r_echo.stdout.strip() == 'logout'
+            and r_real.returncode == 0
+            and not a4.exists()
+        )
+        out['ac3_logout_bypass'] = 'OK' if ok_allow else f'FAIL echo=({r_echo.returncode},{safe_diag(r_echo.stdout)}) real=({r_real.returncode},{safe_diag(r_real.stdout)},{safe_diag(r_real.stderr)}) exists={a4.exists()}'
+    finally:
+        srv_rev.shutdown()
+finally:
+    shutil.rmtree(d4, ignore_errors=True)
+
+print(json.dumps(out))
+PY
+)
+ag_val() { /usr/bin/python3 -c 'import json,sys; print(json.loads(sys.argv[1]).get(sys.argv[2], "MISSING"))' "$auth_guard_results" "$1"; }
+check "AC-2.1a fresh JWT (>3600s) triggers 0 refreshes and mounts ro + override" "$(ag_val ac2_fresh)" "OK"
+check "AC-2.1b 5-60m JWT triggers 0 refreshes with non-blocking advisory note" "$(ag_val ac2_advisory)" "OK"
+check "AC-2.2a near-expiry JWT (<=300s) triggers 1 refresh and atomically rotates token" "$(ag_val ac2_near)" "OK"
+check "AC-2.2b 3 simultaneous expired launches serialize via flock to exactly 1 single-use refresh" "$(ag_val ac2_race3)" "OK"
+check "AC-2.2c SIGKILL guard mid-refresh: native ELF retains LOCK_EX until rotation completes" "$(ag_val ac2_kill_lock_retained)" "OK"
+check "AC-2.3a unreachable refresh endpoint (closed port) fails fast (<5s), auth untouched" "$(ag_val ac2_offline_closed)" "OK"
+check "AC-2.3b blackholed refresh endpoint (tarpit) fails fast (<5s), auth untouched" "$(ag_val ac2_offline_tarpit)" "OK"
+check "AC-2.3c 2 concurrent callers behind tarpit lock BOTH fail fast (<5s end-to-end)" "$(ag_val ac2_tarpit_concurrent)" "OK"
+check "AC-2.3d spoofed userinfo loopback URL rejected fail-closed (<5s)" "$(ag_val ac2_spoof_url_rejected)" "OK"
+check "AC-3.1 codex-legacy logout (direct & flag-prefixed) refused fail-closed" "$(ag_val ac3_logout_blocked)" "OK"
+check "AC-3.2 codex-legacy logout --help stays non-destructive" "$(ag_val ac3_logout_help)" "OK"
+check "AC-3.3 CODEX_ALLOW_DESTRUCTIVE_LOGOUT=1 bypass works on disposable fixture" "$(ag_val ac3_logout_bypass)" "OK"
+
 after_hq=$(sha256sum /root/hq/_shared/AGENTS.master.md /root/hq/_shared/bin/hq-lane /root/.codex_clean/config.toml | sha256sum | cut -c1-16)
 after_clean=$(clean_profile_fingerprint)
 check "host HQ and clean Codex config content unchanged" "$after_hq" "$before_hq"
@@ -290,6 +734,6 @@ check "host clean profile entries, modes, inodes, mtimes & non-secret hashes unt
 check "host ~/.codex still -> clean"    "$(readlink /root/.codex)" "/root/.codex_clean"
 check "no mounts leaked to host"        "$(grep -c hq-sealed /proc/self/mounts)" "0"
 
-rm -rf "$F" "$FAKE_AUTH"
+rm -rf "$F" "$FAKE_AUTH" "$ELSEWHERE"
 echo "RESULT: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

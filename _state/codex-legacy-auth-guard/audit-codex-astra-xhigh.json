@@ -1,0 +1,312 @@
+{
+  "verdict": "FAIL",
+  "requirement_checks": [
+    {
+      "requirement": "AC-1",
+      "status": "PASS",
+      "evidence": "The live disk check exited 0 with 492,980,506,624 bytes free on / and 115,023,233,024 on /mnt/c. Rollback tag pre-task-20261228-1506 resolves to the manifest commit b5460ca57017c91982c3d6f7313cb8b615bc0226. All five backup SHA-256 hashes matched. The manifest and backups are mode 0600."
+    },
+    {
+      "requirement": "AC-2",
+      "status": "FAIL",
+      "evidence": "The host receipt supports silent fresh launches, the advisory window, one rotation across three callers, and sub-five-second offline failures. Three Cycle 2 repairs are visible in the installed code: direct native ELF execution with the lock descriptor, a fixture probe that checks device and inode before reading from the same descriptor, and a single mutable buffer for the credential file. Two assurances remain unsupported. Native Codex receives a pathname for its credential directory, and the caller discards the post-refresh identity check. The guard-death test also targets the wrong process. Independent checks using the installed launcher's shell statements showed that Python is the launcher's grandchild."
+    },
+    {
+      "requirement": "AC-3",
+      "status": "PASS",
+      "evidence": "The host fixture suite recorded refusal of direct and flag-prefixed logout, preservation of the fixture during logout help, and removal of the disposable credential only after explicit opt-in. I independently executed the installed argument parser for direct logout, logout help, a configuration-prefixed logout, and a configuration value spelled --help. All four classifications matched. I did not invoke logout."
+    },
+    {
+      "requirement": "AC-4",
+      "status": "PASS",
+      "evidence": "Both independent Bash syntax checks exited 0. The independent sandbox-safe verifier passed 44/44. The hash-matched host receipt records exit 0 for the launcher suite at 57/57 and the full HQ suite at 75/75. The separate phase7 host record contains 75 PASS entries. The working-tree diff, staged and untracked status, and rollback-tag diff were empty under _shared/. All three repository HEADs and full porcelain listings matched both the pre-edit manifest and the host receipt. All seven live credential lstat fields matched. The full host suites are receipt evidence. The defect in what one passing test proves is assessed under AC-2."
+    },
+    {
+      "requirement": "AC-5",
+      "status": "FAIL",
+      "evidence": "I read the approved SPEC.md and routing plan at their exact milestone paths. STATE.md, VERIFICATION_DOSSIER.md, and all three workstation ledgers contain the pending Cycle 3 updates. DECISIONS.md preserved its 32,058-byte prefix and appended 10,813 bytes. ITERATION_LOG.md preserved its 18,024-byte prefix and appended 3,354 bytes. Both additions reference ADR-0018, ADR-0019, and ADR-0020. The pending verdict is correctly sequenced. The records nevertheless claim end-to-end credential-directory pinning and proof of lock ownership after Python guard death. The installed code and independent process observations contradict those claims. The post-verdict timing of AUDIT_REPORT.md did not affect this result."
+    }
+  ],
+  "commands_executed": [
+    {
+      "command": "cat /root/hq/_state/codex-legacy-auth-guard/SPEC.md",
+      "exit_code": 0,
+      "output_summary": "Read the approved objective, boundaries, five acceptance criteria, and verification commands directly."
+    },
+    {
+      "command": "cat /root/hq/_state/codex-legacy-auth-guard/DYNAMIC_ROUTING_PLAN.md",
+      "exit_code": 0,
+      "output_summary": "Read the builder and independent verifier assignments, read-only audit mode, and two-repair limit."
+    },
+    {
+      "command": "df -Pk /tmp/hq-audit-9fa87jn8 /root/hq",
+      "exit_code": 0,
+      "output_summary": "Both paths had 481,430,884 KiB available."
+    },
+    {
+      "command": "pwd",
+      "exit_code": 0,
+      "output_summary": "/tmp/hq-audit-9fa87jn8"
+    },
+    {
+      "command": "cat /root/hq/_shared/bin/verify-hq-setup.sh",
+      "exit_code": 0,
+      "output_summary": "The shell entry point forwards its arguments to verify_hq.py."
+    },
+    {
+      "command": "cat /root/hq/_shared/bin/disk-check.sh",
+      "exit_code": 0,
+      "output_summary": "The no-argument branch checks available disk space on / and /mnt/c."
+    },
+    {
+      "command": "cat /root/hq/_state/codex-legacy-auth-guard/backups/manifest.json",
+      "exit_code": 0,
+      "output_summary": "Located five backup entries, the rollback commit, the credential metadata baseline, and the repository baselines. The large porcelain lists were compared programmatically."
+    },
+    {
+      "command": "cat /root/hq/_state/codex-legacy-auth-guard/host-verification-receipt.json",
+      "exit_code": 0,
+      "output_summary": "Located the host suite records, file hashes, repository snapshots, and credential metadata. Targeted checks below verified the relevant fields."
+    },
+    {
+      "command": "cat /root/hq/_state/codex-legacy-auth-guard/audit-codex-astra-xhigh-cycle-2.json",
+      "exit_code": 0,
+      "output_summary": "Read the archived FAIL verdict and identified the four engineering findings for this audit."
+    },
+    {
+      "command": "bash -n /root/bin/codex-legacy",
+      "exit_code": 0,
+      "output_summary": "No syntax errors or output."
+    },
+    {
+      "command": "bash -n /root/hq/_state/workstation-access-model/test_codex_legacy.sh",
+      "exit_code": 0,
+      "output_summary": "No syntax errors or output."
+    },
+    {
+      "command": "/root/hq/_shared/bin/disk-check.sh",
+      "exit_code": 0,
+      "output_summary": "/ 492980506624 bytes free. /mnt/c 115023233024 bytes free."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq diff -- _shared/",
+      "exit_code": 0,
+      "output_summary": "Empty output."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq rev-parse --verify 'refs/tags/pre-task-20261228-1506^{commit}'",
+      "exit_code": 0,
+      "output_summary": "b5460ca57017c91982c3d6f7313cb8b615bc0226"
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq status --porcelain=v1 -uall -- _shared/",
+      "exit_code": 0,
+      "output_summary": "Empty output, including staged and untracked paths."
+    },
+    {
+      "command": "git --no-optional-locks -C /root/hq diff --exit-code pre-task-20261228-1506 -- _shared/",
+      "exit_code": 0,
+      "output_summary": "Empty output against the rollback commit."
+    },
+    {
+      "command": "rg -n 'sandbox.safe|auth.json|doctor|temp|report|__main__|^def ' /root/hq/_shared/bin/verify_hq.py",
+      "exit_code": 0,
+      "output_summary": "Located the verifier's temporary storage, sandbox-safe branches, host-only doctor check, metadata check, and report-writing branch."
+    },
+    {
+      "command": "printenv TMPDIR",
+      "exit_code": 0,
+      "output_summary": "/tmp/hq-audit-9fa87jn8"
+    },
+    {
+      "command": "wc -l /root/bin/codex-legacy /root/hq/_state/workstation-access-model/test_codex_legacy.sh /root/hq/_state/codex-legacy-auth-guard/{STATE.md,VERIFICATION_DOSSIER.md}",
+      "exit_code": 0,
+      "output_summary": "The files contained 1111, 739, 25, and 31 lines respectively."
+    },
+    {
+      "command": "jq 'keys, (.suites|keys), (.file_hashes|keys)' /root/hq/_state/codex-legacy-auth-guard/host-verification-receipt.json",
+      "exit_code": 0,
+      "output_summary": "Confirmed three host suite entries and six hashed paths. The credential was outside the hash list."
+    },
+    {
+      "command": "sed -n '576,624p;721,793p' /root/hq/_shared/bin/verify_hq.py",
+      "exit_code": 0,
+      "output_summary": "Confirmed sandbox-safe mode excludes host doctor and project-mount execution, cleans its successful temporary fixtures, and writes no phase7 report by default."
+    },
+    {
+      "command": "cat /root/hq/_state/codex-legacy-auth-guard/{STATE.md,VERIFICATION_DOSSIER.md}",
+      "exit_code": 0,
+      "output_summary": "Both records mark the independent verdict pending and claim all four Cycle 2 findings closed."
+    },
+    {
+      "command": "rg -n 'ADR-001[89]|ADR-0020|codex-legacy-auth-guard|58/58|Cycle 2' /root/hq/_state/workstation/{WORKSTATION_STATE.md,DECISIONS.md,ITERATION_LOG.md}",
+      "exit_code": 0,
+      "output_summary": "Found the milestone updates and ADR-0018 through ADR-0020, including the claims about directory pinning and guard-death testing."
+    },
+    {
+      "command": "jq '{verdict,requirement_checks,cheating_or_mocks_found,critical_bugs,spec_ambiguities}' /root/hq/_state/codex-legacy-auth-guard/audit-codex-astra-xhigh-cycle-2.json",
+      "exit_code": 0,
+      "output_summary": "Cycle 2 passed AC-1, AC-3, and AC-4. Its findings covered the native lock descriptor, fixture identity, credential-source continuity, and a second full credential buffer. It reported zero specification ambiguities."
+    },
+    {
+      "command": "jq '{utc,rollback_tag,hq_head_commit,all_passed,repo_drift,shared_diff_empty,live_auth_unchanged,suites:(.suites|map_values(del(.stdout,.stderr,.output))),launcher:(.suites.test_codex_legacy|.stdout//.output)}' /root/hq/_state/codex-legacy-auth-guard/host-verification-receipt.json",
+      "exit_code": 0,
+      "output_summary": "All three host commands recorded exit 0. The launcher suite recorded 57 passes in 34.62 seconds. Full HQ verification took 80.12 seconds. The receipt reported empty repository drift and unchanged credential metadata."
+    },
+    {
+      "command": "jq '{utc,mode,passed,results:(.results|group_by(.status)|map({status:.[0].status,count:length}))}' /root/hq/_state/bootstrap/phase7-results.json",
+      "exit_code": 0,
+      "output_summary": "Host mode, passed=true, 75 PASS results, recorded at 2026-12-28T23:21:03.985162+00:00."
+    },
+    {
+      "command": "/root/hq/_shared/bin/verify-hq-setup.sh --sandbox-safe",
+      "exit_code": 0,
+      "output_summary": "44/44 PASS [sandbox-safe]."
+    },
+    {
+      "command": "nl -ba /root/bin/codex-legacy | sed -n '1,310p'",
+      "exit_code": 0,
+      "output_summary": "Inspected argument handling, expiry thresholds, directory descriptor traversal, and native ELF resolution."
+    },
+    {
+      "command": "nl -ba /root/bin/codex-legacy | sed -n '311,585p'",
+      "exit_code": 0,
+      "output_summary": "Inspected locking, FileIO.readinto, buffer wiping, child environment and descriptors, directory identity checks, and logout handling."
+    },
+    {
+      "command": "nl -ba /root/bin/codex-legacy | sed -n '586,1111p'",
+      "exit_code": 0,
+      "output_summary": "Located the ignored refresh return at line 602, Bash command substitution at line 626, mount identity checks, and namespace refresh and revoke overrides."
+    },
+    {
+      "command": "nl -ba /root/hq/_state/workstation-access-model/test_codex_legacy.sh | sed -n '1,308p'",
+      "exit_code": 0,
+      "output_summary": "Inspected the pre-existing isolation assertions, synthetic credentials, metadata fingerprint, PTY diagnostics, and fixture setup."
+    },
+    {
+      "command": "nl -ba /root/hq/_state/workstation-access-model/test_codex_legacy.sh | sed -n '309,535p'",
+      "exit_code": 0,
+      "output_summary": "Confirmed single-use mock refresh validation, the same-descriptor identity check before fixture reads, diagnostic marker filtering, and the three-launch assertions."
+    },
+    {
+      "command": "nl -ba /root/hq/_state/workstation-access-model/test_codex_legacy.sh | sed -n '536,739p'",
+      "exit_code": 0,
+      "output_summary": "Confirmed the guard-death test selects only direct children and waits only for the launcher. Reviewed the remaining timeout, logout, cleanup, and pass-count assertions."
+    },
+    {
+      "command": "jq -r '.backups[] | \"\\(.sha256)  \\(.backup)\"' /root/hq/_state/codex-legacy-auth-guard/backups/manifest.json | sha256sum -c -",
+      "exit_code": 0,
+      "output_summary": "All five pre-edit backups returned OK."
+    },
+    {
+      "command": "jq -r '.file_hashes | to_entries[] | \"\\(.value.sha256)  \\(.key)\"' /root/hq/_state/codex-legacy-auth-guard/host-verification-receipt.json | sha256sum -c -",
+      "exit_code": 0,
+      "output_summary": "All six receipt hashes matched the installed launcher, test, approved specification, routing plan, manifest, and phase7 record."
+    },
+    {
+      "command": "stat -c '%a %n' /root/hq/_state/codex-legacy-auth-guard/backups/{manifest.json,*.bak}",
+      "exit_code": 0,
+      "output_summary": "The manifest and all five backups have mode 600."
+    },
+    {
+      "command": "python3 -B -c 'import json,os,stat; from pathlib import Path; d=Path(\"/root/hq/_state/codex-legacy-auth-guard\"); m=json.loads((d/\"backups/manifest.json\").read_text()); r=json.loads((d/\"host-verification-receipt.json\").read_text()); s=os.lstat(\"/root/.codex_clean/auth.json\"); a=dict(is_regular=stat.S_ISREG(s.st_mode),is_symlink=stat.S_ISLNK(s.st_mode),mode=oct(stat.S_IMODE(s.st_mode)),dev=s.st_dev,ino=s.st_ino,size=s.st_size,mtime_ns=s.st_mtime_ns); print(a); assert a==m[\"live_auth_stat_before\"]==r[\"live_auth_stat_after\"]'",
+      "exit_code": 0,
+      "output_summary": "Exact match across all three records. Regular file, symlink false, mode 0600, device 2080, inode 112604, size 3940, mtime_ns 1798486525385474793. Only lstat accessed the live credential."
+    },
+    {
+      "command": "python3 -B -c 'import json,subprocess as sp; from pathlib import Path; d=Path(\"/root/hq/_state/codex-legacy-auth-guard\"); m=json.loads((d/\"backups/manifest.json\").read_text()); r=json.loads((d/\"host-verification-receipt.json\").read_text())\nfor name in (\"programs/program-a\",\"programs/program-b\",\"workbench\"):\n p=\"/root/hq/\"+name; g=[\"git\",\"--no-optional-locks\",\"-c\",\"core.fsmonitor=false\",\"-C\",p]; h=sp.check_output(g+[\"rev-parse\",\"HEAD\"],text=True).strip(); rows=sp.check_output(g+[\"status\",\"--porcelain=v1\",\"-uall\"],text=True).splitlines(); print(name,h,len(rows)); assert {\"head\":h,\"porcelain\":rows}==m[\"repos_before\"][p]==r[\"repos_after\"][p]'",
+      "exit_code": 0,
+      "output_summary": "All full listings and HEADs matched. Program-a was 75a3f21 with 8 porcelain rows, program-b was 14c9959 with 0, and workbench was 189873d with 837."
+    },
+    {
+      "command": "python3 -B -c 'import json; from pathlib import Path; m=json.loads(Path(\"/root/hq/_state/codex-legacy-auth-guard/backups/manifest.json\").read_text())\nfor name in (\"DECISIONS.md\",\"ITERATION_LOG.md\"):\n p=Path(\"/root/hq/_state/workstation\")/name; b=Path(m[\"backups\"][str(p)][\"backup\"]).read_bytes(); live=p.read_bytes(); added=live[len(b):]; print(name,len(b),len(added)); assert live.startswith(b) and all(ref in added for ref in (b\"ADR-0018\",b\"ADR-0019\",b\"ADR-0020\"))'",
+      "exit_code": 0,
+      "output_summary": "Both backup prefixes were byte-identical. Appended lengths were 10,813 and 3,354 bytes respectively. Both suffixes contained all three ADR references."
+    },
+    {
+      "command": "rg -n '^-' /dev/null /root/hq/_state/codex-legacy-auth-guard/DECISION_QUEUE.md",
+      "exit_code": 0,
+      "output_summary": "The owner resolved the previous temporary-fixture ambiguity through Option A."
+    },
+    {
+      "command": "jq -r '.suites.verify_hq_setup.stdout | split(\"\\n\")[] | select(contains(\"75/75\") or contains(\"Codex doctor\") or contains(\"Project sandbox and child isolation\"))' /root/hq/_state/codex-legacy-auth-guard/host-verification-receipt.json",
+      "exit_code": 0,
+      "output_summary": "The host transcript recorded doctor with 0 fail, a passing project isolation check, and 75/75 PASS."
+    },
+    {
+      "command": "diff -U0 /root/hq/_state/codex-legacy-auth-guard/backups/root__hq___state__workstation-access-model__test_codex_legacy.sh.bak /root/hq/_state/workstation-access-model/test_codex_legacy.sh | rg '^(-[^-]|@@)'",
+      "exit_code": 0,
+      "output_summary": "The existing working-directory assertion moved to a disposable directory and cleanup expanded accordingly. The guard tests were added. No pre-edit assertion was dropped."
+    },
+    {
+      "command": "jq -r '.codex' /root/cli-separation/native-binaries.json",
+      "exit_code": 0,
+      "output_summary": "/root/.nvm/versions/node/v24.20.0/bin/codex"
+    },
+    {
+      "command": "bash -c 'export PROBE_BASH_PID=$$; exec 4>&1; set +e; pin_spec=$(/usr/bin/python3 -I -c \"import os; print(\\\"Python is direct child:\\\", os.getppid()==int(os.environ[\\\"PROBE_BASH_PID\\\"]))\" 3>&1 1>&4); guard_rc=$?; set -e; exec 4>&-; exit \"$guard_rc\"'",
+      "exit_code": 0,
+      "output_summary": "The descriptor-routing check printed \u201cPython is direct child: False\u201d."
+    },
+    {
+      "command": "python3 -B -c 'import os,json; from pathlib import Path; lines=Path(\"/root/bin/codex-legacy\").read_text().splitlines(); exec(\"\\n\".join(lines[268:303])); entry=json.loads(Path(\"/root/cli-separation/native-binaries.json\").read_text())[\"codex\"]; exe,package=resolve_native_codex_elf(entry); print(exe,package); assert exe and package'",
+      "exit_code": 0,
+      "output_summary": "The installed resolver selected the @openai/codex-linux-x64 vendor binary at x86_64-unknown-linux-musl/bin/codex and its npm package root."
+    },
+    {
+      "command": "python3 -B -c 'from pathlib import Path; lines=Path(\"/root/bin/codex-legacy\").read_text().splitlines(); exec(\"\\n\".join(lines[151:220])); cases=[([\"logout\"],(True,False,False)),([\"logout\",\"--help\"],(True,True,True)),([\"-c\",\"model=fixture\",\"logout\"],(True,False,False)),([\"logout\",\"-c\",\"--help\"],(True,False,False))]; print([parse_invocation(a) for a,b in cases]); assert all(parse_invocation(a)==b for a,b in cases)'",
+      "exit_code": 0,
+      "output_summary": "All four classifications matched. The parser treated --help consumed by -c as a value."
+    },
+    {
+      "command": "jq -e '.suites.test_codex_legacy.stdout as $t | {pass_lines:([$t|split(\"\\n\")[]|select(startswith(\"PASS  \"))]|length),token_marker_absent:([$t,.suites.test_codex_legacy.stderr]|join(\"\")|test(\"rt_guard_|rt_rotated_|rt_fixture|fakesig|eyJhbGci\")|not)} | select(.pass_lines==57 and .token_marker_absent)' /root/hq/_state/codex-legacy-auth-guard/host-verification-receipt.json",
+      "exit_code": 0,
+      "output_summary": "Counted 57 individual PASS lines. None of the five checked fixture markers appeared in recorded launcher stdout or stderr."
+    },
+    {
+      "command": "jq '.commands_executed|length' /root/hq/_state/codex-legacy-auth-guard/audit-codex-astra-xhigh-cycle-{1,2}.json",
+      "exit_code": 0,
+      "output_summary": "The archived audits contain 62 and 53 commands, matching the dossier."
+    },
+    {
+      "command": "diff -U0 /root/hq/_state/codex-legacy-auth-guard/backups/root__bin__codex-legacy.bak /root/bin/codex-legacy | rg '^(-[^-]|@@)'",
+      "exit_code": 0,
+      "output_summary": "Located changes to executable selection, the new host guard, mount identity verification, and the revoke override."
+    },
+    {
+      "command": "python3 -B -c 'import os,subprocess; from pathlib import Path; lines=Path(\"/root/bin/codex-legacy\").read_text().splitlines(); shell=\"export AUDIT_MAIN_PID=$$\\n\"+\"\\n\".join(lines[623:629])+\"\\nexit \\\"$guard_rc\\\"\"; probe=\"import os; from pathlib import Path; p=os.getppid(); gp=int(Path(f\\\"/proc/{p}/stat\\\").read_text().split()[3]); print(\\\"parent=\\\",Path(f\\\"/proc/{p}/comm\\\").read_text().strip(),\\\"direct_child=\\\",p==int(os.environ[\\\"AUDIT_MAIN_PID\\\"]),\\\"grandchild=\\\",gp==int(os.environ[\\\"AUDIT_MAIN_PID\\\"]))\"; subprocess.run([\"bash\",\"-c\",shell],env={**os.environ,\"AUTH_GUARD_PY\":probe},check=True)'",
+      "exit_code": 0,
+      "output_summary": "The installed shell statements produced \u201cparent= bash direct_child= False grandchild= True\u201d with a metadata-only Python probe."
+    },
+    {
+      "command": "python3 -B -c 'import ast; from pathlib import Path; lines=Path(\"/root/bin/codex-legacy\").read_text().splitlines(); t=ast.parse(\"\\n\".join(lines[128:618])); f=next(n for n in t.body if getattr(n,\"name\",\"\")==\"run_codex_refresh\"); calls=[n for n in ast.walk(t) if isinstance(n,ast.Call) and ast.unparse(n.func)==\"run_codex_refresh\"]; print(\"child home and inherited descriptors:\",[ast.unparse(n) for n in ast.walk(f) if isinstance(n,(ast.Assign,ast.keyword)) and (isinstance(n,ast.keyword) and n.arg==\"pass_fds\" or isinstance(n,ast.Assign) and \"CODEX_HOME\" in ast.unparse(n.targets[0]))]); print(\"ignored refresh results:\",sum(isinstance(n,ast.Expr) and n.value in calls for n in ast.walk(t)))'",
+      "exit_code": 0,
+      "output_summary": "Confirmed CODEX_HOME is assigned refresh_home, pass_fds contains only lock_fd, and the single run_codex_refresh result is discarded."
+    },
+    {
+      "command": "jq -r '.file_hashes | to_entries[] | [.key,.value.sha256,.value.mode] | @tsv' /root/hq/_state/codex-legacy-auth-guard/host-verification-receipt.json",
+      "exit_code": 0,
+      "output_summary": "The six recorded hashes include launcher 70f1b4a1\u2026, suite 54529bb9\u2026, approved specification 19a8d3ac\u2026, and phase7 record 91def583\u2026. All six were independently verified."
+    },
+    {
+      "command": "rg -n 'model|role|effort|sandbox' /root/hq/_state/codex-legacy-auth-guard/DYNAMIC_ROUTING_PLAN.md",
+      "exit_code": 0,
+      "output_summary": "The case-sensitive search returned the sandbox headroom note. The full routing plan was read directly."
+    },
+    {
+      "command": "python3 -B -c 'import os,subprocess; from pathlib import Path; lines=Path(\"/root/bin/codex-legacy\").read_text().splitlines(); shell=\"set -euo pipefail\\nexport AUDIT_MAIN_PID=$$\\nreal_codex=unused auth_source= STATE_DIR= native_overridden=0 auth_overridden=0\\n\"+\"\\n\".join(lines[623:634]); probe=\"import os; from pathlib import Path; p=os.getppid(); gp=int(Path(f\\\"/proc/{p}/stat\\\").read_text().split()[3]); print(\\\"script-mode parent=\\\",Path(f\\\"/proc/{p}/comm\\\").read_text().strip(),\\\"Python is direct child:\\\",p==int(os.environ[\\\"AUDIT_MAIN_PID\\\"]),\\\"Python is grandchild:\\\",gp==int(os.environ[\\\"AUDIT_MAIN_PID\\\"]))\"; subprocess.run([\"bash\",\"/dev/stdin\"],input=shell,text=True,env={**os.environ,\"AUTH_GUARD_PY\":probe},check=True)'",
+      "exit_code": 0,
+      "output_summary": "Script mode with the launcher's shell options confirmed \u201cscript-mode parent= bash Python is direct child: False Python is grandchild: True\u201d."
+    }
+  ],
+  "cheating_or_mocks_found": [
+    "The synthetic JWTs and single-use loopback OAuth server are required fixtures. The server checks the presented refresh token and rejects reuse. The installed refresh resolver selects the packaged native Codex ELF. I found no fabricated transcript or removed pre-edit assertion.",
+    "AC-2.2c can pass while the Python guard still owns the lock. Its PASS line therefore overstates what the test establishes. The successful host transcript contained none of the five checked fixture token markers."
+  ],
+  "critical_bugs": [
+    "The refresh child can resolve a different credential directory from the one the guard checked. At /root/bin/codex-legacy:451 the guard checks the pathname. At line 458 it passes that pathname as CODEX_HOME, and at line 483 it passes only the lock descriptor to native Codex. The child performs its own path lookup. The later identity comparison at line 501 cannot establish which directory the child used, and line 602 discards its result. The pinned reads and mount checks protect other parts of the launch. I observed no credential disclosure or unintended rotation.",
+    "The guard-death test does not establish native-only lock ownership. At test_codex_legacy.sh:546 it selects processes whose parent is the launcher, sends signals to those processes and the launcher, then waits only for the launcher. With the installed invocation at codex-legacy:626, the direct child is Bash and Python is its child. Python can remain alive holding LOCK_EX throughout the second launch. The direct native ELF handoff is present, but this test cannot prove that the native process retains the lock after Python dies."
+  ],
+  "spec_ambiguities": [],
+  "executive_summary": "Cycle 3 fails because the refresh child still uses an unpinned credential-directory pathname and the guard-death test can pass with Python still holding the lock. AC-1, AC-3, and AC-4 pass. The independent sandbox-safe suite passed 44/44, and the host evidence matched the installed files. I used only lstat on the live credential and made no host file changes. This third failed audit reaches the owner's decision gate."
+}
